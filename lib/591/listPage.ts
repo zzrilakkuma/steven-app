@@ -54,8 +54,8 @@ function toItem(r: Raw, index: number): ListItem {
   }
   const sourceId = str(r.id)
   if (!/^\d+$/.test(sourceId)) missing('id')
-  const priceText = str(r.price)
-  if (priceText === '') missing('price')
+  if (typeof r.price !== 'string') missing('price')
+  const priceText = r.price as string
   const regionId = num(r.regionid) ?? missing('regionid')
   const sectionId = num(r.sectionid) ?? missing('sectionid')
   const extra = str(r.extra_fee_text)
@@ -89,8 +89,12 @@ export function parseListPage(html: string): { total: number; items: ListItem[] 
   if (!rentList) throw new ParseError('找不到 rent-list 列表資料')
   if (!Array.isArray(rentList.dataList)) throw new ParseError('rent-list.dataList 不是陣列')
   const top = Array.isArray(rentList.topDataList) ? rentList.topDataList : []
-  const total = rentList.total
-  if (typeof total !== 'number' || !Number.isFinite(total)) {
+  const rawTotal = rentList.total
+  const total =
+    typeof rawTotal === 'number' ? rawTotal
+      : typeof rawTotal === 'string' && /^\s*\d+\s*$/.test(rawTotal) ? Number(rawTotal)
+      : NaN
+  if (!Number.isFinite(total)) {
     throw new ParseError('rent-list.total 缺少或不是數字')
   }
   const seen = new Set<string>()

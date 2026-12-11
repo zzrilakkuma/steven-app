@@ -89,12 +89,28 @@ describe('parseListPage structure checks (synthetic HTML)', () => {
   })
 
   it('throws when price, sectionid or regionid is missing or non-numeric', () => {
-    for (const over of [{ price: undefined }, { sectionid: 'x' }, { regionid: undefined }]) {
+    for (const over of [{ price: undefined }, { price: 10000 }, { sectionid: 'x' }, { regionid: undefined }]) {
       expect(() => parseListPage(withList({ total: 1, dataList: [row(over)] }))).toThrow(ParseError)
     }
   })
 
   it('throws when total is missing', () => {
     expect(() => parseListPage(withList({ dataList: [row()] }))).toThrow(/total/)
+  })
+
+  it('keeps rows with empty or non-numeric price and sets price null', () => {
+    const html = withList({
+      total: 3,
+      dataList: [row(), row({ id: 2, price: '' }), row({ id: 3, price: '面議' })],
+    })
+    const { items } = parseListPage(html)
+    expect(items.map((i) => i.price)).toEqual([10000, null, null])
+    expect(items[1].priceText).toBe('')
+    expect(items[2].priceText).toBe('面議')
+  })
+
+  it('accepts total as a numeric string but rejects non-numeric', () => {
+    expect(parseListPage(withList({ total: '10', dataList: [row()] })).total).toBe(10)
+    expect(() => parseListPage(withList({ total: 'abc', dataList: [row()] }))).toThrow(ParseError)
   })
 })
