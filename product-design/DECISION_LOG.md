@@ -20,6 +20,8 @@ Designer: none
 | 2026-12-11 | discover | 寫入 `DESIGN_DIRECTION.md` 全文，選自 `direction-comparison.html` 方向 C「今天的小報」（未混）；設計原則五條確認；比較頁標記已選 | PM 在比較頁選 C，原則回答「都可以」，沒有其他參考 | PM via comparison page |
 | 2026-12-11 | discover | 寫入 `EXPERIENCE_MAP.md` 的導覽、核心任務路徑、功能清單與畫面狀態；列加照片小方圖（`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Content）；產生 `color-system.html`；建 `CLAUDE.md` 指向設計文件 | PM 確認畫面規劃、深度門檻與列上放縮圖，選擇建 CLAUDE.md | PM in the conversation |
 | 2026-12-11 | feature-change | 新增「之前」切換（secondary，小報頂端，1 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States | PM 決定小報只放今天的，前幾天沒處理的收進「之前」 | PM in the conversation |
+| 2026-12-11 | feature-change | 記帳開始設計，只做每月快照：`PRODUCT_BRIEF.md` › Product Summary、Non-Goals、Related Documents；`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry、Screens And States；行為寫在 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md` | PM 不再用 Notion 記帳，要把每月快照的記法做進 app；原本登記為「之後再做」 | PM in the conversation（開始做、只做每月快照、做成底部導覽項）；unconfirmed（tier、切換、畫面狀態） |
+| 2026-12-11 | feature-change | 記帳的四項決定：月結為 secondary（`EXPERIENCE_MAP.md` › Feature Registry）；記帳頂端只放數字、不用粉圓開頭句（`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月）；月份用記的當下那個月、信用卡應繳不算負債（記帳規格第 6、13 節） | PM 看過規格草稿後回答 | PM in the conversation |
 
 ## Open Questions（待確認）
 
@@ -27,6 +29,7 @@ Designer: none
 | --- | --- | --- | --- |
 | 2026-12-11 | 比較頁沒展示的部分先照草稿：寬螢幕 480px 置中、surface-container 用途、error 用途、浮層表面、拖曳狀態、無招牌動效、不要／復原小條／進詳細頁／載入的動效；iOS 上的系統字；粉圓正式版的切子集載入 | DESIGN_DIRECTION.md › Density Profile、System Color Roles、Surface And Elevation、State Layers、Motion、Typescale（9 項） | PM |
 | 2026-12-11 | 各畫面的空、載入、錯誤狀態先照草稿 | EXPERIENCE_MAP.md › Screens And States（7 個畫面） | PM |
+| 2026-12-11 | 記帳先照草稿：頂端「這個月／走勢／固定支出」切換；走勢與固定支出的 tier；四個畫面的空、載入、錯誤狀態 | EXPERIENCE_MAP.md › Feature Registry（記帳：走勢、固定支出）、Screens And States（記帳 4 個畫面） | PM |
 
 ## Resolved Questions（已解決）
 
@@ -34,3 +37,5 @@ Designer: none
 | --- | --- | --- | --- | --- |
 | 2026-12-11 | 2026-12-11 | 深度門檻沿用預設？ | 可以：核心 2 步、次要 3 步 | PM in the conversation |
 | 2026-12-11 | 2026-12-11 | 方向 C 的列要不要放照片？ | 列左邊放第一張照片小方圖 | PM in the conversation |
+| 2026-12-11 | 2026-12-11 | 月結算核心還是次要？ | 先算次要功能 | PM in the conversation |
+| 2026-12-11 | 2026-12-11 | 記帳頂端要不要用粉圓開頭句？ | 不用，先放數字就好；`DESIGN_DIRECTION.md` › Signature Elements 不變 | PM in the conversation |

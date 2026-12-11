@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Entry screen | 找房小報（找房清單；推播點開也到這裡） | confirmed |
 | Pattern | 底部導覽列（bottom tabs） | confirmed |
-| Top-level items | 找房（之後加記帳、投資；不放即將推出的空格子） | confirmed |
+| Top-level items | 找房、記帳（記帳做好才出現；之後加投資；不放即將推出的空格子） | confirmed |
 | Top-level item limit | 5 | confirmed |
 
 ## Depth Thresholds（深度門檻）
@@ -35,7 +35,9 @@
 | 設定（暫停找房、推播開關、看條件） | secondary | planned | 找房小報右上角 | 1 | 2026-12-11 | | | confirmed |
 | 首次開啟引導（加入主畫面 → 開推播） | occasional | planned | 第一次開啟自動出現；之後在設定裡 | — | 2026-12-11 | | iPhone 推播必須先加入主畫面且由使用者親手按（WebKit） | confirmed |
 | 登入 | occasional | planned | 未登入時的入口畫面 | — | 2026-12-11 | | 只有 Steven 一人 | confirmed |
-| 記帳 | — | planned | 底部導覽（之後） | — | 2026-12-11 | | 之後再做，不放空入口 | confirmed |
+| 記帳：月結（每月更新資產與負債餘額） | secondary | planned | 底部導覽「記帳」 | 1 | 2026-12-11 | 2026-12-11 | 只做每月快照；逐筆記帳之後再考慮；做好才放入口。行為見 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md`。路徑：找房小報 → 點「記帳」（帳戶列可點開改金額） | confirmed |
+| 記帳：走勢 | secondary | planned | 記帳頂端「走勢」切換 | 2 | 2026-12-11 | | 點月份進該月快照是第 3 步 | unconfirmed |
+| 記帳：固定支出 | secondary | planned | 記帳頂端「固定支出」切換 | 2 | 2026-12-11 | | 「每月共還」由 app 加總 | unconfirmed |
 | 投資 | — | planned | 底部導覽（之後） | — | 2026-12-11 | | 之後再做，不放空入口 | confirmed |
 
 ## Screens And States（畫面與狀態）
@@ -50,3 +52,7 @@
 | 設定 | 設定 | 左上返回 | — | 無需 | 推播權限被拒時說明怎麼在系統設定打開 | — | unconfirmed |
 | 首次開啟引導 | 開始用 | 完成後到找房小報 | — | 無需 | 推播被拒：說明之後可在設定開 | 到找房小報 | unconfirmed |
 | 登入 | 登入 | — | — | 無需 | 密碼錯誤提示 | 到找房小報 | unconfirmed |
+| 記帳：這個月 | 記帳 | 底部導覽 | 「還沒有帳戶，先加第一個」＋「加一個」 | 骨架（與列同形） | 「這筆沒存到」＋重試；輸入的數字留在框裡 | 按「結好了」→ 頂端狀態換成「結好了」，底部出現復原小條 | unconfirmed |
+| 記帳：走勢 | 走勢 | 點「這個月」切回 | 「結過一個月之後，這裡會有走勢」 | 骨架 | 「讀不到資料」＋重試 | 點月份進該月快照 | unconfirmed |
+| 記帳：某個月的快照 | 月份（例「2026/10」） | 左上返回走勢 | — | 骨架 | 同「這個月」 | 改金額，返回走勢 | unconfirmed |
+| 記帳：固定支出 | 固定支出 | 點「這個月」切回 | 「還沒有固定支出，加第一筆」＋「加一個」 | 骨架 | 同「這個月」 | 改金額或「不付了」，附復原 | unconfirmed |
