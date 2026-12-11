@@ -229,7 +229,8 @@ Neon Postgres ←────────────────→ Next.js（V
 
 - **性別限制在詳細頁的欄位位置。** 抓不到時的做法已經定好：照推並標記未知。
 - **591 圖片能不能外站引用。** 不行的話，改成在詳細頁抓取時存一份縮圖。這會用到 Vercel Blob 或 Neon 以外的儲存空間，改之前要先問 Steven。
-- **`layout=1,2` 和 `other=` 多值能不能一起用。**
+- **591 從 GitHub Actions 可以抓（2026-12-11 驗證，run 48760700689）：** HTTP 200、有 `window.__NUXT__`；`layout=1,2,3,4` 加 `other=rental-subsidy` 時 total 為 10。`layout=1` 單值的 total 用 grep 抓不到（payload 以變數代入），多值是否真的生效留到 Task 2 抓 fixture 時用解析結果比對。
+- **`layout` 和 `other=` 多值能不能一起用（見上，待 Task 2 確認）。**
 - **汐科站的精確座標。**
 
 以下交給實作的人自己決定：
