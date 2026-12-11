@@ -26,3 +26,13 @@ export class ParseError extends Error {
     this.name = 'ParseError'
   }
 }
+
+export type ListingDetail = {
+  lat: number | null
+  lng: number | null
+  elevator: 'yes' | 'no' | 'unknown'
+  genderRestriction: 'none' | 'female' | 'male' | 'unknown'
+  photoUrls: string[]
+  nearestMetro: { name: string; meters: number } | null
+  gone: boolean // 頁面顯示已下架／不存在
+}
