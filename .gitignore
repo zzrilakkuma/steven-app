@@ -6,3 +6,12 @@ coverage/
 .superpowers/
 .worktrees/
 .DS_Store
+
+# next.js (scaffold)
+/out/
+/build
+*.pem
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
