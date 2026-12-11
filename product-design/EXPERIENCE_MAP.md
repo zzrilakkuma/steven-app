@@ -4,7 +4,7 @@
 
 | Item | Answer | Confirmation |
 | --- | --- | --- |
-| Entry screen | 找房清單 | confirmed |
+| Entry screen | 找房小報（找房清單；推播點開也到這裡） | confirmed |
 | Pattern | 底部導覽列（bottom tabs） | confirmed |
 | Top-level items | 找房（之後加記帳、投資；不放即將推出的空格子） | confirmed |
 | Top-level item limit | 5 | confirmed |
@@ -13,26 +13,38 @@
 
 | Tier | Default maximum steps | This product | Reason for override | Confirmation |
 | --- | --- | --- | --- | --- |
-| core | 2 | 2 | | unconfirmed |
-| secondary | 3 | 3 | | unconfirmed |
-| occasional | no limit | no limit | | unconfirmed |
+| core | 2 | 2 | | confirmed |
+| secondary | 3 | 3 | | confirmed |
+| occasional | no limit | no limit | | confirmed |
 
 ## Core Tasks（核心任務）
 
 | # | Task | Entry point | Counted path from entry screen | Current steps | Target steps | Result | Confirmation |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 看新物件並決定收藏或不要 | 推播或找房清單 | 待設計 | — | 2 | not built yet | confirmed |
-| 2 | 記錄看房：1–5 星與備註 | 物件卡片／詳細頁 | 待設計 | — | 2 | not built yet | confirmed |
-| 3 | 從收藏裡勾 2–3 間並排比較 | 找房清單的收藏 | 待設計 | — | 2 | not built yet | confirmed |
+| 1 | 看新物件並決定收藏或不要 | 每一列上的「收藏」「不要」 | 找房小報（列上的收藏／不要可見） | 0 | 2 | not built yet | confirmed |
+| 2 | 記錄看房：1–5 星與備註 | 收藏後該列展開；或點列進詳細頁 | 找房小報 → 點物件列（詳細頁，星等與備註可見）；已收藏的列在小報上直接展開（0 步） | 1 | 2 | not built yet | confirmed |
+| 3 | 從收藏裡勾 2–3 間並排比較 | 小報頂端的「收藏」切換 | 找房小報 → 點「收藏」切換（勾選框與「比較」按鈕可見） | 1 | 2 | not built yet | confirmed |
 
 ## Feature Registry（功能清單）
 
 | Feature | Tier | Status | Entry location | Depth | Added | Last change | Notes | Confirmation |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 找房 | core | planned | 底部導覽「找房」 | 0 | 2026-12-11 | | 第一個模組 | confirmed |
+| 收藏與比較 | core | planned | 找房小報頂端「收藏」切換 | 1 | 2026-12-11 | | 從收藏勾 2–3 間比較 | confirmed |
+| 設定（暫停找房、推播開關、看條件） | secondary | planned | 找房小報右上角 | 1 | 2026-12-11 | | | confirmed |
+| 首次開啟引導（加入主畫面 → 開推播） | occasional | planned | 第一次開啟自動出現；之後在設定裡 | — | 2026-12-11 | | iPhone 推播必須先加入主畫面且由使用者親手按（WebKit） | confirmed |
+| 登入 | occasional | planned | 未登入時的入口畫面 | — | 2026-12-11 | | 只有 Steven 一人 | confirmed |
 | 記帳 | — | planned | 底部導覽（之後） | — | 2026-12-11 | | 之後再做，不放空入口 | confirmed |
 | 投資 | — | planned | 底部導覽（之後） | — | 2026-12-11 | | 之後再做，不放空入口 | confirmed |
 
 ## Screens And States（畫面與狀態）
 
-尚未設計。
+| Screen | Title (matches its entry label) | Way back or out | Empty state next step | Loading | Error state next step | Success next step | Confirmation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 找房小報 | 找房 | 底部導覽 | 「今天 0 間新的，慢慢等」＋顯示上次抓取時間 | 骨架（與列同形） | 「上次抓 591 失敗」＋重試；舊資料照常顯示 | 收藏後該列展開打星備註 | unconfirmed |
+| 收藏（小報切換） | 收藏 | 再點一次切回「今天」 | 「還沒有收藏，在小報上按收藏」 | 同上 | 同上 | 勾 2–3 間 → 比較 | unconfirmed |
+| 物件詳細頁 | 物件標題（591 原文） | 左上返回 | — | 骨架 | 「這間在 591 上找不到了」＝已下架，紀錄保留 | 打星、備註、到 591 看 | unconfirmed |
+| 比較 | 比較 2–3 間 | 左上返回 | — | 無需 | — | 返回收藏 | unconfirmed |
+| 設定 | 設定 | 左上返回 | — | 無需 | 推播權限被拒時說明怎麼在系統設定打開 | — | unconfirmed |
+| 首次開啟引導 | 開始用 | 完成後到找房小報 | — | 無需 | 推播被拒：說明之後可在設定開 | 到找房小報 | unconfirmed |
+| 登入 | 登入 | — | — | 無需 | 密碼錯誤提示 | 到找房小報 | unconfirmed |

@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>steven-app 找房 · 設計方向比較</title>
+<!--
+Built from uiux-director › assets/direction-comparison.template.html.
+Every hex value on this page comes from color-check.mjs palette output (2026-12-11):
+  A, C: palette --primary #E0A63A   (C adds --tertiary #7FA36B)
+  B:    palette --primary #9A6B45 --tertiary #E0A63A
+Demo CSS uses only var(--md-sys-*) and var(--md-comp-*). The demo's width and height and 1px hairlines are the only px values in demo rules.
+-->
+<style>
+  @font-face {
+    font-family: "jf-openhuninn";
+    src: url("fonts/jf-openhuninn-2.1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --page-bg: #f4f4f1;
+    --page-surface: #ffffff;
+    --page-text: #1d1d1b;
+    --page-muted: #5b5b56;
+    --page-line: #deded8;
+    --page-notice-bg: #fff4d6;
+    --page-notice-text: #5a4300;
+    --page-font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--page-text);
+    font-family: var(--page-font);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 24px 24px 48px; }
+
+  .page-header { max-width: 860px; margin-bottom: 20px; }
+  .page-header .eyebrow { margin: 0 0 2px; color: var(--page-muted); font-size: 13px; }
+  .page-header h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.3; }
+  .page-header p { margin: 0 0 4px; }
+
+  .notice {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--page-notice-bg);
+    color: var(--page-notice-text);
+    font-size: 14px;
+  }
+
+  .principles { margin-top: 24px; padding: 20px; border-radius: 12px; background: var(--page-surface); }
+  .principles h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; }
+  .principles-lead { max-width: 760px; margin: 0 0 16px; color: var(--page-muted); font-size: 14px; }
+  .principle-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: principle;
+  }
+  .principle-list li { min-width: 0; counter-increment: principle; }
+  .principle-list h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+  .principle-list h3::before { content: counter(principle); margin-right: 8px; color: var(--page-muted); font-weight: 400; }
+  .principle-list p { margin: 0 0 8px; }
+  .principle-list dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+  .principle-list dt { color: var(--page-muted); }
+  .principle-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+  .candidates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 438px), 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .candidate {
+    background: var(--page-surface);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .candidate-head .label { margin: 0; color: var(--page-muted); font-size: 13px; }
+  .candidate-head h2 { margin: 2px 0 4px; font-size: 20px; line-height: 1.35; }
+  .candidate-head .concept { margin: 0 0 6px; }
+  .candidate-head .signature { margin: 0 0 12px; font-size: 14px; }
+  .candidate-head .signature span { color: var(--page-muted); margin-right: 8px; }
+
+  .stance { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 20px; }
+  .stance--steady { background: var(--page-bg); color: var(--page-text); }
+  .stance--bold { background: var(--page-text); color: var(--page-surface); }
+
+  .frame-label { margin: 0 0 8px; color: var(--page-muted); font-size: 13px; }
+
+  .demo-frame { margin-bottom: 20px; }
+  .demo-mat { padding: 8px; border-radius: 8px; background: var(--page-bg); }
+
+  .color-toggle a, .to-principles a { color: var(--page-text); font-weight: 600; }
+  .page:target .color-toggle--off,
+  .page:not(:target) .color-toggle--on { display: none; }
+  .page:target .candidates { filter: grayscale(1); }
+
+  .facts { margin: 0 0 16px; }
+  .facts h3, .refs h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--page-muted);
+    font-weight: 600;
+  }
+  .facts dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 14px;
+  }
+  .facts dt { color: var(--page-muted); }
+  .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .facts dd[data-typeface-substitute] { font-weight: 600; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .swatches li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .swatch { width: 20px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--page-line); }
+
+  .refs ul { margin: 0; padding: 0; list-style: none; }
+  .refs li { padding: 10px 0; border-top: 1px solid var(--page-line); font-size: 14px; }
+  .refs li:first-child { border-top: 0; padding-top: 0; }
+  .refs a, .refs strong { color: var(--page-text); font-weight: 600; }
+  .refs p { margin: 2px 0 0; color: var(--page-muted); }
+
+  .how-to-choose { max-width: 760px; margin-top: 32px; }
+  .how-to-choose h2 { font-size: 18px; margin: 0 0 8px; }
+  .how-to-choose p { margin: 0 0 8px; }
+
+  .chosen { margin: 8px 0 0; font-weight: 600; }
+
+  @media (max-width: 599px) {
+    .page { padding: 20px 16px 32px; }
+    .candidate, .principles { padding: 12px; }
+    .demo-mat { padding: 4px; }
+  }
+
+  /* ---------- Shared M3 scales and the typeface plan (the same for every candidate) ---------- */
+  .candidate {
+    --md-sys-spacing-gap-stack-3xs: 2px;
+    --md-sys-spacing-gap-stack-2xs: 4px;
+    --md-sys-spacing-gap-stack-xs: 8px;
+    --md-sys-spacing-gap-stack-sm: 12px;
+    --md-sys-spacing-gap-stack-md: 16px;
+    --md-sys-spacing-gap-stack-lg: 20px;
+    --md-sys-spacing-gap-stack-xl: 24px;
+    --md-sys-spacing-gap-stack-2xl: 32px;
+    --md-sys-spacing-gap-stack-4xl: 48px;
+    --md-sys-spacing-inset-vertical-2xs: 4px;
+    --md-sys-spacing-inset-vertical-xs: 8px;
+    --md-sys-spacing-inset-vertical-sm: 12px;
+    --md-sys-spacing-inset-vertical-md: 16px;
+    --md-sys-spacing-inset-vertical-lg: 20px;
+    --md-sys-spacing-inset-horizontal-xs: 8px;
+    --md-sys-spacing-inset-horizontal-sm: 12px;
+    --md-sys-spacing-inset-horizontal-md: 16px;
+    --md-sys-spacing-inset-horizontal-lg: 20px;
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-full: 999px;
+    --md-sys-state-hover-state-layer-opacity: 8%;
+    --md-sys-state-pressed-state-layer-opacity: 10%;
+    --md-sys-state-focus-indicator-thickness: 2px;
+    --md-sys-typescale-brand-font: "jf-openhuninn", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --md-sys-typescale-plain-font: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+
+  /* ---------- Candidate A 懶懶清單: palette --primary #E0A63A ---------- */
+  .candidate--a {
+    --md-sys-color-primary: #7d5700;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #ffddaf;
+    --md-sys-color-on-primary-container: #261900;
+    --md-sys-color-secondary-container: #f4dfc5;
+    --md-sys-color-on-secondary-container: #261900;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-high: #efe7dd;
+    --md-sys-color-surface-container-highest: #eae1d7;
+    --md-sys-color-on-surface: #201b13;
+    --md-sys-color-on-surface-variant: #4e453b;
+    --md-sys-color-outline: #7f766a;
+    --md-sys-color-outline-variant: #cfc5b8;
+    --md-sys-color-inverse-surface: #352f28;
+    --md-sys-color-inverse-on-surface: #f8efe5;
+    --md-sys-color-dot: #ffd392;
+    --md-sys-typescale-title-large-size: 22px;
+    --md-sys-typescale-title-large-line-height: 28px;
+    --md-sys-typescale-body-medium-size: 14px;
+    --md-sys-typescale-body-medium-line-height: 20px;
+    --md-sys-typescale-label-large-size: 14px;
+    --md-sys-typescale-label-large-line-height: 20px;
+    --md-sys-typescale-label-medium-size: 12px;
+    --md-sys-typescale-label-medium-line-height: 16px;
+    --md-sys-motion-duration-short3: 150ms;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium2: 300ms;
+    --md-sys-motion-duration-medium4: 400ms;
+    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+    --md-comp-screen-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-screen-shape: var(--md-sys-shape-corner-large);
+    --md-comp-screen-padding-horizontal: var(--md-sys-spacing-inset-horizontal-md);
+    --md-comp-screen-padding-top: var(--md-sys-spacing-inset-vertical-md);
+    --md-comp-dot-color: var(--md-sys-color-dot);
+    --md-comp-dot-radius: var(--md-sys-spacing-gap-stack-2xs);
+    --md-comp-dot-spacing: var(--md-sys-spacing-gap-stack-4xl);
+    --md-comp-section-gap: var(--md-sys-spacing-gap-stack-md);
+    --md-comp-body-size: var(--md-sys-typescale-body-medium-size);
+    --md-comp-body-line-height: var(--md-sys-typescale-body-medium-line-height);
+    --md-comp-supporting-size: var(--md-sys-typescale-label-medium-size);
+    --md-comp-supporting-line-height: var(--md-sys-typescale-label-medium-line-height);
+    --md-comp-button-label-size: var(--md-sys-typescale-label-large-size);
+    --md-comp-button-label-line-height: var(--md-sys-typescale-label-large-line-height);
+    --md-comp-button-shape: var(--md-sys-shape-corner-full);
+    --md-comp-chip-shape: var(--md-sys-shape-corner-small);
+    --md-comp-new-color: var(--md-sys-color-primary);
+    --md-comp-new-container-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-screen-title-size: var(--md-sys-typescale-title-large-size);
+    --md-comp-screen-title-line-height: var(--md-sys-typescale-title-large-line-height);
+    --md-comp-card-shape: var(--md-sys-shape-corner-large);
+    --md-comp-card-gap: var(--md-sys-spacing-gap-stack-xs);
+    --md-comp-card-padding: var(--md-sys-spacing-inset-vertical-sm);
+    --md-comp-photo-shape: var(--md-sys-shape-corner-medium);
+    --md-comp-price-tag-color: var(--md-sys-color-primary-container);
+    --md-comp-price-tag-text-color: var(--md-sys-color-on-primary-container);
+    --md-comp-price-tag-shape: var(--md-sys-shape-corner-small);
+    --md-comp-price-tag-notch: var(--md-sys-spacing-gap-stack-sm);
+    --md-comp-price-tag-figure-size: var(--md-sys-typescale-title-large-size);
+    --md-comp-price-tag-figure-line-height: var(--md-sys-typescale-title-large-line-height);
+    --md-comp-ribbon-color: var(--md-sys-color-primary);
+    --md-comp-ribbon-text-color: var(--md-sys-color-on-primary);
+    --md-comp-press-duration: var(--md-sys-motion-duration-short3);
+    --md-comp-press-easing: var(--md-sys-motion-easing-emphasized);
+    --md-comp-save-feedback-duration: var(--md-sys-motion-duration-short3);
+    --md-comp-save-feedback-easing: var(--md-sys-motion-easing-emphasized);
+    --md-comp-ribbon-enter-duration: var(--md-sys-motion-duration-medium2);
+    --md-comp-ribbon-enter-easing: var(--md-sys-motion-easing-emphasized-decelerate);
+    --md-comp-ribbon-exit-duration: var(--md-sys-motion-duration-short4);
+    --md-comp-ribbon-exit-easing: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  /* ---------- Candidate B 一張一張翻: palette --primary #9A6B45 --tertiary #E0A63A ---------- */
+  .candidate--b {
+    --md-sys-color-primary: #9a6b45;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #ffdcc3;
+    --md-sys-color-on-primary-container: #2b1700;
+    --md-sys-color-secondary-container: #fbddc8;
+    --md-sys-color-on-secondary-container: #2a1702;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-high: #f2e6de;
+    --md-sys-color-surface-container-highest: #ece0d8;
+    --md-sys-color-on-surface: #221a14;
+    --md-sys-color-on-surface-variant: #51443c;
+    --md-sys-color-outline: #82746b;
+    --md-sys-color-outline-variant: #d3c4b9;
+    --md-sys-color-inverse-surface: #372f29;
+    --md-sys-color-inverse-on-surface: #fbefe6;
+    --md-sys-color-dot: #ffd392;
+    --md-sys-typescale-headline-large-size: 32px;
+    --md-sys-typescale-headline-large-line-height: 40px;
+    --md-sys-typescale-title-large-size: 22px;
+    --md-sys-typescale-title-large-line-height: 28px;
+    --md-sys-typescale-title-medium-size: 16px;
+    --md-sys-typescale-title-medium-line-height: 24px;
+    --md-sys-typescale-body-medium-plus-size: 15px;
+    --md-sys-typescale-body-medium-plus-line-height: 22px;
+    --md-sys-typescale-label-large-size: 14px;
+    --md-sys-typescale-label-large-line-height: 20px;
+    --md-sys-typescale-label-medium-size: 12px;
+    --md-sys-typescale-label-medium-line-height: 16px;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium1: 250ms;
+    --md-sys-motion-duration-medium3: 350ms;
+    --md-sys-motion-duration-long2: 500ms;
+    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+    --md-comp-screen-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-screen-shape: var(--md-sys-shape-corner-large);
+    --md-comp-screen-padding-horizontal: var(--md-sys-spacing-inset-horizontal-md);
+    --md-comp-screen-padding-top: var(--md-sys-spacing-inset-vertical-md);
+    --md-comp-dot-color: var(--md-sys-color-dot);
+    --md-comp-dot-radius: var(--md-sys-spacing-gap-stack-2xs);
+    --md-comp-dot-spacing: var(--md-sys-spacing-gap-stack-4xl);
+    --md-comp-section-gap: var(--md-sys-spacing-gap-stack-sm);
+    --md-comp-body-size: var(--md-sys-typescale-body-medium-plus-size);
+    --md-comp-body-line-height: var(--md-sys-typescale-body-medium-plus-line-height);
+    --md-comp-supporting-size: var(--md-sys-typescale-label-medium-size);
+    --md-comp-supporting-line-height: var(--md-sys-typescale-label-medium-line-height);
+    --md-comp-button-label-size: var(--md-sys-typescale-title-medium-size);
+    --md-comp-button-label-line-height: var(--md-sys-typescale-title-medium-line-height);
+    --md-comp-button-shape: var(--md-sys-shape-corner-full);
+    --md-comp-button-height: var(--md-sys-spacing-gap-stack-4xl);
+    --md-comp-chip-shape: var(--md-sys-shape-corner-small);
+    --md-comp-new-color: var(--md-sys-color-primary);
+    --md-comp-new-container-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-screen-title-size: var(--md-sys-typescale-title-large-size);
+    --md-comp-screen-title-line-height: var(--md-sys-typescale-title-large-line-height);
+    --md-comp-postcard-shape: var(--md-sys-shape-corner-extra-large);
+    --md-comp-postcard-padding-vertical: var(--md-sys-spacing-inset-vertical-md);
+    --md-comp-postcard-padding-horizontal: var(--md-sys-spacing-inset-horizontal-lg);
+    --md-comp-postcard-gap: var(--md-sys-spacing-gap-stack-xs);
+    --md-comp-postcard-peek: var(--md-sys-spacing-gap-stack-sm);
+    --md-comp-rent-size: var(--md-sys-typescale-headline-large-size);
+    --md-comp-rent-line-height: var(--md-sys-typescale-headline-large-line-height);
+    --md-comp-postmark-size: calc(var(--md-sys-spacing-gap-stack-4xl) + var(--md-sys-spacing-gap-stack-xl));
+    --md-comp-postmark-color: var(--md-sys-color-primary);
+    --md-comp-postmark-ring-inset: var(--md-sys-spacing-gap-stack-3xs);
+    --md-comp-press-duration: var(--md-sys-motion-duration-short4);
+    --md-comp-press-easing: var(--md-sys-motion-easing-emphasized);
+    --md-comp-save-feedback-duration: var(--md-sys-motion-duration-short4);
+    --md-comp-save-feedback-easing: var(--md-sys-motion-easing-emphasized);
+    --md-comp-postcard-enter-duration: var(--md-sys-motion-duration-medium3);
+    --md-comp-postcard-enter-easing: var(--md-sys-motion-easing-emphasized-decelerate);
+    --md-comp-postcard-exit-duration: var(--md-sys-motion-duration-medium1);
+    --md-comp-postcard-exit-easing: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  /* ---------- Candidate C 今天的小報: palette --primary #E0A63A --tertiary #7FA36B ---------- */
+  .candidate--c {
+    --md-sys-color-primary: #7d5700;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #ffddaf;
+    --md-sys-color-on-primary-container: #261900;
+    --md-sys-color-secondary-container: #f4dfc5;
+    --md-sys-color-on-secondary-container: #261900;
+    --md-sys-color-tertiary: #456734;
+    --md-sys-color-tertiary-container: #c8eeb1;
+    --md-sys-color-on-tertiary-container: #102000;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-high: #efe7dd;
+    --md-sys-color-surface-container-highest: #eae1d7;
+    --md-sys-color-on-surface: #201b13;
+    --md-sys-color-on-surface-variant: #4e453b;
+    --md-sys-color-outline: #7f766a;
+    --md-sys-color-outline-variant: #cfc5b8;
+    --md-sys-color-inverse-surface: #352f28;
+    --md-sys-color-inverse-on-surface: #f8efe5;
+    --md-sys-color-dot: #ffd392;
+    --md-sys-typescale-headline-medium-size: 28px;
+    --md-sys-typescale-headline-medium-line-height: 36px;
+    --md-sys-typescale-title-medium-size: 16px;
+    --md-sys-typescale-title-medium-line-height: 24px;
+    --md-sys-typescale-body-medium-size: 14px;
+    --md-sys-typescale-body-medium-line-height: 20px;
+    --md-sys-typescale-label-large-size: 14px;
+    --md-sys-typescale-label-large-line-height: 20px;
+    --md-sys-typescale-label-medium-size: 12px;
+    --md-sys-typescale-label-medium-line-height: 16px;
+    --md-sys-motion-duration-short3: 150ms;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium2: 300ms;
+    --md-sys-motion-duration-medium4: 400ms;
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+    --md-comp-screen-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-screen-shape: var(--md-sys-shape-corner-large);
+    --md-comp-screen-padding-horizontal: var(--md-sys-spacing-inset-horizontal-md);
+    --md-comp-screen-padding-top: var(--md-sys-spacing-inset-vertical-lg);
+    --md-comp-dot-color: var(--md-sys-color-dot);
+    --md-comp-dot-radius: var(--md-sys-spacing-gap-stack-2xs);
+    --md-comp-dot-spacing: var(--md-sys-spacing-gap-stack-4xl);
+    --md-comp-section-gap: var(--md-sys-spacing-gap-stack-sm);
+    --md-comp-body-size: var(--md-sys-typescale-body-medium-size);
+    --md-comp-body-line-height: var(--md-sys-typescale-body-medium-line-height);
+    --md-comp-supporting-size: var(--md-sys-typescale-label-medium-size);
+    --md-comp-supporting-line-height: var(--md-sys-typescale-label-medium-line-height);
+    --md-comp-button-label-size: var(--md-sys-typescale-label-large-size);
+    --md-comp-button-label-line-height: var(--md-sys-typescale-label-large-line-height);
+    --md-comp-button-shape: var(--md-sys-shape-corner-full);
+    --md-comp-chip-shape: var(--md-sys-shape-corner-small);
+    --md-comp-new-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-new-container-color: var(--md-sys-color-tertiary-container);
+    --md-comp-summary-size: var(--md-sys-typescale-headline-medium-size);
+    --md-comp-summary-line-height: var(--md-sys-typescale-headline-medium-line-height);
+    --md-comp-stamp-shape: var(--md-sys-shape-corner-small);
+    --md-comp-group-shape: var(--md-sys-shape-corner-medium);
+    --md-comp-group-padding-horizontal: var(--md-sys-spacing-inset-horizontal-sm);
+    --md-comp-row-padding-vertical: var(--md-sys-spacing-inset-vertical-xs);
+    --md-comp-row-gap: var(--md-sys-spacing-gap-stack-xs);
+    --md-comp-row-rent-size: var(--md-sys-typescale-title-medium-size);
+    --md-comp-row-rent-line-height: var(--md-sys-typescale-title-medium-line-height);
+    --md-comp-field-shape: var(--md-sys-shape-corner-small);
+    --md-comp-press-duration: var(--md-sys-motion-duration-short3);
+    --md-comp-press-easing: var(--md-sys-motion-easing-standard);
+    --md-comp-save-feedback-duration: var(--md-sys-motion-duration-short3);
+    --md-comp-save-feedback-easing: var(--md-sys-motion-easing-standard);
+    --md-comp-row-expand-enter-duration: var(--md-sys-motion-duration-medium2);
+    --md-comp-row-expand-enter-easing: var(--md-sys-motion-easing-standard-decelerate);
+    --md-comp-row-expand-exit-duration: var(--md-sys-motion-duration-short4);
+    --md-comp-row-expand-exit-easing: var(--md-sys-motion-easing-standard-accelerate);
+  }
+
+  /* ---------- Demo: uses only var(--md-sys-*) and var(--md-comp-*) ---------- */
+  .swatch--primary { background: var(--md-sys-color-primary); }
+  .swatch--primary-container { background: var(--md-sys-color-primary-container); }
+  .swatch--secondary-container { background: var(--md-sys-color-secondary-container); }
+  .swatch--tertiary-container { background: var(--md-sys-color-tertiary-container); }
+  .swatch--dot { background: var(--md-sys-color-dot); }
+  .swatch--on-surface { background: var(--md-sys-color-on-surface); }
+
+  /* The phone screen. White, with sparse yellow dots that never sit behind a card. */
+  .demo {
+    width: 390px;
+    max-width: 100%;
+    height: 720px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--md-comp-screen-shape);
+    background-color: var(--md-comp-screen-color);
+    background-image:
+      radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px)),
+      radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px));
+    background-size: var(--md-comp-dot-spacing) var(--md-comp-dot-spacing);
+    background-position: 0 0, calc(var(--md-comp-dot-spacing) / 2) calc(var(--md-comp-dot-spacing) / 2);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-plain-font);
+    font-size: var(--md-comp-body-size);
+    line-height: var(--md-comp-body-line-height);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo p, .demo h3, .demo h4, .demo ul, .demo dl, .demo dd { margin: 0; }
+  .demo ul { padding: 0; list-style: none; }
+  .demo-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+
+  .demo-brand { font-family: var(--md-sys-typescale-brand-font); font-weight: 400; font-synthesis: none; }
+  .demo-supporting {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+  }
+  .demo-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+  }
+  .demo-photo--gone { background: var(--md-sys-color-surface-container-highest); }
+
+  .icon {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon--small { width: 1em; height: 1em; }
+  .icon--solid { fill: currentColor; }
+  .icon-pair { position: relative; display: inline-flex; flex: none; }
+  .icon-pair .icon-fill {
+    position: absolute;
+    inset: 0;
+    fill: currentColor;
+    opacity: 0;
+    transition: opacity var(--md-comp-save-feedback-duration) var(--md-comp-save-feedback-easing);
+  }
+  .is-saved .icon-fill,
+  .demo[data-open] [data-demo-opener] .icon-fill { opacity: 1; }
+
+  .demo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-gap-stack-3xs);
+    padding: 0 var(--md-sys-spacing-inset-horizontal-xs);
+    border-radius: var(--md-comp-chip-shape);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    padding-block: var(--md-sys-spacing-gap-stack-3xs);
+    white-space: nowrap;
+  }
+  .demo-chip--new {
+    background: var(--md-comp-new-container-color);
+    color: var(--md-comp-new-color);
+    box-shadow: inset 0 0 0 1px currentColor;
+    font-weight: 600;
+  }
+  .demo-chip--rooms { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 600; }
+  .demo-chip--gone { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-weight: 600; }
+  .demo-over {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-gap-stack-2xs);
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    font-weight: 600;
+  }
+  .demo-stars { display: inline-flex; color: var(--md-sys-color-primary); }
+
+  .demo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-sys-spacing-gap-stack-2xs);
+    border: 0;
+    border-radius: var(--md-comp-button-shape);
+    padding: var(--md-sys-spacing-gap-stack-2xs) var(--md-sys-spacing-inset-horizontal-sm);
+    background-color: transparent;
+    color: var(--md-sys-color-primary);
+    font: inherit;
+    font-size: var(--md-comp-button-label-size);
+    line-height: var(--md-comp-button-label-line-height);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--md-comp-press-duration) var(--md-comp-press-easing);
+  }
+  .demo-button--outlined { box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); }
+  .demo-button--quiet { color: var(--md-sys-color-on-surface-variant); }
+  .demo-button--filled { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  @media (hover: hover) {
+    .demo-button:hover { background-color: color-mix(in srgb, transparent, var(--md-sys-color-primary) var(--md-sys-state-hover-state-layer-opacity)); }
+    .demo-button--filled:hover { background-color: color-mix(in srgb, var(--md-sys-color-primary), var(--md-sys-color-on-primary) var(--md-sys-state-hover-state-layer-opacity)); }
+  }
+  .demo-button:active { background-color: color-mix(in srgb, transparent, var(--md-sys-color-primary) var(--md-sys-state-pressed-state-layer-opacity)); }
+  .demo-button--filled:active { background-color: color-mix(in srgb, var(--md-sys-color-primary), var(--md-sys-color-on-primary) var(--md-sys-state-pressed-state-layer-opacity)); }
+  .demo-button:focus-visible { outline: var(--md-sys-state-focus-indicator-thickness) solid var(--md-sys-color-primary); outline-offset: var(--md-sys-spacing-gap-stack-3xs); }
+
+  .demo-nav {
+    display: flex;
+    justify-content: center;
+    padding: var(--md-sys-spacing-inset-vertical-xs) 0 var(--md-sys-spacing-inset-vertical-sm);
+    background: var(--md-sys-color-surface-container-lowest);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .demo-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-sys-spacing-gap-stack-2xs);
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .demo-nav-indicator {
+    display: inline-flex;
+    padding: var(--md-sys-spacing-gap-stack-2xs) var(--md-sys-spacing-inset-horizontal-lg);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  /* Composition A: list-led. A stack of cards; the rent hangs on each one as a price tag. */
+  .a-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-comp-section-gap);
+    padding: var(--md-comp-screen-padding-top) var(--md-comp-screen-padding-horizontal) var(--md-comp-section-gap);
+  }
+  .a-title { font-size: var(--md-comp-screen-title-size); line-height: var(--md-comp-screen-title-line-height); }
+  .a-list { display: flex; flex-direction: column; gap: var(--md-comp-card-gap); }
+  .a-card {
+    display: grid;
+    grid-template-columns: 28% minmax(0, 1fr);
+    gap: var(--md-sys-spacing-gap-stack-xs) var(--md-sys-spacing-gap-stack-sm);
+    padding: var(--md-comp-card-padding);
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-comp-card-shape);
+  }
+  .a-photo { border-radius: var(--md-comp-photo-shape); }
+  .a-body { min-width: 0; display: flex; flex-direction: column; gap: var(--md-sys-spacing-gap-stack-3xs); }
+  .a-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a-price-row { display: flex; align-items: center; padding-block: var(--md-sys-spacing-gap-stack-3xs); }
+  .a-tag {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--md-sys-spacing-gap-stack-3xs);
+    padding: var(--md-sys-spacing-gap-stack-3xs) var(--md-sys-spacing-inset-horizontal-xs) var(--md-sys-spacing-gap-stack-3xs) calc(var(--md-comp-price-tag-notch) + var(--md-sys-spacing-gap-stack-xs));
+    border-radius: var(--md-comp-price-tag-shape);
+    background: var(--md-comp-price-tag-color);
+    color: var(--md-comp-price-tag-text-color);
+    clip-path: polygon(var(--md-comp-price-tag-notch) 0, 100% 0, 100% 100%, var(--md-comp-price-tag-notch) 100%, 0 50%);
+  }
+  .a-tag::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--md-comp-price-tag-notch) - var(--md-sys-spacing-gap-stack-2xs));
+    top: calc(50% - var(--md-sys-spacing-gap-stack-3xs) * 1.5);
+    width: calc(var(--md-sys-spacing-gap-stack-3xs) * 3);
+    height: calc(var(--md-sys-spacing-gap-stack-3xs) * 3);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-lowest);
+  }
+  .a-tag-figure { font-size: var(--md-comp-price-tag-figure-size); line-height: var(--md-comp-price-tag-figure-line-height); }
+  .a-tag-unit { font-size: var(--md-comp-supporting-size); line-height: var(--md-comp-supporting-line-height); }
+  .a-ribbon {
+    position: relative;
+    margin-left: calc(var(--md-sys-shape-corner-small) * -1);
+    padding: var(--md-sys-spacing-gap-stack-3xs) var(--md-sys-spacing-inset-horizontal-xs) var(--md-sys-spacing-gap-stack-3xs) var(--md-sys-spacing-inset-horizontal-sm);
+    border-radius: 0 var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) 0;
+    background: var(--md-comp-ribbon-color);
+    color: var(--md-comp-ribbon-text-color);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    font-weight: 600;
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-100%);
+    transition:
+      transform var(--md-comp-ribbon-exit-duration) var(--md-comp-ribbon-exit-easing),
+      opacity var(--md-comp-ribbon-exit-duration) var(--md-comp-ribbon-exit-easing),
+      visibility 0s var(--md-comp-ribbon-exit-duration);
+  }
+  .demo[data-open] .a-ribbon {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      transform var(--md-comp-ribbon-enter-duration) var(--md-comp-ribbon-enter-easing),
+      opacity var(--md-comp-ribbon-enter-duration) var(--md-comp-ribbon-enter-easing);
+  }
+  .a-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-sys-spacing-gap-stack-3xs) var(--md-sys-spacing-gap-stack-xs); }
+  .a-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-sys-spacing-gap-stack-xs);
+  }
+  .a-tags { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-sys-spacing-gap-stack-2xs); }
+  .a-actions { flex: none; display: flex; gap: var(--md-sys-spacing-gap-stack-2xs); }
+  .a-card--gone .a-body,
+  .a-card--gone .a-foot { color: var(--md-sys-color-on-surface-variant); }
+  .a-card--gone .a-tag { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+
+  /* Composition B: object-led. One postcard at a time, the next one waiting under it. */
+  .b-screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-comp-section-gap);
+    padding: var(--md-comp-screen-padding-top) var(--md-comp-screen-padding-horizontal) var(--md-comp-section-gap);
+  }
+  .b-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--md-sys-spacing-gap-stack-xs); }
+  .b-title { font-size: var(--md-comp-screen-title-size); line-height: var(--md-comp-screen-title-line-height); }
+  .b-stack { position: relative; flex: 1; min-height: 0; margin-bottom: var(--md-comp-postcard-peek); }
+  .b-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-comp-postcard-shape);
+  }
+  .b-photo { flex: 0 0 45%; }
+  .b-postmark {
+    position: absolute;
+    right: var(--md-comp-postcard-padding-horizontal);
+    top: calc(45% - var(--md-comp-postmark-size) / 2);
+    width: var(--md-comp-postmark-size);
+    height: var(--md-comp-postmark-size);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--md-comp-postmark-color);
+    color: var(--md-comp-postmark-color);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    font-weight: 600;
+    text-align: center;
+    transform: rotate(-8deg);
+  }
+  .b-postmark::before {
+    content: "";
+    position: absolute;
+    inset: var(--md-comp-postmark-ring-inset);
+    border: 1px dashed currentColor;
+    border-radius: var(--md-sys-shape-corner-full);
+  }
+  .b-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-comp-postcard-gap);
+    padding: var(--md-comp-postcard-padding-vertical) var(--md-comp-postcard-padding-horizontal);
+  }
+  .b-name { font-weight: 600; padding-right: calc(var(--md-comp-postmark-size) - var(--md-sys-spacing-gap-stack-sm)); overflow-wrap: anywhere; }
+  .b-rent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--md-sys-spacing-gap-stack-2xs); }
+  .b-rent-figure { font-size: var(--md-comp-rent-size); line-height: var(--md-comp-rent-line-height); }
+  .b-spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--md-sys-spacing-gap-stack-xs); }
+  .b-spec div { display: flex; flex-direction: column; }
+  .b-spec dd { font-weight: 600; }
+  .demo .b-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-sys-spacing-gap-stack-2xs); }
+  .b-card--next {
+    z-index: 0;
+    transform-origin: 50% 100%;
+    transform: translateY(var(--md-comp-postcard-peek)) scale(0.94);
+    transition: transform var(--md-comp-postcard-exit-duration) var(--md-comp-postcard-exit-easing);
+  }
+  .demo[data-open] .b-card--next {
+    transform: none;
+    transition: transform var(--md-comp-postcard-enter-duration) var(--md-comp-postcard-enter-easing);
+  }
+  .b-card--current {
+    z-index: 1;
+    transform-origin: 100% 100%;
+    transition:
+      transform var(--md-comp-postcard-enter-duration) var(--md-comp-postcard-enter-easing),
+      opacity var(--md-comp-postcard-enter-duration) var(--md-comp-postcard-enter-easing);
+  }
+  .demo[data-open] .b-card--current {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(30%, 60%) rotate(10deg) scale(0.2);
+    transition:
+      transform var(--md-comp-postcard-exit-duration) var(--md-comp-postcard-exit-easing),
+      opacity var(--md-comp-postcard-exit-duration) var(--md-comp-postcard-exit-easing),
+      visibility 0s var(--md-comp-postcard-exit-duration);
+  }
+  .b-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-sys-spacing-gap-stack-xs);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+  }
+  .b-left { display: flex; align-items: center; gap: var(--md-sys-spacing-gap-stack-2xs); }
+  .b-bag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-gap-stack-2xs);
+    padding: var(--md-sys-spacing-gap-stack-2xs) var(--md-sys-spacing-inset-horizontal-sm);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 600;
+  }
+  .b-bag-note { font-weight: 400; font-size: var(--md-comp-supporting-size); }
+  .demo:not([data-open]) .b-when-open,
+  .demo[data-open] .b-when-closed { display: none; }
+  .b-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--md-sys-spacing-gap-stack-sm); }
+  .b-actions .demo-button { min-height: var(--md-comp-button-height); }
+
+  /* Composition C: summary-led. One sentence first, then the four places, rows not cards. */
+  .c-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-comp-section-gap);
+    padding: var(--md-comp-screen-padding-top) var(--md-comp-screen-padding-horizontal) var(--md-comp-section-gap);
+  }
+  .c-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--md-sys-spacing-gap-stack-xs); }
+  .c-stamp {
+    padding: var(--md-sys-spacing-gap-stack-3xs) var(--md-sys-spacing-inset-horizontal-xs);
+    border-radius: var(--md-comp-stamp-shape);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+    color: var(--md-sys-color-primary);
+    font-size: var(--md-comp-supporting-size);
+    line-height: var(--md-comp-supporting-line-height);
+    font-weight: 600;
+    transform: rotate(-3deg);
+  }
+  .c-summary { font-size: var(--md-comp-summary-size); line-height: var(--md-comp-summary-line-height); }
+  .c-group {
+    padding: 0 var(--md-comp-group-padding-horizontal);
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-comp-group-shape);
+  }
+  .c-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-sys-spacing-gap-stack-xs);
+    padding: var(--md-comp-row-padding-vertical) 0;
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: 600;
+  }
+  .c-group-count { color: var(--md-sys-color-on-surface-variant); font-weight: 400; font-size: var(--md-comp-supporting-size); }
+  .c-row { padding: var(--md-comp-row-padding-vertical) 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .c-line1 { display: flex; align-items: center; gap: var(--md-comp-row-gap); }
+  .c-rent { font-size: var(--md-comp-row-rent-size); line-height: var(--md-comp-row-rent-line-height); font-weight: 600; white-space: nowrap; }
+  .c-unit { font-size: var(--md-comp-supporting-size); font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
+  .c-size { white-space: nowrap; }
+  .c-end { margin-left: auto; display: inline-flex; align-items: center; }
+  .c-line2 { color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-note { padding-top: var(--md-sys-spacing-gap-stack-3xs); }
+  .c-row--gone .c-rent,
+  .c-row--gone .c-size { color: var(--md-sys-color-on-surface-variant); }
+  .c-expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
+      opacity var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
+      visibility 0s var(--md-comp-row-expand-exit-duration);
+  }
+  .demo[data-open] .c-expand {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing),
+      opacity var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing);
+  }
+  .c-expand-clip { min-height: 0; overflow: hidden; }
+  .c-expand-body { display: flex; flex-direction: column; gap: var(--md-sys-spacing-gap-stack-xs); padding-top: var(--md-sys-spacing-gap-stack-xs); }
+  .c-rate { display: flex; align-items: center; justify-content: space-between; gap: var(--md-sys-spacing-gap-stack-xs); }
+  .c-input {
+    width: 100%;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-comp-field-shape);
+    padding: var(--md-sys-spacing-inset-vertical-xs) var(--md-sys-spacing-inset-horizontal-sm);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: inherit;
+    font: inherit;
+  }
+  .c-input::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
+
+  /* Reduce-motion: no travel and no growing; the change happens at once. Press feedback and the heart fill stay. */
+  @media (prefers-reduced-motion: reduce) {
+    .a-ribbon, .demo[data-open] .a-ribbon,
+    .b-card--current, .demo[data-open] .b-card--current,
+    .b-card--next, .demo[data-open] .b-card--next,
+    .c-expand, .demo[data-open] .c-expand { transition: none; }
+    .demo[data-open] .b-card--current { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 11 12 4.5l7.5 6.5v8.5h-5v-5.5h-5v5.5h-5z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4.5 2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 16.2l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l-1 11h-11zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 6 4 11.5 9.5 17M4 11.5h10a5.5 5.5 0 0 1 5.5 5.5v1"/></symbol>
+</svg>
+<div class="page" id="no-color">
+  <header class="page-header">
+    <p class="eyebrow">steven-app · 找房 · 設計方向</p>
+    <p><strong>2026-12-11 已選定：方向 C「今天的小報」（未混其他方向）。設計原則五條照草稿確認。</strong></p>
+    <h1>選一個設計方向</h1>
+    <p>主要使用者：Steven 本人，收到推播後在通勤或空檔花一兩分鐘看新物件。核心任務：看新物件，決定收藏或不要。</p>
+    <p>三個方向放的是同一份範例資料（同樣四間房）和同一個主要操作（收藏第一間），差別在誰當主角、怎麼分組、租金怎麼擺。按每個畫面裡第一間的「收藏」看它怎麼動；再按一次收藏（B 是按「上一張」）就恢復原狀。</p>
+    <p class="to-principles">示範畫面下面有<a href="#principles">這個產品的設計原則（2026-12-11 確認）</a>，三個方向都照它做，選的時候請一起看。</p>
+    <p class="color-toggle color-toggle--off"><a href="#no-color">去掉顏色看</a>：還分得出每個方向，代表差別不只在配色。</p>
+    <p class="color-toggle color-toggle--on">現在是去掉顏色的樣子，每個方向應該還分得出來。<a href="#">恢復顏色</a></p>
+    <p class="notice">方向草圖，不是最終設計。四間房都是範例資料，只用來比較。</p>
+    <!-- chosen: <p class="chosen">＜YYYY-MM-DD＞ 選定：＜方向名稱；混搭時寫出每一部分取自哪個方向＞</p> -->
+  </header>
+
+  <main class="candidates">
+
+    <section class="candidate candidate--a" aria-labelledby="candidate-a-name">
+      <header class="candidate-head">
+        <p class="label">方向 A<span class="stance stance--steady">穩健</span></p>
+        <h2 id="candidate-a-name">懶懶清單</h2>
+        <p class="concept">一疊攤在小桌上的看房便條：往下滑一眼看完今天的新物件，租金像日式小價格牌掛在每張卡片上。</p>
+        <p class="signature"><span>識別點</span>租金價格牌：粉圓字的租金放在一個左邊尖、有小孔的吊牌裡，每張卡片一個；導覽列和按鈕上絕不用這個形狀。</p>
+      </header>
+
+      <div class="demo-frame">
+        <p class="frame-label">示範畫面 · 卡片清單 · 390 寬</p>
+        <div class="demo-mat">
+        <!-- demo:start -->
+        <div class="demo">
+          <div class="demo-scroll a-screen">
+            <header>
+              <h3 class="demo-brand a-title">找房</h3>
+              <p class="demo-supporting">今天 3 間新的・共 4 間（範例資料）</p>
+            </header>
+            <ul class="a-list">
+              <li class="a-card">
+                <div class="demo-photo a-photo">照片</div>
+                <div class="a-body">
+                  <p class="a-name">南港車站旁・採光一房一廳・可開伙</p>
+                  <div class="a-price-row">
+                    <span class="a-tag"><span class="demo-brand a-tag-figure">18,000</span><span class="a-tag-unit">元/月</span></span>
+                    <span class="a-ribbon">已收藏</span>
+                  </div>
+                  <p class="demo-supporting">租金含管理費</p>
+                  <p>12.5坪・5F/12F・1房1廳</p>
+                  <p>南港區・南港站 走 6 分</p>
+                </div>
+                <div class="a-foot">
+                  <div class="a-tags"><span class="demo-chip demo-chip--new">新</span><span class="demo-chip">可開伙</span><span class="demo-supporting">屋主直租</span></div>
+                  <div class="a-actions">
+                    <button class="demo-button demo-button--outlined" type="button" data-demo-toggle data-demo-opener aria-pressed="false">
+                      <span class="icon-pair"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><svg class="icon icon-fill" aria-hidden="true"><use href="#i-heart"/></svg></span>收藏
+                    </button>
+                    <button class="demo-button demo-button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>不要</button>
+                  </div>
+                </div>
+              </li>
+              <li class="a-card">
+                <div class="demo-photo a-photo">照片</div>
+                <div class="a-body">
+                  <p class="a-name">松山家商旁電梯一房一廳 近饒河夜市 全新裝潢 可申請租屋補貼 歡迎預約參觀</p>
+                  <div class="a-price-row">
+                    <span class="a-tag"><span class="demo-brand a-tag-figure">17,200</span><span class="a-tag-unit">元/月</span></span>
+                  </div>
+                  <p class="a-line"><span class="demo-supporting">+ 額外費用 1,200元/月</span><span class="demo-over"><svg class="icon icon--small" aria-hidden="true"><use href="#i-info"/></svg>加起來超過 18,000</span></p>
+                  <p>10.2坪・3F/7F・1房1廳</p>
+                  <p>松山區・松山站 走 9 分</p>
+                </div>
+                <div class="a-foot">
+                  <div class="a-tags"><span class="demo-chip demo-chip--new">新</span><span class="demo-supporting">仲介・可能有服務費</span></div>
+                  <div class="a-actions">
+                    <button class="demo-button demo-button--outlined" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>收藏</button>
+                    <button class="demo-button demo-button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>不要</button>
+                  </div>
+                </div>
+              </li>
+              <li class="a-card">
+                <div class="demo-photo a-photo">照片</div>
+                <div class="a-body">
+                  <p class="a-name">汐科站走路十分鐘 兩房 頂加有電梯</p>
+                  <div class="a-price-row">
+                    <span class="a-tag"><span class="demo-brand a-tag-figure">15,500</span><span class="a-tag-unit">元/月</span></span>
+                  </div>
+                  <p class="a-line"><span>16坪・頂樓加蓋/6F</span><span class="demo-chip demo-chip--rooms">2房</span></p>
+                  <p>汐止區・離汐科站 850 公尺</p>
+                </div>
+                <div class="a-foot">
+                  <div class="a-tags"><span class="demo-chip demo-chip--new">新</span><span class="demo-chip">可開伙</span><span class="demo-supporting">屋主直租</span></div>
+                  <div class="a-actions">
+                    <button class="demo-button demo-button--outlined" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>收藏</button>
+                    <button class="demo-button demo-button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>不要</button>
+                  </div>
+                </div>
+              </li>
+              <li class="a-card a-card--gone">
+                <div class="demo-photo demo-photo--gone a-photo">照片</div>
+                <div class="a-body">
+                  <p class="a-name">吳興街安靜一房一廳</p>
+                  <div class="a-price-row">
+                    <span class="a-tag"><span class="demo-brand a-tag-figure">16,800</span><span class="a-tag-unit">元/月</span></span>
+                  </div>
+                  <p>10坪・2F/4F・1房1廳</p>
+                  <p>信義區・象山站 走 14 分</p>
+                </div>
+                <div class="a-foot">
+                  <div class="a-tags"><span class="demo-chip demo-chip--gone">已下架</span><span class="demo-supporting">屋主直租</span></div>
+                  <div class="a-tags">
+                    <span class="demo-stars" aria-label="4 顆星">
+                      <svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small" aria-hidden="true"><use href="#i-star"/></svg>
+                    </span>
+                    <span class="demo-supporting">已收藏</span>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <nav class="demo-nav" aria-label="主選單">
+            <a class="demo-nav-item" href="#candidate-a-name" aria-current="page"><span class="demo-nav-indicator"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>找房</a>
+          </nav>
+        </div>
+        <!-- demo:end -->
+        </div>
+      </div>
+
+      <div class="facts">
+        <h3>構圖與密度</h3>
+        <dl>
+          <dt>構圖</dt><dd>卡片清單：標題一行，下面四張卡片往下排，每張照 591 的順序（租金→坪→樓層→區域與捷運→標籤→刊登者）</dd>
+          <dt>密度等級</dt><dd>標準（M3 density 0）</dd>
+          <dt>間距</dt><dd>卡片之間 8px（xs）、區塊之間 16px（md）、畫面上方留白 16px</dd>
+          <dt>內文</dt><dd>body-medium 14/20</dd>
+          <dt>首屏可見</dt><dd>約 3 張卡片（390 寬）</dd>
+          <dt>版面邊距</dt><dd>16px（compact 視窗）</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>配色、字與形狀</h3>
+        <ul class="swatches">
+          <li><span class="swatch swatch--primary"></span>primary #7D5700</li>
+          <li><span class="swatch swatch--primary-container"></span>價格牌 #FFDDAF</li>
+          <li><span class="swatch swatch--dot"></span>圓點 #FFD392</li>
+          <li><span class="swatch swatch--on-surface"></span>on-surface #201B13</li>
+        </ul>
+        <dl>
+          <dt>主色來源</dt><dd>蜂蜜黃 #E0A63A，取自 PM 喜歡的參考（暖色、白底黃圓點）。它配白字只有 2.17:1，不能當按鈕色，所以按鈕用同一色板的 tone 40 #7D5700，價格牌用 tone 90 #FFDDAF，圓點用 tone 87 #FFD392（只當裝飾）</dd>
+          <dt>對比</dt><dd>白字配 primary 6.49:1；價格牌字 #261900 配 #FFDDAF 13.27:1；內文 #201B13 配白 17.11:1；次要字 #4E453B 配白 9.38:1。全部來自 color-check.mjs</dd>
+          <dt>字型</dt><dd>brand（標題、租金）：<span data-face="brand">jf-openhuninn</span>（jf 粉圓 2.1，圓體，只有 400 一種字重，從 fonts/ 載入，SIL OFL 1.1），理由是 PM 要的「懶洋洋、可愛」由圓體在標題和租金上帶出來。plain（內文與資料）：中文用 <span data-face="plain">PingFang TC</span>，英文與數字用各平台的系統字（iPhone 是 SF Pro），數字等寬；Windows 用 Microsoft JhengHei，Android 用 Noto Sans CJK TC，這頁看不到。字重只用 400 和 600</dd>
+          <dt>這台電腦顯示</dt><dd data-typeface-shown>（頁面沒有辦法判斷這台電腦顯示的字體）</dd>
+          <dt>字的性格</dt><dd>價格牌上的租金 22px 粉圓，內文 14px 黑體；靠字體種類的對比分出租金，不靠很大的字</dd>
+          <dt>形狀的性格</dt><dd>圓潤：卡片 corner-large 16、按鈕全圓、標籤 corner-small 8、價格牌左邊尖角</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>動效</h3>
+        <dl>
+          <dt>節奏</dt><dd>溫暖、慢一點：小變化 150ms（short3）、局部 300ms（medium2）、整頁 400ms（medium4）</dd>
+          <dt>曲線</dt><dd>emphasized：進來用 emphasized-decelerate 慢慢停下，離開用 emphasized-accelerate，不回彈</dd>
+          <dt>移動</dt><dd>短：「已收藏」小條從價格牌後面往右滑出約一個字條寬</dd>
+          <dt>編排</dt><dd>一次一件事：心形先填滿（150ms），小條同時滑出（300ms），收回時 200ms（short4）</dd>
+          <dt>不會動</dt><dd>租金、清單排序、導覽列；沒有進場動畫</dd>
+          <dt>減少動態時</dt><dd>小條直接出現或消失，心形照樣填滿</dd>
+        </dl>
+      </div>
+
+      <div class="refs">
+        <h3>參考產品</h3>
+        <ul>
+          <li>
+            <strong>拉拉熊整體氛圍（PM 喜歡的參考）</strong>
+            <p>借：暖色、圓潤、慢慢來的感覺；這裡落在蜂蜜黃價格牌、全圓按鈕和白底黃圓點。</p>
+            <p>不借：角色本身、官方圖、任何像熊的圖。</p>
+          </li>
+          <li>
+            <a href="https://rent.591.com.tw/list?region=1&amp;kind=2">591 租屋列表</a>
+            <p>借：卡片的資訊順序與寫法（元/月、坪、5F/12F），Steven 天天在讀，不用重學。</p>
+            <p>不借：一筆物件掛十幾個標籤；這裡每張最多留 2–3 個。</p>
+          </li>
+          <li>
+            <a href="https://apps.apple.com/tw/app/id828891018">樂屋網 app</a>
+            <p>借：被使用者稱讚的「少了很多不必要的資訊」，卡片只放決定要用的欄位。</p>
+            <p>不借：站內訊息這類用不到的入口。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="candidate candidate--b" aria-labelledby="candidate-b-name">
+      <header class="candidate-head">
+        <p class="label">方向 B<span class="stance stance--bold">大膽</span></p>
+        <h2 id="candidate-b-name">一張一張翻</h2>
+        <p class="concept">一張張寄來的租屋明信片：一次只看一間，大照片在上，用拇指決定收藏或不要。</p>
+        <p class="signature"><span>識別點</span>郵戳：最近的捷運站和走路時間畫成圓形郵戳，蓋在明信片照片的右下角；其他地方絕不出現郵戳。</p>
+      </header>
+
+      <div class="demo-frame">
+        <p class="frame-label">示範畫面 · 一次一張 · 390 寬</p>
+        <div class="demo-mat">
+        <!-- demo:start -->
+        <div class="demo">
+          <div class="b-screen">
+            <header class="b-head">
+              <h3 class="demo-brand b-title">找房</h3>
+              <p class="demo-supporting">今天的明信片（範例資料）</p>
+            </header>
+            <div class="b-stack">
+              <article class="b-card b-card--next" aria-label="下一張">
+                <div class="demo-photo b-photo">照片</div>
+                <p class="b-postmark">松山站<br>走 9 分</p>
+                <div class="b-body">
+                  <p class="b-name">松山家商旁電梯一房一廳 近饒河夜市 全新裝潢 可申請租屋補貼 歡迎預約參觀</p>
+                  <p class="b-rent"><span class="demo-brand b-rent-figure">17,200</span><span>元/月</span></p>
+                  <p class="a-line"><span class="demo-supporting">+ 額外費用 1,200元/月</span><span class="demo-over"><svg class="icon icon--small" aria-hidden="true"><use href="#i-info"/></svg>加起來超過 18,000</span></p>
+                  <dl class="b-spec">
+                    <div><dt class="demo-supporting">坪數</dt><dd>10.2坪</dd></div>
+                    <div><dt class="demo-supporting">樓層</dt><dd>3F/7F</dd></div>
+                    <div><dt class="demo-supporting">格局</dt><dd>1房1廳</dd></div>
+                  </dl>
+                  <p class="b-foot"><span class="demo-chip demo-chip--new">新</span><span class="demo-supporting">松山區・仲介・可能有服務費</span></p>
+                </div>
+              </article>
+              <article class="b-card b-card--current" aria-label="現在這張">
+                <div class="demo-photo b-photo">照片</div>
+                <p class="b-postmark">南港站<br>走 6 分</p>
+                <div class="b-body">
+                  <p class="b-name">南港車站旁・採光一房一廳・可開伙</p>
+                  <p class="b-rent"><span class="demo-brand b-rent-figure">18,000</span><span>元/月</span><span class="demo-supporting">租金含管理費</span></p>
+                  <dl class="b-spec">
+                    <div><dt class="demo-supporting">坪數</dt><dd>12.5坪</dd></div>
+                    <div><dt class="demo-supporting">樓層</dt><dd>5F/12F</dd></div>
+                    <div><dt class="demo-supporting">格局</dt><dd>1房1廳</dd></div>
+                  </dl>
+                  <p class="b-foot"><span class="demo-chip demo-chip--new">新</span><span class="demo-chip">可開伙</span><span class="demo-supporting">南港區・屋主直租</span></p>
+                </div>
+              </article>
+            </div>
+            <div class="b-meta">
+              <span class="b-left">
+                <span class="b-when-closed">還有 3 張</span>
+                <span class="b-when-open">還有 2 張</span>
+                <button class="demo-button demo-button--quiet b-when-open" type="button" data-demo-toggle="close"><svg class="icon icon--small" aria-hidden="true"><use href="#i-back"/></svg>上一張</button>
+              </span>
+              <span class="b-bag"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>收藏袋 <span class="b-when-closed">1</span><span class="b-when-open">2</span><span class="b-bag-note">・1 間已下架</span></span>
+            </div>
+            <div class="b-actions">
+              <button class="demo-button demo-button--outlined demo-button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>不要</button>
+              <button class="demo-button demo-button--filled" type="button" data-demo-toggle="open" data-demo-opener><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>收藏</button>
+            </div>
+          </div>
+          <nav class="demo-nav" aria-label="主選單">
+            <a class="demo-nav-item" href="#candidate-b-name" aria-current="page"><span class="demo-nav-indicator"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>找房</a>
+          </nav>
+        </div>
+        <!-- demo:end -->
+        </div>
+      </div>
+
+      <div class="facts">
+        <h3>構圖與密度</h3>
+        <dl>
+          <dt>構圖</dt><dd>一次一間：一張明信片佔滿畫面，照片佔上方 45%，下一張從底下露出一條邊；收藏袋在右下角</dd>
+          <dt>密度等級</dt><dd>寬鬆（M3 density 0）</dd>
+          <dt>間距</dt><dd>卡片內 8px（xs）、區塊之間 12px（sm）、卡片內距 16/20px</dd>
+          <dt>內文</dt><dd>body-medium-plus 15/22（比 M3 的 14 大一級，因為一屏只有一間，字可以大）</dd>
+          <dt>首屏可見</dt><dd>1 間；另外 2 張新的疊在後面，已收藏的第 4 間在收藏袋裡</dd>
+          <dt>版面邊距</dt><dd>16px（compact 視窗）</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>配色、字與形狀</h3>
+        <ul class="swatches">
+          <li><span class="swatch swatch--primary"></span>primary #9A6B45</li>
+          <li><span class="swatch swatch--secondary-container"></span>收藏袋 #FBDDC8</li>
+          <li><span class="swatch swatch--dot"></span>圓點 #FFD392</li>
+          <li><span class="swatch swatch--on-surface"></span>on-surface #221A14</li>
+        </ul>
+        <dl>
+          <dt>主色來源</dt><dd>奶茶焦糖 #9A6B45，取自 PM 喜歡的參考（奶茶、焦糖）。白字配它 4.6:1，可以直接當按鈕色，所以 primary 用 key 色本身而不是 tone 40。圓點仍是黃的：tertiary 用蜂蜜黃 #E0A63A，取它的 tone 87 #FFD392</dd>
+          <dt>對比</dt><dd>白字配 #9A6B45 4.6:1；郵戳 #9A6B45 配白 4.6:1；內文 #221A14 配白 17.13:1；次要字 #51443C 配白 9.37:1；「不要」外框 #82746B 配白 4.51:1。全部來自 color-check.mjs</dd>
+          <dt>字型</dt><dd>brand（標題、租金）：<span data-face="brand">jf-openhuninn</span>（jf 粉圓 2.1，圓體，只有 400 一種字重，從 fonts/ 載入，SIL OFL 1.1）。plain（內文與資料）：中文用 <span data-face="plain">PingFang TC</span>，英文與數字用各平台的系統字（iPhone 是 SF Pro），數字等寬；Windows 用 Microsoft JhengHei，Android 用 Noto Sans CJK TC，這頁看不到。字重只用 400 和 600</dd>
+          <dt>這台電腦顯示</dt><dd data-typeface-shown>（頁面沒有辦法判斷這台電腦顯示的字體）</dd>
+          <dt>字的性格</dt><dd>租金 32px 粉圓，是內文 15px 的 2.1 倍；一張卡片只有這一個大數字</dd>
+          <dt>形狀的性格</dt><dd>很圓：明信片 corner-extra-large 28、按鈕全圓、郵戳正圓、標籤 corner-small 8</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>動效</h3>
+        <dl>
+          <dt>節奏</dt><dd>大一點、慢一點：按下 200ms（short4）、下一張浮上來 350ms（medium3）、整頁 500ms（long2）；收走的那張 250ms（medium1，比進來短）</dd>
+          <dt>曲線</dt><dd>emphasized：浮上來用 emphasized-decelerate，收走用 emphasized-accelerate，不回彈</dd>
+          <dt>移動</dt><dd>全程：明信片微微傾斜、往右下縮進收藏袋；下一張從後面往前放大到原位</dd>
+          <dt>編排</dt><dd>兩件事同時開始：收走的那張是焦點，下一張跟著同時浮上來，不互相等</dd>
+          <dt>不會動</dt><dd>收藏袋和「還有幾張」的數字直接換，不滾動；沒有進場動畫</dd>
+          <dt>減少動態時</dt><dd>直接換成下一張，不傾斜、不移動</dd>
+        </dl>
+      </div>
+
+      <div class="refs">
+        <h3>參考產品</h3>
+        <ul>
+          <li>
+            <strong>拉拉熊整體氛圍（PM 喜歡的參考）</strong>
+            <p>借：奶茶焦糖的暖色、圓圓的明信片、一張一張慢慢翻的節奏。</p>
+            <p>不借：角色本身、官方圖、任何像熊的圖。</p>
+          </li>
+          <li>
+            <a href="https://apps.apple.com/jp/app/id6744937056">家計簿 Roughly</a>
+            <p>借：可愛放在手感上，按下去有軟軟的微動效；這裡是明信片傾斜著收進袋子。</p>
+            <p>不借：記帳畫面本身與它的插圖。</p>
+          </li>
+          <li>
+            <a href="https://appmatch.jp/359578668-4/">SUUMO</a>
+            <p>借：被使用者稱讚的收藏與新物件通知，收到就翻、翻完就好。</p>
+            <p>不借：已成交物件照樣顯示；這裡收藏袋直接寫出幾間已下架。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="candidate candidate--c" aria-labelledby="candidate-c-name">
+      <header class="candidate-head">
+        <p class="label">方向 C<span class="stance stance--steady">穩健</span></p>
+        <h2 id="candidate-c-name">今天的小報</h2>
+        <p class="concept">每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的四個地方分組。</p>
+        <p class="signature"><span>識別點</span>開頭那句小報標題（粉圓 28px，上面蓋一個日期小章），和每個地方的組標題與數量，連 0 間也寫出來。</p>
+      </header>
+
+      <div class="demo-frame">
+        <p class="frame-label">示範畫面 · 一句話＋按地方分組 · 390 寬</p>
+        <div class="demo-mat">
+        <!-- demo:start -->
+        <div class="demo">
+          <div class="demo-scroll c-screen">
+            <header class="c-head">
+              <p class="c-stamp">12/11（五）早上</p>
+              <h3 class="demo-brand c-summary">今天有 3 間新的，慢慢看</h3>
+              <p class="demo-supporting">按你在意的四個地方分好了（範例資料）</p>
+            </header>
+            <section class="c-group">
+              <h4 class="c-group-head">南港<span class="c-group-count">1 間新的</span></h4>
+              <ul>
+                <li class="c-row">
+                  <div class="c-line1">
+                    <span class="c-rent">18,000<span class="c-unit"> 元/月</span></span>
+                    <span class="c-size">12.5坪</span>
+                    <span class="demo-chip demo-chip--new">新</span>
+                    <span class="c-end">
+                      <button class="demo-button demo-button--outlined" type="button" data-demo-toggle data-demo-opener aria-pressed="false" aria-controls="c-expand-1">
+                        <span class="icon-pair"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><svg class="icon icon-fill" aria-hidden="true"><use href="#i-heart"/></svg></span>收藏
+                      </button>
+                    </span>
+                  </div>
+                  <p class="c-line2">5F/12F・南港站 走 6 分・屋主直租・南港車站旁・採光一房一廳・可開伙</p>
+                  <div class="c-expand" id="c-expand-1">
+                    <div class="c-expand-clip">
+                      <div class="c-expand-body">
+                        <div class="c-rate">
+                          <span class="demo-supporting">已收藏，看過再打星</span>
+                          <span class="demo-stars" aria-label="1 顆星">
+                            <svg class="icon icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+                          </span>
+                        </div>
+                        <input class="c-input" type="text" placeholder="備註：採光、噪音、看房時間…" aria-label="備註">
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section class="c-group">
+              <h4 class="c-group-head">松山<span class="c-group-count">1 間新的</span></h4>
+              <ul>
+                <li class="c-row">
+                  <div class="c-line1">
+                    <span class="c-rent">17,200<span class="c-unit"> 元/月</span></span>
+                    <span class="c-size">10.2坪</span>
+                    <span class="demo-chip demo-chip--new">新</span>
+                    <span class="c-end"><button class="demo-button demo-button--outlined" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>收藏</button></span>
+                  </div>
+                  <p class="c-line2">3F/7F・松山站 走 9 分・仲介・可能有服務費・松山家商旁電梯一房一廳 近饒河夜市 全新裝潢 可申請租屋補貼 歡迎預約參觀</p>
+                  <p class="a-line c-note"><span class="demo-supporting">+ 額外費用 1,200元/月</span><span class="demo-over"><svg class="icon icon--small" aria-hidden="true"><use href="#i-info"/></svg>加起來超過 18,000</span></p>
+                </li>
+              </ul>
+            </section>
+            <section class="c-group">
+              <h4 class="c-group-head">汐止（汐科站 1.2 公里內）<span class="c-group-count">1 間新的</span></h4>
+              <ul>
+                <li class="c-row">
+                  <div class="c-line1">
+                    <span class="c-rent">15,500<span class="c-unit"> 元/月</span></span>
+                    <span class="c-size">16坪</span>
+                    <span class="demo-chip demo-chip--rooms">2房</span>
+                    <span class="demo-chip demo-chip--new">新</span>
+                    <span class="c-end"><button class="demo-button demo-button--outlined" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>收藏</button></span>
+                  </div>
+                  <p class="c-line2">頂樓加蓋/6F・離汐科站 850 公尺・屋主直租・可開伙・汐科站走路十分鐘 兩房 頂加有電梯</p>
+                </li>
+              </ul>
+            </section>
+            <section class="c-group">
+              <h4 class="c-group-head">信義<span class="c-group-count">0 間新的・1 間收藏</span></h4>
+              <ul>
+                <li class="c-row c-row--gone">
+                  <div class="c-line1">
+                    <span class="c-rent">16,800<span class="c-unit"> 元/月</span></span>
+                    <span class="c-size">10坪</span>
+                    <span class="demo-chip demo-chip--gone">已下架</span>
+                    <span class="c-end demo-stars" aria-label="已收藏，4 顆星">
+                      <svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small icon--solid" aria-hidden="true"><use href="#i-star"/></svg><svg class="icon icon--small" aria-hidden="true"><use href="#i-star"/></svg>
+                    </span>
+                  </div>
+                  <p class="c-line2">2F/4F・象山站 走 14 分・屋主直租・吳興街安靜一房一廳</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+          <nav class="demo-nav" aria-label="主選單">
+            <a class="demo-nav-item" href="#candidate-c-name" aria-current="page"><span class="demo-nav-indicator"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>找房</a>
+          </nav>
+        </div>
+        <!-- demo:end -->
+        </div>
+      </div>
+
+      <div class="facts">
+        <h3>構圖與密度</h3>
+        <dl>
+          <dt>構圖</dt><dd>先摘要、再分組：一句話說今天幾間新的，下面按南港、松山、汐止、信義分四組，每組一列一間，不是卡片</dd>
+          <dt>密度等級</dt><dd>標準偏緊（M3 density 0，列高比 A 的卡片矮）</dd>
+          <dt>間距</dt><dd>列內 8px（xs）、組之間 12px（sm）</dd>
+          <dt>內文</dt><dd>body-medium 14/20</dd>
+          <dt>首屏可見</dt><dd>摘要句加 4 組、4 列全部（390 寬）</dd>
+          <dt>版面邊距</dt><dd>16px（compact 視窗）</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>配色、字與形狀</h3>
+        <ul class="swatches">
+          <li><span class="swatch swatch--primary"></span>primary #7D5700</li>
+          <li><span class="swatch swatch--tertiary-container"></span>「新」#C8EEB1</li>
+          <li><span class="swatch swatch--dot"></span>圓點 #FFD392</li>
+          <li><span class="swatch swatch--on-surface"></span>on-surface #201B13</li>
+        </ul>
+        <dl>
+          <dt>主色來源</dt><dd>蜂蜜黃 #E0A63A（同 A，取自 PM 喜歡的參考），按鈕與日期章用 tone 40 #7D5700。另加一個葉子綠 tertiary #7FA36B，只用在「新」標籤（tertiary-container #C8EEB1），讓新的一眼跳出來</dd>
+          <dt>對比</dt><dd>「新」字 #102000 配 #C8EEB1 13.28:1；白字配 primary 6.49:1；日期章 #7D5700 配白 6.49:1；內文 #201B13 配白 17.11:1；次要字 #4E453B 配白 9.38:1。全部來自 color-check.mjs</dd>
+          <dt>字型</dt><dd>brand（摘要句）：<span data-face="brand">jf-openhuninn</span>（jf 粉圓 2.1，圓體，只有 400 一種字重，從 fonts/ 載入，SIL OFL 1.1）。plain（列裡的租金與資料）：中文用 <span data-face="plain">PingFang TC</span>，英文與數字用各平台的系統字（iPhone 是 SF Pro），數字等寬；Windows 用 Microsoft JhengHei，Android 用 Noto Sans CJK TC，這頁看不到。字重只用 400 和 600</dd>
+          <dt>這台電腦顯示</dt><dd data-typeface-shown>（頁面沒有辦法判斷這台電腦顯示的字體）</dd>
+          <dt>字的性格</dt><dd>摘要句 28px 粉圓，是內文 14px 的 2 倍；列裡的租金只用 16px 黑體 600，不用粉圓，讓數字像表格一樣對齊好比</dd>
+          <dt>形狀的性格</dt><dd>微圓：組 corner-medium 12、標籤和日期章 corner-small 8、按鈕全圓</dd>
+        </dl>
+      </div>
+
+      <div class="facts">
+        <h3>動效</h3>
+        <dl>
+          <dt>節奏</dt><dd>平穩、慢一點：小變化 150ms（short3）、展開 300ms（medium2）、整頁 400ms（medium4）；收合 200ms（short4）</dd>
+          <dt>曲線</dt><dd>standard：展開用 standard-decelerate，收合用 standard-accelerate，不回彈</dd>
+          <dt>移動</dt><dd>原地：那一列往下長高，同時淡入，下面的組跟著往下挪</dd>
+          <dt>編排</dt><dd>一次一件事：心形填滿和展開同時，沒有其他東西動</dd>
+          <dt>不會動</dt><dd>摘要句、組標題的數字、導覽列；沒有進場動畫</dd>
+          <dt>減少動態時</dt><dd>直接展開、直接收起</dd>
+        </dl>
+      </div>
+
+      <div class="refs">
+        <h3>參考產品</h3>
+        <ul>
+          <li>
+            <strong>拉拉熊整體氛圍（PM 喜歡的參考）</strong>
+            <p>借：日式小報的放鬆語氣（「慢慢看」）、暖色、圓潤的日期小章。</p>
+            <p>不借：角色本身、官方圖、任何像熊的圖。</p>
+          </li>
+          <li>
+            <a href="https://help.jp.mercari.com/guide/articles/47/">メルカリ 保存搜尋</a>
+            <p>借：按你存的條件分開看，每組自己的數量和操作就放在那一列上。</p>
+            <p>不借：購物用的通知語氣；這裡沒有紅點、沒有催促。</p>
+          </li>
+          <li>
+            <a href="https://rent.591.com.tw/list?region=1&amp;kind=2">591 租屋列表</a>
+            <p>借：元/月、坪、頂樓加蓋/6F 這些寫法照原文。</p>
+            <p>不借：一頁塞滿標籤和大照片；這裡一列兩行，照片之後點進去才看。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="principles" id="principles" aria-labelledby="principles-title">
+    <h2 id="principles-title">這個產品的設計原則（2026-12-11 確認）</h2>
+    <p class="principles-lead">不管選哪個方向，畫面都照這幾條做；方向之間不同的是做法。遇到沒決定過的情況，就照這幾條選，排在前面的優先。</p>
+    <ol class="principle-list">
+      <li>
+        <h3>卡片上就決定</h3>
+        <p>在卡片上直接收藏或不要，勝過先點進詳細頁。</p>
+        <dl>
+          <dt>因為</dt><dd>使用情境是收到推播後一兩分鐘的空檔（產品摘要 › 目標使用者）。</dd>
+          <dt>畫面上</dt><dd>A 每張卡片底下、C 每一列右邊就有「收藏」；B 的「收藏」「不要」是拇指正下方的兩顆大按鈕。</dd>
+        </dl>
+      </li>
+      <li>
+        <h3>可愛在旁邊，數字在中間</h3>
+        <p>圓點和小細節只在背景與留白，租金、坪數、樓層永遠在純白卡片上清楚可讀；放棄滿版插圖。</p>
+        <dl>
+          <dt>因為</dt><dd>第一印象要可愛，但核心任務是讀數字做決定。</dd>
+          <dt>畫面上</dt><dd>三個畫面的黃圓點都停在卡片、明信片、分組的白底外面。</dd>
+        </dl>
+      </li>
+      <li>
+        <h3>先做，再復原</h3>
+        <p>收藏、不要立即生效，附「復原」，不跳確認視窗。</p>
+        <dl>
+          <dt>因為</dt><dd>每天多次快速篩選，「不要」不刪除只變淡（產品摘要）。</dd>
+          <dt>畫面上</dt><dd>按「收藏」馬上生效、再按一次就收回；B 收走之後有「上一張」。按「不要」後變淡加底部「復原」小條，這版示範還沒做。</dd>
+        </dl>
+      </li>
+      <li>
+        <h3>沒新東西就安靜</h3>
+        <p>只在新物件與收藏下架時出聲，不做未讀紅點、提醒或催促；放棄提醒回訪。</p>
+        <dl>
+          <dt>因為</dt><dd>不急、慢慢看，要的是懶洋洋的感覺。</dd>
+          <dt>畫面上</dt><dd>三個畫面都沒有紅點和數字徽章；已下架的那間直接標「已下架」；C 的信義組寫「0 間新的」而不是催你去看。</dd>
+        </dl>
+      </li>
+      <li>
+        <h3>照 591 的寫法</h3>
+        <p>元/月、坪、5F/12F、頂樓加蓋照 591 原文，勝過自創說法。</p>
+        <dl>
+          <dt>因為</dt><dd>Steven 每天讀 591，研究整理的領域慣例就是這樣寫。</dd>
+          <dt>畫面上</dt><dd>樓層寫「頂樓加蓋/6F」、「5F/12F」，租金寫「18,000 元/月」，額外費用照原文另列。</dd>
+        </dl>
+      </li>
+    </ol>
+  </section>
+
+  <section class="how-to-choose" aria-labelledby="how-to-choose-title">
+    <h2 id="how-to-choose-title">怎麼選</h2>
+    <p>標「穩健」的方向接近租屋 app 的習慣做法，不用重新學；標「大膽」的方向比較容易記住，也可以只拿其中一部分。</p>
+    <p>直接說選哪一個，或混搭，例如「C 的摘要句＋A 的價格牌」。</p>
+    <p>上面的設計原則有哪一條不對、少了什麼，也請一起說；沒提到的會先記成未確認。</p>
+    <p>選擇會寫進 product-design/DESIGN_DIRECTION.md 與 DECISION_LOG.md，之後做畫面都照這個方向。</p>
+  </section>
+</div>
+<script>
+  // Two jobs and nothing else: switch a demo between its two states, and say which typeface this computer shows.
+  // All motion is in the CSS above and its tokens. Nothing is loaded from outside this page's folder.
+  // data-demo-toggle="open" or "close" sets the state; an empty value flips it.
+  document.addEventListener('click', function (event) {
+    var control = event.target.closest('[data-demo-toggle]');
+    if (!control) return;
+    var demo = control.closest('.demo');
+    var want = control.getAttribute('data-demo-toggle');
+    var open = want === 'open' ? true : want === 'close' ? false : !demo.hasAttribute('data-open');
+    demo.toggleAttribute('data-open', open);
+    var opener = demo.querySelector('[data-demo-opener]');
+    ['aria-pressed', 'aria-expanded'].forEach(function (name) {
+      if (opener.hasAttribute(name)) opener.setAttribute(name, String(open));
+    });
+    if (!open && control !== opener) opener.focus();
+  });
+
+  // Which typeface is showing. A browser does not say whether it has a face: document.fonts.check() answers true for
+  // faces that are not installed. So one line of text is measured in the named face against the generic families, and
+  // the face is there when the measurement changes. The intended faces are the names marked with data-face in the
+  // candidate's 字型 row (data-face="brand" or "plain" for one role, no value for both); when none is marked, the first
+  // name of each stack is taken as intended. A generic family written first (system-ui for the platform's Latin face)
+  // must leave the Chinese characters to the named face after it: where it draws them itself, the page says so.
+  (function () {
+    var SAMPLE = '永遠的字體 Ag 0123 %,.';
+    var CHINESE = '永遠的字體';
+    var BASES = ['serif', 'sans-serif', 'monospace'];
+    var GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|blinkmacsystemfont)$/i;
+    var pen = document.createElement('canvas').getContext('2d');
+    var known = {};
+
+    function facesIn(stack) {
+      return stack.split(',')
+        .map(function (part) { return part.trim().replace(/^["']|["']$/g, ''); })
+        .filter(function (name) { return name && !GENERIC.test(name); });
+    }
+    function ink(font, text) {
+      pen.font = '72px ' + font;
+      var m = pen.measureText(text || SAMPLE);
+      return [m.width, m.actualBoundingBoxLeft, m.actualBoundingBoxRight, m.actualBoundingBoxAscent, m.actualBoundingBoxDescent]
+        .map(function (value) { return Math.round((value || 0) * 100); }).join(',');
+    }
+    function has(name) {
+      if (!(name in known)) {
+        known[name] = BASES.some(function (base) { return ink('"' + name + '", ' + base) !== ink(base); });
+      }
+      return known[name];
+    }
+    function valuesOf(candidate) {
+      var style = getComputedStyle(candidate);
+      return [
+        style.getPropertyValue('--md-sys-typescale-brand-font'),
+        style.getPropertyValue('--md-sys-typescale-plain-font')
+      ];
+    }
+    function stacksOf(candidate) { return valuesOf(candidate).map(facesIn); }
+    function leadDrawsChinese(value) {
+      var parts = value.split(',').map(function (part) { return part.trim(); }).filter(Boolean);
+      var lead = 0;
+      while (lead < parts.length && GENERIC.test(parts[lead])) lead++;
+      if (lead === 0 || lead === parts.length) return '';
+      return ink(parts.join(', '), CHINESE) !== ink(parts.slice(lead).join(', '), CHINESE) ? parts[0] : '';
+    }
+    function report() {
+      document.querySelectorAll('.candidate').forEach(function (candidate) {
+        var line = candidate.querySelector('[data-typeface-shown]');
+        if (!line) return;
+        var stacks = stacksOf(candidate);
+        var values = valuesOf(candidate);
+        var roles = ['brand', 'plain'];
+        var marks = Array.prototype.map.call(candidate.querySelectorAll('[data-face]'), function (mark) {
+          return { name: mark.textContent.trim(), role: mark.getAttribute('data-face') };
+        });
+        var intended = [];
+        var problems = [];
+        function note(list, text) { if (text && list.indexOf(text) === -1) list.push(text); }
+
+        marks.forEach(function (mark) {
+          var listed = roles.some(function (role, index) {
+            return (!mark.role || mark.role === role) && stacks[index].indexOf(mark.name) !== -1;
+          });
+          if (!listed) note(problems, '「' + mark.name + '」沒有寫在這個方向的字體清單裡，無法判斷');
+        });
+        roles.forEach(function (role, index) {
+          var stack = stacks[index];
+          var lead = leadDrawsChinese(values[index]);
+          if (lead) note(problems, '字體清單最前面的 ' + lead + ' 在這台電腦會直接顯示中文，排在後面的中文字體沒有用到');
+          var mine = marks.length
+            ? marks.filter(function (mark) { return (!mark.role || mark.role === role) && stack.indexOf(mark.name) !== -1; })
+                .map(function (mark) { return mark.name; })
+            : stack.slice(0, 1);
+          mine.forEach(function (name) {
+            var at = stack.indexOf(name);
+            note(intended, name);
+            if (has(name)) {
+              var ahead = stack.slice(0, at).filter(function (other) { return mine.indexOf(other) === -1 && has(other); })[0];
+              if (ahead) note(problems, '預定的「' + name + '」排在「' + ahead + '」後面，現在顯示的是「' + ahead + '」');
+              return;
+            }
+            var next = stack.slice(at + 1).filter(has)[0];
+            note(problems, '這台電腦沒有預定的「' + name + '」，現在改用' + (next ? '「' + next + '」' : '系統預設字體') + '顯示');
+          });
+        });
+
+        line.textContent = problems.length
+          ? problems.join('；') + '。'
+          : intended.length
+            ? '這台電腦有預定的' + intended.map(function (name) { return '「' + name + '」'; }).join('') + '，現在看到的就是。'
+            : '這個方向沒有指定字體，顯示的是系統預設字體。';
+        line.toggleAttribute('data-typeface-substitute', problems.length > 0);
+      });
+    }
+
+    var wanted = [];
+    document.querySelectorAll('.candidate').forEach(function (candidate) {
+      stacksOf(candidate).forEach(function (faces) { wanted = wanted.concat(faces); });
+    });
+    if (!document.fonts || !document.fonts.load) { report(); return; }
+    Promise.all(wanted.map(function (name) {
+      return document.fonts.load('72px "' + name + '"', SAMPLE).catch(function () {});
+    })).then(report, report);
+  })();
+</script>
+</body>
+</html>

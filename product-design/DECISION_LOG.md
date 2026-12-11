@@ -17,14 +17,19 @@ Designer: none
 | 2026-12-11 | discover | 寫入 `PRODUCT_BRIEF.md` 全文（使用者、目的、找房條件、核心任務、成功指標、不做的事、參考），核心任務抄入 `EXPERIENCE_MAP.md` › Core Tasks 與 Navigation Model | 訪談與拷問問完，PM 確認摘要；第一印象原話：「白色底搭配黃色圓點，懶洋洋可愛，有許多可愛的小細節，日式的可愛放鬆感」 | PM in the conversation |
 | 2026-12-11 | discover | 研究摘要寫入 `PRODUCT_BRIEF.md` › Research Summary | PM 確認研究摘要：照 591 卡片順序、可愛靠微動效、已下架要標示、卡片標籤精簡 | PM in the conversation |
 | 2026-12-11 | discover | 只做淺色、不做深色模式；比較頁字型用 jf open 粉圓 v2.1（`product-design/fonts/`，SIL OFL 1.1，4.9 MB） | 白底黃圓點是 app 的個性，深色之後再說；iPhone 沒有內建繁體圓體，需載入字型才看得到真實效果 | PM in the conversation |
+| 2026-12-11 | discover | 寫入 `DESIGN_DIRECTION.md` 全文，選自 `direction-comparison.html` 方向 C「今天的小報」（未混）；設計原則五條確認；比較頁標記已選 | PM 在比較頁選 C，原則回答「都可以」，沒有其他參考 | PM via comparison page |
+| 2026-12-11 | discover | 寫入 `EXPERIENCE_MAP.md` 的導覽、核心任務路徑、功能清單與畫面狀態；列加照片小方圖（`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Content）；產生 `color-system.html`；建 `CLAUDE.md` 指向設計文件 | PM 確認畫面規劃、深度門檻與列上放縮圖，選擇建 CLAUDE.md | PM in the conversation |
 
 ## Open Questions（待確認）
 
 | Opened | Question | Document and entry | Owner |
 | --- | --- | --- | --- |
-| 2026-12-11 | 深度門檻沿用預設（核心任務 2 步內、次要 3 步內），可以嗎？ | EXPERIENCE_MAP.md › Depth Thresholds | PM |
+| 2026-12-11 | 比較頁沒展示的部分先照草稿：寬螢幕 480px 置中、surface-container 用途、error 用途、浮層表面、拖曳狀態、無招牌動效、不要／復原小條／進詳細頁／載入的動效；iOS 上的系統字；粉圓正式版的切子集載入 | DESIGN_DIRECTION.md › Density Profile、System Color Roles、Surface And Elevation、State Layers、Motion、Typescale（9 項） | PM |
+| 2026-12-11 | 各畫面的空、載入、錯誤狀態先照草稿 | EXPERIENCE_MAP.md › Screens And States（7 個畫面） | PM |
 
 ## Resolved Questions（已解決）
 
 | Opened | Resolved | Question | Answer | Confirmed by |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | 2026-12-11 | 深度門檻沿用預設？ | 可以：核心 2 步、次要 3 步 | PM in the conversation |
+| 2026-12-11 | 2026-12-11 | 方向 C 的列要不要放照片？ | 列左邊放第一張照片小方圖 | PM in the conversation |
