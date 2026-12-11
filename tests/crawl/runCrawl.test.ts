@@ -1,0 +1,300 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { asc, eq } from 'drizzle-orm'
+import { freshTestDb } from '../db/setup'
+import { crawlRuns, listingMarks, listings, places, priceHistory, settings } from '@/db/schema'
+import { listUrl, SEARCH_GROUPS } from '@/lib/591/search'
+import { markNotified, runCrawl } from '@/lib/crawl/runCrawl'
+import type { Db } from '@/db/client'
+import {
+  detailHtml, fake591, fixture, listHtml, REAL_DETAILS, REAL_LISTS, row, TPE_02, TPE_08, TPE_10,
+} from './helpers'
+
+let ctx: Awaited<ReturnType<typeof freshTestDb>>
+let db: Db
+
+beforeEach(async () => {
+  if (ctx) await ctx.close()
+  ctx = await freshTestDb()
+  db = ctx.db as unknown as Db
+})
+afterAll(async () => {
+  if (ctx) await ctx.close()
+})
+
+const taipei = SEARCH_GROUPS.find((g) => g.name === '台北')!
+const allListings = () => db.select().from(listings).orderBy(asc(listings.id))
+const bySource = async (sourceId: string) => (await db.select().from(listings).where(eq(listings.sourceId, sourceId)))[0]
+const runRow = async (id: number) => (await db.select().from(crawlRuns).where(eq(crawlRuns.id, id)))[0]
+const realRun = (now = TPE_10, details: Record<string, string> = {}) => {
+  const f = fake591({ lists: REAL_LISTS, details: { ...REAL_DETAILS, ...details } })
+  return { f, run: () => runCrawl({ db, fetchHtml: f.fetchHtml, now: () => now }) }
+}
+const ids = (pushes: { listingIds: number[] }[]) => pushes.flatMap((p) => p.listingIds).sort((a, b) => a - b)
+
+describe('runCrawl', () => {
+  it('first run inserts and plans pushes', async () => {
+    const { f, run } = realRun()
+    const res = await run()
+    expect(res.status).toBe('ok')
+
+    const rows = await allListings()
+    expect(rows).toHaveLength(17) // 台北 10 + 汐止 7，去重後
+    for (const r of rows.filter((r) => !r.matched)) expect(r.rejectReason).toBeTruthy()
+    const matched = rows.filter((r) => r.matched)
+    expect(matched).toHaveLength(6)
+    for (const r of matched) {
+      expect(r.placeId).not.toBeNull()
+      expect(r.lat).not.toBeNull()
+      expect(r.isRepost).toBe(false)
+    }
+    expect((await bySource('22500058')).rejectReason).toBe('離汐科站超過 1.2 公里')
+    expect((await bySource('22492742')).rejectReason).toBe('沒有租金補貼標記')
+
+    // >3 → 合併成 1 則
+    expect(res.pushes).toHaveLength(1)
+    expect(res.pushes[0].title).toBe('這小時有 6 間新的')
+    expect(ids(res.pushes)).toEqual(matched.map((r) => r.id))
+
+    // 只有列表階段通過的才抓詳細頁（汐止 7 筆），台北一頁就夠（total 10）
+    expect(f.detailCalls()).toHaveLength(7)
+    expect(f.calls).not.toContain(listUrl(taipei, 2))
+
+    expect(await db.select().from(priceHistory)).toHaveLength(17)
+    const cr = await runRow(res.runId)
+    expect(cr).toMatchObject({ status: 'ok', seen: 17, newCount: 17, matchedCount: 6, pushedCount: 1 })
+    expect(cr.finishedAt).not.toBeNull()
+  })
+
+  it('≤3 matched → one push per listing titled 新物件', async () => {
+    const f = fake591({ lists: { 汐止: [listHtml(2, [row('900001'), row('900002')])] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.pushes.map((p) => p.title)).toEqual(['新物件', '新物件'])
+    expect(res.pushes[0].body).toBe('汐止區 16,000 元/月・12坪，3F/7F')
+  })
+
+  it('second identical run pushes nothing', async () => {
+    const first = await realRun().run()
+    await markNotified(db, ids(first.pushes), 'new', TPE_10)
+    const { f, run } = realRun()
+    const second = await run()
+    expect(second.status).toBe('ok')
+    expect(second.pushes).toEqual([])
+    expect(f.detailCalls()).toEqual([]) // 已知物件不重抓詳細頁
+    expect(await allListings()).toHaveLength(17)
+    expect(await db.select().from(priceHistory)).toHaveLength(17)
+    expect(await runRow(second.runId)).toMatchObject({ seen: 17, newCount: 0, matchedCount: 0, pushedCount: 0 })
+  })
+
+  it('does not re-notify after partial failure', async () => {
+    const first = await realRun().run()
+    const all = ids(first.pushes)
+    await markNotified(db, all.slice(0, 3), 'new', TPE_10)
+    const second = await realRun().run()
+    expect(ids(second.pushes)).toEqual(all.slice(3))
+  })
+
+  it('price drop rematch', async () => {
+    const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
+    const f1 = at('19,000')
+    const r1 = await runCrawl({ db, fetchHtml: f1.fetchHtml, now: () => TPE_10 })
+    expect(r1.pushes).toEqual([])
+    expect(f1.detailCalls()).toEqual([])
+    expect(await bySource('900001')).toMatchObject({ matched: false, rejectReason: '租金超過 18,000' })
+
+    const r2 = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_10 })
+    expect(r2.pushes).toHaveLength(1)
+    expect(r2.pushes[0].title).toBe('降價後符合')
+    const l = await bySource('900001')
+    expect(l).toMatchObject({ matched: true, rejectReason: null, price: 17500 })
+    expect(r2.pushes[0].listingIds).toEqual([l.id])
+    const hist = await db.select().from(priceHistory).where(eq(priceHistory.listingId, l.id))
+    expect(hist.map((h) => h.price).sort()).toEqual([17500, 19000])
+
+    await markNotified(db, [l.id], 'rematch', TPE_10)
+    const after = await bySource('900001')
+    expect(after.rematchNotifiedAt).not.toBeNull()
+    expect(after.notifiedAt).not.toBeNull()
+    const r3 = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_10 })
+    expect(r3.pushes).toEqual([])
+    expect(await db.select().from(priceHistory).where(eq(priceHistory.listingId, l.id))).toHaveLength(2)
+  })
+
+  it('rematch held overnight is sent once in the morning', async () => {
+    const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
+    await runCrawl({ db, fetchHtml: at('19,000').fetchHtml, now: () => TPE_10 })
+    const night = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_02 })
+    expect(night.pushes).toEqual([])
+    const morning = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_08 })
+    expect(morning.pushes).toHaveLength(1)
+    await markNotified(db, morning.pushes[0].listingIds, 'new', TPE_08)
+    const later = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_10 })
+    expect(later.pushes).toEqual([])
+  })
+
+  it('matched listing that goes over budget is flagged, not pushed', async () => {
+    const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
+    const r1 = await runCrawl({ db, fetchHtml: at('17,000').fetchHtml, now: () => TPE_02 }) // 夜裡，還沒推
+    expect(r1.pushes).toEqual([])
+    const r2 = await runCrawl({ db, fetchHtml: at('19,000').fetchHtml, now: () => TPE_08 })
+    expect(r2.pushes).toEqual([]) // 已超過條件：寧可漏推
+    expect(await bySource('900001')).toMatchObject({ matched: true, outOfCriteria: true, price: 19000 })
+    const r3 = await runCrawl({ db, fetchHtml: at('17,000').fetchHtml, now: () => TPE_10 })
+    expect(await bySource('900001')).toMatchObject({ matched: true, outOfCriteria: false })
+    expect(r3.pushes).toHaveLength(1) // 回到條件內、從沒推過 → 補推一次
+  })
+
+  it('repost is not pushed', async () => {
+    const coords = { lat: 25.07, lng: 121.65 }
+    const [p] = await db
+      .insert(places)
+      .values({ fingerprint: '27|汐止區-樟樹一路2巷|4F/12F|12|1房1廳', lat: coords.lat, lng: coords.lng + 0.0001 })
+      .returning()
+    const res = await realRun(TPE_10, { '22482753': detailHtml(coords) }).run()
+    const l = await bySource('22482753')
+    expect(l).toMatchObject({ placeId: p.id, isRepost: true, matched: true, rejectReason: null })
+    expect(ids(res.pushes)).not.toContain(l.id)
+    expect(ids(res.pushes)).toHaveLength(5)
+    // 下一輪也不會當 held 補推
+    await markNotified(db, ids(res.pushes), 'new', TPE_10)
+    expect((await realRun(TPE_10, { '22482753': detailHtml(coords) }).run()).pushes).toEqual([])
+  })
+
+  it('repost that does not match still stores its reject reason', async () => {
+    const coords = { lat: 25.07, lng: 121.65 }
+    const [p] = await db
+      .insert(places)
+      .values({ fingerprint: '27|汐止區-樟樹一路2巷|4F/12F|12|1房1廳', lat: coords.lat, lng: coords.lng })
+      .returning()
+    await realRun(TPE_10, { '22482753': detailHtml({ ...coords, title: '套房(限女)' }) }).run()
+    expect(await bySource('22482753')).toMatchObject({ placeId: p.id, isRepost: true, matched: false, rejectReason: '限女' })
+  })
+
+  it('favorite delisted', async () => {
+    const first = await realRun().run()
+    await markNotified(db, ids(first.pushes), 'new', TPE_10)
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+
+    const second = await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
+    expect(second.status).toBe('ok')
+    expect((await bySource('22482753')).delistedAt).not.toBeNull()
+    expect(second.pushes).toHaveLength(1)
+    expect(second.pushes[0]).toMatchObject({ title: '收藏的物件下架了', listingIds: [fav.id] })
+
+    await markNotified(db, [fav.id], 'delisted', TPE_10)
+    expect((await bySource('22482753')).delistedNotifiedAt).not.toBeNull()
+    const { f, run } = realRun(TPE_10, { '22482753': fixture('detail-gone') })
+    expect((await run()).pushes).toEqual([])
+    expect(f.detailCalls()).toEqual([]) // 已下架的收藏不再查
+  })
+
+  it('favorite still listed is not marked delisted', async () => {
+    await realRun().run()
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    const { f, run } = realRun()
+    await run()
+    expect(f.detailCalls()).toEqual(['https://rent.591.com.tw/22482753'])
+    expect((await bySource('22482753')).delistedAt).toBeNull()
+  })
+
+  it('favorite check that cannot parse is skipped, run stays ok', async () => {
+    await realRun().run()
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    const res = await realRun(TPE_10, { '22482753': '<html><body>維護中</body></html>' }).run()
+    expect(res.status).toBe('ok')
+    expect((await bySource('22482753')).delistedAt).toBeNull()
+    expect((await runRow(res.runId)).error).toContain('22482753')
+  })
+
+  it('night-held delisted favorite is sent once in the morning', async () => {
+    const first = await realRun().run()
+    await markNotified(db, ids(first.pushes), 'new', TPE_10)
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    const night = await realRun(TPE_02, { '22482753': fixture('detail-gone') }).run()
+    expect(night.pushes).toEqual([])
+    const morning = await realRun(TPE_08).run()
+    expect(morning.pushes).toEqual([expect.objectContaining({ title: '收藏的物件下架了', listingIds: [fav.id] })])
+  })
+
+  it('paused', async () => {
+    await db.update(settings).set({ searchPaused: true }).where(eq(settings.id, 1))
+    const { f, run } = realRun()
+    const res = await run()
+    expect(res).toMatchObject({ status: 'paused', pushes: [] })
+    expect(f.calls).toEqual([])
+    expect((await runRow(res.runId)).status).toBe('paused')
+    expect(await allListings()).toEqual([])
+  })
+
+  it('blocked page stops run', async () => {
+    const page1 = listHtml(90, [row('800001', { section: 4, address: '松山區-測試路' }), row('800002', { section: 7 })])
+    const f = fake591({ lists: { 台北: [page1, fixture('blocked'), listHtml(90, [row('800003', { section: 4 })])] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.status).toBe('blocked')
+    expect((await allListings()).map((l) => l.sourceId)).toEqual(['800001', '800002'])
+    expect(f.calls).toContain(listUrl(taipei, 2))
+    expect(f.calls).not.toContain(listUrl(taipei, 3))
+    expect(f.calls.some((u) => u.includes('region=3'))).toBe(false)
+    const cr = await runRow(res.runId)
+    expect(cr.status).toBe('blocked')
+    expect(cr.error).toBeTruthy()
+  })
+
+  it('403 on a detail page stops the run; that listing is retried as new next run', async () => {
+    const lists = { 汐止: [listHtml(2, [row('900001'), row('900002')])] }
+    const f = fake591({ lists, details: { '900002': { status: 403, body: '' } } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.status).toBe('blocked')
+    expect((await allListings()).map((l) => l.sourceId)).toEqual(['900001'])
+    const next = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_10 })
+    expect(next.status).toBe('ok')
+    expect((await bySource('900002')).matched).toBe(true)
+    expect(ids(next.pushes)).toEqual([(await bySource('900001')).id, (await bySource('900002')).id].sort((a, b) => a - b))
+  })
+
+  it('detail fetch failure stores retry reason, next run picks it up once', async () => {
+    const lists = { 汐止: [listHtml(1, [row('900001')])] }
+    const r1 = await runCrawl({
+      db, fetchHtml: fake591({ lists, details: { '900001': { status: 500, body: '' } } }).fetchHtml, now: () => TPE_10,
+    })
+    expect(r1.status).toBe('ok')
+    expect(r1.pushes).toEqual([])
+    expect(await bySource('900001')).toMatchObject({ matched: false, rejectReason: '詳細頁抓不到，下輪重試' })
+
+    const r2 = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_10 })
+    expect(r2.pushes).toHaveLength(1)
+    expect(r2.pushes[0].title).toBe('新物件') // 從沒判斷完過，不是「降價後符合」
+    await markNotified(db, r2.pushes[0].listingIds, 'new', TPE_10)
+    const r3 = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_10 })
+    expect(r3.pushes).toEqual([])
+  })
+
+  it('detail-stage rejects are not re-fetched every run', async () => {
+    await realRun().run()
+    const { f, run } = realRun()
+    await run()
+    expect(f.detailCalls()).not.toContain('https://rent.591.com.tw/22500058')
+  })
+
+  it('parse error recorded', async () => {
+    const f = fake591({ lists: { 台北: ['<html><body>改版了</body></html>'] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.status).toBe('error')
+    const cr = await runRow(res.runId)
+    expect(cr.status).toBe('error')
+    expect(cr.error).toMatch(/__NUXT__/)
+  })
+
+  it('night holds then 08:00 digest', async () => {
+    const night = await realRun(TPE_02).run()
+    expect(night.pushes).toEqual([])
+    expect((await runRow(night.runId)).pushedCount).toBe(0)
+    const morning = await realRun(TPE_08).run()
+    expect(morning.pushes).toHaveLength(1)
+    expect(morning.pushes[0].title).toBe('昨晚有 6 間新的')
+    expect(morning.pushes[0].listingIds).toHaveLength(6)
+  })
+})
