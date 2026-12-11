@@ -1,4 +1,4 @@
-import { isQuiet } from '@/lib/time'
+import { isQuiet, taipeiHour } from '@/lib/time'
 
 export type NotifyEvent =
   | { kind: 'new'; listingId: number; summary: string }
@@ -43,8 +43,10 @@ export function planPushes(
 ): { send: PushMessage[]; hold: NotifyEvent[] } {
   if (isQuiet(now, quiet.start, quiet.end)) return { send: [], hold: [...held, ...fresh] }
   // 扣住的事件一律送出（N>1 合併成一則，N=1 當一般推播）
+  // 只有在靜音結束那個鐘點送出才是「昨晚」；補送（送失敗或漏跑）就說「之前」
+  const heldWord = taipeiHour(now) === quiet.end ? '昨晚' : '之前'
   const send = [
-    ...plan(held, 1, (n) => `昨晚有 ${n} 間新的`),
+    ...plan(held, 1, (n) => `${heldWord}有 ${n} 間新的`),
     ...plan(fresh, MERGE_OVER, (n) => `這小時有 ${n} 間新的`),
   ]
   return { send, hold: [] }

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { crawlRuns, listingMarks, listings, places, priceHistory, settings } from '@/db/schema'
 import { parseDetailPage } from '@/lib/591/detailPage'
@@ -27,7 +27,13 @@ type Run = {
   matchedCount: number
   fresh: NotifyEvent[]
   notes: string[]
+  detailFailures: number // 本輪詳細頁解析/抓取失敗總數
+  detailStreak: number // 目前連續失敗數
 }
+
+const HELD_MAX_AGE_MS = 3 * 3600_000 // 扣住的新物件只在「本輪或上一輪還在列表上」時才留
+const MAX_DETAIL_FAILURES = 3
+const MAX_DETAIL_STREAK = 2
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const detailUrl = (sourceId: string) => `https://rent.591.com.tw/${sourceId}`
@@ -86,8 +92,14 @@ async function judgeDetail(run: Run, item: ListItem): Promise<Judged> {
     detail = parseDetailPage(await run.deps.fetchHtml(item.url))
   } catch (e) {
     if (e instanceof BlockedError) throw e
+    // 詳細頁出驗證碼只會表現成解析失敗：連續或累積失敗太多就視為被擋，整輪停
+    run.detailFailures++
+    run.detailStreak++
+    if (run.detailFailures >= MAX_DETAIL_FAILURES || run.detailStreak >= MAX_DETAIL_STREAK)
+      throw new BlockedError('連續詳細頁解析失敗，疑似被擋')
     return { ok: false, note: `詳細頁 ${item.sourceId} 抓取或解析失敗：${message(e)}` }
   }
+  run.detailStreak = 0
   // 列表上還在、詳細頁卻說下架：不確定，下輪再看
   if (detail.gone) return { ok: false, note: `詳細頁 ${item.sourceId} 顯示下架但仍在列表上` }
   return { ok: true, detail, verdict: detailStage(item, detail) }
@@ -248,7 +260,7 @@ async function checkFavorites(run: Run) {
 }
 
 /** 之前的輪次沒送出（夜間扣住或送失敗）的事件；排除本輪 fresh 已有的 listingId。 */
-async function loadHeld(db: Db, exclude: Set<number>): Promise<NotifyEvent[]> {
+async function loadHeld(db: Db, now: Date, exclude: Set<number>): Promise<NotifyEvent[]> {
   const pendingNew = await db
     .select()
     .from(listings)
@@ -259,6 +271,7 @@ async function loadHeld(db: Db, exclude: Set<number>): Promise<NotifyEvent[]> {
         eq(listings.isRepost, false),
         eq(listings.outOfCriteria, false), // 扣住期間已超過條件：寧可漏推
         isNull(listings.delistedAt),
+        gte(listings.lastSeenAt, new Date(now.getTime() - HELD_MAX_AGE_MS)), // 太久沒在列表上的不補推
       ),
     )
     .orderBy(asc(listings.id))
@@ -286,7 +299,7 @@ export async function runCrawl(deps: CrawlDeps): Promise<CrawlResult> {
     return { status: 'paused', pushes: [], runId: r.id }
   }
 
-  const run: Run = { deps, now: startedAt, claimed: new Set(), seen: 0, newCount: 0, matchedCount: 0, fresh: [], notes: [] }
+  const run: Run = { deps, now: startedAt, claimed: new Set(), seen: 0, newCount: 0, matchedCount: 0, fresh: [], notes: [], detailFailures: 0, detailStreak: 0 }
   let status: CrawlResult['status'] = 'ok'
   try {
     for (const group of SEARCH_GROUPS) await crawlGroup(run, group)
@@ -299,7 +312,7 @@ export async function runCrawl(deps: CrawlDeps): Promise<CrawlResult> {
   // 已寫入的資料不論本輪是否中斷都照常規劃推播（每筆物件是完整判斷後才寫入的）
   let pushes: PushMessage[] = []
   try {
-    const held = await loadHeld(db, new Set(run.fresh.map((e) => e.listingId)))
+    const held = await loadHeld(db, run.now, new Set(run.fresh.map((e) => e.listingId)))
     const quiet = { start: cfg?.quietStart ?? 23, end: cfg?.quietEnd ?? 8 }
     pushes = planPushes(run.now, run.fresh, held, quiet).send
   } catch (e) {
@@ -316,7 +329,7 @@ export async function runCrawl(deps: CrawlDeps): Promise<CrawlResult> {
       seen: run.seen,
       newCount: run.newCount,
       matchedCount: run.matchedCount,
-      pushedCount: pushes.length,
+      pushedCount: pushes.length, // 規劃數；scripts/crawl.ts 送完後會改寫成實際送出數
       error: run.notes.length > 0 ? run.notes.join('\n') : null,
     })
     .returning({ id: crawlRuns.id })

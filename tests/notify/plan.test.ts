@@ -57,9 +57,14 @@ describe('planPushes', () => {
   it('非 08:00 的白天仍送出 held', () => {
     const r = planPushes(tw(11, 14), [], evs(3), quiet)
     expect(r.send).toHaveLength(1)
-    expect(r.send[0].title).toBe('昨晚有 3 間新的')
+    expect(r.send[0].title).toBe('之前有 3 間新的')
     const one = planPushes(tw(11, 14), [], [ev(7)], quiet)
     expect(one.send).toEqual([{ title: '新物件', body: 's7', url: '/hunt?focus=7', listingIds: [7], items: [{ listingId: 7, kind: 'new' }] }])
+  })
+  it('08:00 整點的 held 用「昨晚」，其他時段用「之前」', () => {
+    expect(planPushes(tw(11, 8, 59), [], evs(2), quiet).send[0].title).toBe('昨晚有 2 間新的')
+    expect(planPushes(tw(11, 9, 7), [], evs(2), quiet).send[0].title).toBe('之前有 2 間新的')
+    expect(planPushes(tw(11, 7, 59), [], evs(2), { start: 23, end: 7 }).send[0].title).toBe('昨晚有 2 間新的')
   })
   it('held 混合：delisted 各自一則', () => {
     const r = planPushes(tw(11, 8), [], [ev(1), ev(2, 'rematch'), ev(3, 'delisted')], quiet)

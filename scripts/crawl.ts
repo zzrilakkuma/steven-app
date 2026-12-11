@@ -48,11 +48,13 @@ async function main(): Promise<number> {
       if (send) pushed = (await sendPushes(db, result.pushes, send, new Date())).sent
       else console.log('VAPID not configured; pushes kept for later')
     }
+    // runCrawl 寫入的是規劃數；這裡改寫成實際送出的數量（沒設 VAPID 就是 0）
+    await db.update(crawlRuns).set({ pushedCount: pushed }).where(eq(crawlRuns.id, result.runId))
     const [run] = await db.select().from(crawlRuns).where(eq(crawlRuns.id, result.runId))
     console.log(
       `crawl status=${result.status} seen=${run.seen} new=${run.newCount} matched=${run.matchedCount} pushed=${pushed}`,
     )
-    if (run.error) console.log(run.error)
+    if (run.error) console.log(run.error.split('\n').map((l) => l.slice(0, 300)).join('\n'))
     if (result.status === 'blocked') console.warn('WARNING: 591 blocked this run')
     return result.status === 'error' ? 1 : 0
   } finally {
@@ -63,7 +65,9 @@ async function main(): Promise<number> {
 main().then(
   (code) => process.exit(code),
   (e) => {
-    console.error(e instanceof BlockedError ? `blocked: ${e.message}` : e)
+    console.error(
+      e instanceof BlockedError ? `blocked: ${e.message}` : e instanceof Error ? `${e.name}: ${e.message}` : 'unknown error',
+    )
     process.exit(1)
   },
 )

@@ -6,7 +6,7 @@ import { listUrl, SEARCH_GROUPS } from '@/lib/591/search'
 import { markNotified, runCrawl } from '@/lib/crawl/runCrawl'
 import type { Db } from '@/db/client'
 import {
-  detailHtml, fake591, fixture, listHtml, REAL_DETAILS, REAL_LISTS, row, TPE_02, TPE_08, TPE_10,
+  defaultCoords, detailHtml, fake591, fixture, listHtml, REAL_DETAILS, REAL_LISTS, row, TPE_02, TPE_08, TPE_10,
 } from './helpers'
 
 let ctx: Awaited<ReturnType<typeof freshTestDb>>
@@ -322,5 +322,50 @@ describe('runCrawl', () => {
     expect(morning.pushes).toHaveLength(1)
     expect(morning.pushes[0].title).toBe('昨晚有 6 間新的')
     expect(morning.pushes[0].listingIds).toHaveLength(6)
+  })
+
+  it('held listing that dropped off the list ages out (no subscribers ever)', async () => {
+    const listed = fake591({ lists: { 汐止: [listHtml(1, [row('900001')])] } })
+    const gone = fake591({ lists: {} })
+    const hour = 3600_000
+    const r1 = await runCrawl({ db, fetchHtml: listed.fetchHtml, now: () => TPE_10 })
+    expect(r1.pushes).toHaveLength(1) // 沒人訂閱，所以沒 markNotified
+    const r2 = await runCrawl({ db, fetchHtml: gone.fetchHtml, now: () => new Date(TPE_10.getTime() + hour) })
+    expect(r2.pushes).toHaveLength(1) // 上一輪還在列表上，仍扣住
+    const r3 = await runCrawl({ db, fetchHtml: gone.fetchHtml, now: () => new Date(TPE_10.getTime() + 4 * hour) })
+    expect(r3.pushes).toEqual([])
+  })
+
+  it('listing found at 02:00 and still listed at 08:00 is in the 08:00 digest', async () => {
+    const lists = { 汐止: [listHtml(2, [row('900001'), row('900002')])] }
+    const night = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_02 })
+    expect(night.pushes).toEqual([])
+    const morning = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_08 })
+    expect(morning.pushes).toHaveLength(1)
+    expect(morning.pushes[0].title).toBe('昨晚有 2 間新的')
+  })
+
+  it('consecutive detail-page parse failures end the run as blocked, keeping written data', async () => {
+    const captcha = '<html><body>改版了</body></html>' // 擋頁判斷沒抓到、解析也失敗
+    const lists = { 汐止: [listHtml(3, [row('900001'), row('900002'), row('900003')])] }
+    const f = fake591({ lists, details: { '900001': captcha, '900002': captcha, '900003': captcha } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.status).toBe('blocked')
+    expect((await allListings()).map((l) => l.sourceId)).toEqual(['900001'])
+    expect(f.detailCalls()).toHaveLength(2)
+    expect((await runRow(res.runId)).error).toMatch(/連續詳細頁解析失敗/)
+  })
+
+  it('three non-consecutive detail failures also end the run as blocked', async () => {
+    const bad = '<html><body>x</body></html>'
+    const ok = (id: string) => detailHtml(defaultCoords(id))
+    const rows = ['900001', '900002', '900003', '900004', '900005'].map((id) => row(id))
+    const f = fake591({
+      lists: { 汐止: [listHtml(5, rows)] },
+      details: { '900001': bad, '900002': ok('900002'), '900003': bad, '900004': ok('900004'), '900005': bad },
+    })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.status).toBe('blocked')
+    expect((await allListings()).map((l) => l.sourceId)).toEqual(['900001', '900002', '900003', '900004'])
   })
 })
