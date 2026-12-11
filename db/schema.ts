@@ -1,0 +1,136 @@
+import { sql } from 'drizzle-orm'
+import {
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+
+const ts = (name: string) => timestamp(name, { withTimezone: true })
+
+export const places = pgTable('places', {
+  id: serial('id').primaryKey(),
+  fingerprint: text('fingerprint'),
+  lat: doublePrecision('lat'),
+  lng: doublePrecision('lng'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+})
+
+export const listings = pgTable(
+  'listings',
+  {
+    id: serial('id').primaryKey(),
+    sourceId: text('source_id').notNull().unique(),
+    placeId: integer('place_id').references(() => places.id),
+    price: integer('price'),
+    priceText: text('price_text'),
+    extraFee: integer('extra_fee'),
+    extraFeeText: text('extra_fee_text'),
+    priceContainText: text('price_contain_text'),
+    floorText: text('floor_text'),
+    areaPing: numeric('area_ping'),
+    layoutText: text('layout_text'),
+    address: text('address'),
+    regionId: integer('region_id'),
+    sectionId: integer('section_id'),
+    posterRole: text('poster_role'),
+    posterText: text('poster_text'),
+    tags: text('tags').array(),
+    photoUrls: text('photo_urls').array(),
+    metroName: text('metro_name'),
+    metroMeters: integer('metro_meters'),
+    lat: doublePrecision('lat'),
+    lng: doublePrecision('lng'),
+    elevator: boolean('elevator'),
+    genderRestriction: text('gender_restriction'),
+    matched: boolean('matched').notNull().default(false),
+    rejectReason: text('reject_reason'),
+    outOfCriteria: boolean('out_of_criteria').notNull().default(false),
+    isRepost: boolean('is_repost').notNull().default(false),
+    firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
+    lastSeenAt: ts('last_seen_at').notNull().defaultNow(),
+    matchedAt: ts('matched_at'),
+    notifiedAt: ts('notified_at'),
+    rematchNotifiedAt: ts('rematch_notified_at'),
+    delistedAt: ts('delisted_at'),
+    delistedNotifiedAt: ts('delisted_notified_at'),
+  },
+  (t) => [
+    index('listings_place_id_idx').on(t.placeId),
+    index('listings_matched_notified_idx').on(t.matched, t.notifiedAt),
+  ],
+)
+
+export const priceHistory = pgTable(
+  'price_history',
+  {
+    id: serial('id').primaryKey(),
+    listingId: integer('listing_id')
+      .notNull()
+      .references(() => listings.id),
+    price: integer('price'),
+    observedAt: ts('observed_at').notNull().defaultNow(),
+  },
+  (t) => [index('price_history_listing_id_idx').on(t.listingId)],
+)
+
+export const listingMarks = pgTable(
+  'listing_marks',
+  {
+    placeId: integer('place_id')
+      .primaryKey()
+      .references(() => places.id),
+    status: text('status').notNull().default('none'),
+    stars: integer('stars'),
+    note: text('note'),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('listing_marks_status_check', sql`${t.status} in ('none','favorite','dismissed')`),
+    check('listing_marks_stars_check', sql`${t.stars} is null or ${t.stars} between 1 and 5`),
+  ],
+)
+
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: serial('id').primaryKey(),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  deviceName: text('device_name'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  lastSuccessAt: ts('last_success_at'),
+  failedCount: integer('failed_count').notNull().default(0),
+})
+
+export const crawlRuns = pgTable(
+  'crawl_runs',
+  {
+    id: serial('id').primaryKey(),
+    startedAt: ts('started_at').notNull().defaultNow(),
+    finishedAt: ts('finished_at'),
+    status: text('status').notNull(),
+    seen: integer('seen').notNull().default(0),
+    newCount: integer('new_count').notNull().default(0),
+    matchedCount: integer('matched_count').notNull().default(0),
+    pushedCount: integer('pushed_count').notNull().default(0),
+    error: text('error'),
+  },
+  (t) => [check('crawl_runs_status_check', sql`${t.status} in ('ok','blocked','error','paused')`)],
+)
+
+export const settings = pgTable(
+  'settings',
+  {
+    id: integer('id').primaryKey(),
+    searchPaused: boolean('search_paused').notNull().default(false),
+    quietStart: integer('quiet_start').notNull().default(23),
+    quietEnd: integer('quiet_end').notNull().default(8),
+  },
+  (t) => [check('settings_singleton_check', sql`${t.id} = 1`)],
+)
