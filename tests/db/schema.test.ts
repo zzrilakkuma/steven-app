@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
-import { freshTestDb } from './setup'
-import { listingMarks, listings, places, settings } from '@/db/schema'
+import { assertTestDatabaseUrl, freshTestDb } from './setup'
+import { crawlRuns, listingMarks, listings, places, settings } from '@/db/schema'
 
 let ctx: Awaited<ReturnType<typeof freshTestDb>>
 
@@ -36,11 +36,37 @@ describe('schema', () => {
     await expect(db.insert(listingMarks).values({ placeId: p.id, stars: 6 })).rejects.toThrow()
   })
 
+  it('rejects invalid listing_marks.status', async () => {
+    const { db } = ctx
+    const [p] = await db.insert(places).values({ fingerprint: 'fp3' }).returning()
+    await expect(db.insert(listingMarks).values({ placeId: p.id, status: 'bogus' })).rejects.toThrow()
+  })
+
+  it('rejects invalid crawl_runs.status', async () => {
+    const { db } = ctx
+    await expect(db.insert(crawlRuns).values({ status: 'bogus' })).rejects.toThrow()
+    await db.insert(crawlRuns).values({ status: 'ok' })
+  })
+
   it('settings only allows id=1', async () => {
     const { db } = ctx
     const rows = await db.select().from(settings)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ id: 1, searchPaused: false, quietStart: 23, quietEnd: 8 })
     await expect(db.insert(settings).values({ id: 2 })).rejects.toThrow()
+  })
+})
+
+describe('assertTestDatabaseUrl', () => {
+  it('accepts a test database', () => {
+    expect(assertTestDatabaseUrl('postgres://localhost/steven_app_test', 'postgres://h/prod')).toBe(
+      'postgres://localhost/steven_app_test',
+    )
+  })
+  it('rejects unset, same-as-prod, and non-test names', () => {
+    expect(() => assertTestDatabaseUrl(undefined)).toThrow()
+    expect(() => assertTestDatabaseUrl('postgres://h/x_test', 'postgres://h/x_test')).toThrow()
+    expect(() => assertTestDatabaseUrl('postgres://h/steven_app')).toThrow(/test/)
+    expect(() => assertTestDatabaseUrl('not a url')).toThrow()
   })
 })
