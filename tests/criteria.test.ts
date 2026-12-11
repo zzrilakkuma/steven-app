@@ -63,6 +63,11 @@ describe('listStage', () => {
     expect(listStage(item({ price: 18001 }))).toEqual(fail('租金超過 18,000'))
     expect(listStage(item({ price: null }))).toEqual(fail('看不出租金'))
   })
+  it('租金只看租金本身，雜費不計入', () => {
+    const x = item({ price: 17200, extraFee: 1200 })
+    expect(listStage(x)).toEqual({ ok: true })
+    expect(overBudget(x)).toBe(true)
+  })
   it('坪數', () => {
     expect(listStage(item({ areaPing: 10 }))).toEqual({ ok: true })
     expect(listStage(item({ areaPing: 9.9 }))).toEqual(fail('不到 10 坪'))
@@ -114,6 +119,11 @@ describe('helpers', () => {
     expect(isRooftop('頂層加蓋/6F')).toBe(true)
     expect(isRooftop('頂樓加蓋/5F')).toBe(true)
     expect(isRooftop('3F/5F')).toBe(false)
+  })
+  it('distanceMeters 已知距離：台北車站到台北101約 5.0 公里', () => {
+    const d = distanceMeters({ lat: 25.0478, lng: 121.5170 }, { lat: 25.0340, lng: 121.5645 })
+    expect(d).toBeGreaterThan(4_900)
+    expect(d).toBeLessThan(5_400)
   })
   it('distanceMeters', () =>
     expect(Math.round(distanceMeters(XIKE_STATION, atMeters(1000)))).toBe(1000))

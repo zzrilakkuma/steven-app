@@ -4,7 +4,8 @@ export type Verdict = { ok: true } | { ok: false; reason: string }
 
 export const PRICE_MAX = 18_000
 export const AREA_MIN = 10
-export const XIKE_STATION = { lat: 25.0624, lng: 121.6469 } // 汐科站，實作時以地圖確認
+// 汐科站，來源：OpenStreetMap Nominatim「汐科車站」(way 1576463685) 2026-12-11
+export const XIKE_STATION = { lat: 25.0636, lng: 121.6515 }
 export const XIZHI_RADIUS_M = 1_200
 export const TAIPEI_SECTIONS = [4, 7, 11]
 export const XIZHI_SECTION = 27
@@ -47,7 +48,7 @@ export function listStage(item: ListItem): Verdict {
   const layout = layoutVerdict(item.layoutText)
   if (!layout.ok) return layout
   if (item.price === null) return no('看不出租金')
-  if (overBudget(item)) return no('租金超過 18,000')
+  if (item.price > PRICE_MAX) return no('租金超過 18,000')
   if (item.areaPing === null) return no('看不出坪數')
   if (item.areaPing < AREA_MIN) return no('不到 10 坪')
   if (!item.tags.includes('租金補貼')) return no('沒有租金補貼標記')
