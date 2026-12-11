@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { eq } from 'drizzle-orm'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 import { createDb } from '@/db/client'
 import { crawlRuns } from '@/db/schema'
 import { BlockedError, politeFetcher, type Fetcher } from '@/lib/591/search'
