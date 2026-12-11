@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseDetailPage } from '../../lib/591/detailPage'
+import { parseDetailPage, parseGenderText } from '../../lib/591/detailPage'
 import { ParseError } from '../../lib/591/types'
 
 const load = (name: string) =>
@@ -70,5 +70,43 @@ describe('parseDetailPage', () => {
 
   it('沒有 __NUXT__ 也不像下架頁（例如被擋）→ ParseError', () => {
     expect(() => parseDetailPage('<html><body>hello</body></html>')).toThrow(ParseError)
+  })
+
+  it('電梯欄位值不是有/無時回 unknown，不退回設備清單', () => {
+    const payload = '{data:{k:{data:{title:"t",positionRound:{lat:"25.05",lng:"121.5",data:[]},service:{facility:[{key:"lift",active:1}],descData:[]}}}}}'
+    const html = `<html><body><span>電梯</span><span class="v"><!----><span>無(需爬樓梯)</span></span><script>window.__NUXT__=${payload}</script></body></html>`
+    expect(parseDetailPage(html).elevator).toBe('unknown')
+  })
+
+  it('只有 script 內提到「已下架」不算 gone', () => {
+    const html = '<html><head><title>591</title></head><body><script>var s="已下架"</script><p>hi</p></body></html>'
+    expect(() => parseDetailPage(html)).toThrow(ParseError)
+    const nuxt = '<html><title>x</title><script>window.__NUXT__=(function(a){return {data:{}}}(0))</script><script>var s="已下架"</script></html>'
+    expect(() => parseDetailPage(nuxt)).toThrow(ParseError)
+  })
+
+  it('有 __NUXT__ 無詳細資料但 <h1> 寫已下架 → gone', () => {
+    const nuxt = '<html><title>x</title><h1>物件已下架</h1><script>window.__NUXT__=(function(a){return {data:{}}}(0))</script></html>'
+    expect(parseDetailPage(nuxt).gone).toBe(true)
+  })
+})
+
+describe('parseGenderText', () => {
+  it.each([
+    ['不限女', 'unknown'],
+    ['不限男女', 'none'],
+    ['男女生皆可', 'none'],
+    ['女生勿擾', 'unknown'],
+    ['限女', 'female'],
+    ['男女皆可', 'none'],
+    ['僅限女性', 'female'],
+    ['女生限定', 'female'],
+    ['限男', 'male'],
+    ['僅限男生', 'male'],
+    ['限女 限男', 'unknown'],
+    ['限女 … 男女皆可', 'female'],
+    ['', 'unknown'],
+  ] as const)('%s -> %s', (text, want) => {
+    expect(parseGenderText(text)).toBe(want)
   })
 })
