@@ -5,17 +5,26 @@ export type NotifyEvent =
   | { kind: 'rematch'; listingId: number; summary: string }
   | { kind: 'delisted'; listingId: number; summary: string }
 
-export type PushMessage = { title: string; body: string; url: string; listingIds: number[] }
+export type PushMessage = {
+  title: string
+  body: string
+  url: string
+  listingIds: number[]
+  /** 每個 listing 原本的事件種類；送成功後依種類 markNotified。 */
+  items: { listingId: number; kind: NotifyEvent['kind'] }[]
+}
+
+const toItems = (events: NotifyEvent[]) => events.map((e) => ({ listingId: e.listingId, kind: e.kind }))
 
 const TITLES = { new: '新物件', rematch: '降價後符合', delisted: '收藏的物件下架了' } as const
 const MERGE_OVER = 3
 
 function single(e: NotifyEvent): PushMessage {
-  return { title: TITLES[e.kind], body: e.summary, url: `/hunt?focus=${e.listingId}`, listingIds: [e.listingId] }
+  return { title: TITLES[e.kind], body: e.summary, url: `/hunt?focus=${e.listingId}`, listingIds: [e.listingId], items: toItems([e]) }
 }
 
 function digest(title: string, events: NotifyEvent[]): PushMessage {
-  return { title, body: events.map((e) => e.summary).join('\n'), url: '/hunt', listingIds: events.map((e) => e.listingId) }
+  return { title, body: events.map((e) => e.summary).join('\n'), url: '/hunt', listingIds: events.map((e) => e.listingId), items: toItems(events) }
 }
 
 /** new+rematch 為「新的」群組；delisted 永遠個別送。 */

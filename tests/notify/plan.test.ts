@@ -31,7 +31,7 @@ describe('planPushes', () => {
     const r = planPushes(tw(11, 14), evs(2), [], quiet)
     expect(r.hold).toEqual([])
     expect(r.send).toHaveLength(2)
-    expect(r.send[0]).toEqual({ title: '新物件', body: 's1', url: '/hunt?focus=1', listingIds: [1] })
+    expect(r.send[0]).toEqual({ title: '新物件', body: 's1', url: '/hunt?focus=1', listingIds: [1], items: [{ listingId: 1, kind: 'new' }] })
   })
   it('白天 4 個 new 合併', () => {
     const r = planPushes(tw(11, 14), evs(4), [], quiet)
@@ -59,7 +59,7 @@ describe('planPushes', () => {
     expect(r.send).toHaveLength(1)
     expect(r.send[0].title).toBe('昨晚有 3 間新的')
     const one = planPushes(tw(11, 14), [], [ev(7)], quiet)
-    expect(one.send).toEqual([{ title: '新物件', body: 's7', url: '/hunt?focus=7', listingIds: [7] }])
+    expect(one.send).toEqual([{ title: '新物件', body: 's7', url: '/hunt?focus=7', listingIds: [7], items: [{ listingId: 7, kind: 'new' }] }])
   })
   it('held 混合：delisted 各自一則', () => {
     const r = planPushes(tw(11, 8), [], [ev(1), ev(2, 'rematch'), ev(3, 'delisted')], quiet)
