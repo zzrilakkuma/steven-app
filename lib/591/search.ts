@@ -1,3 +1,5 @@
+import { visibleText } from './detailPage'
+
 export const SEARCH_GROUPS: { name: '台北' | '汐止'; region: number; sections: number[] }[] = [
   { name: '台北', region: 1, sections: [4, 7, 11] },
   { name: '汐止', region: 3, sections: [27] },
@@ -57,7 +59,8 @@ export function politeFetcher(
     first = false
     const { status, body } = await inner(url)
     if (status === 403 || status === 429) throw new BlockedError(`591 回應 ${status}：${url}`)
-    if (!body.includes('__NUXT__') && body.includes('驗證')) throw new BlockedError(`591 回驗證頁：${url}`)
+    // 只看可見文字：下架頁的 script/footer 裡出現「驗證」不算被擋
+    if (!body.includes('__NUXT__') && visibleText(body).includes('驗證')) throw new BlockedError(`591 回驗證頁：${url}`)
     if (status !== 404 && (status < 200 || status >= 300)) throw new FetchError(`591 回應 ${status}：${url}`)
     return body
   }

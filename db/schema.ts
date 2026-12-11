@@ -28,6 +28,8 @@ export const listings = pgTable(
     id: serial('id').primaryKey(),
     sourceId: text('source_id').notNull().unique(),
     placeId: integer('place_id').references(() => places.id),
+    title: text('title'),
+    url: text('url'),
     price: integer('price'),
     priceText: text('price_text'),
     extraFee: integer('extra_fee'),

@@ -49,6 +49,10 @@ describe('runCrawl', () => {
     }
     expect((await bySource('22500058')).rejectReason).toBe('離汐科站超過 1.2 公里')
     expect((await bySource('22492742')).rejectReason).toBe('沒有租金補貼標記')
+    expect(await bySource('22482753')).toMatchObject({
+      title: '#汐科站獨立套房(已收定暫停帶看)',
+      url: 'https://rent.591.com.tw/22482753',
+    })
 
     // >3 → 合併成 1 則
     expect(res.pushes).toHaveLength(1)
@@ -249,6 +253,8 @@ describe('runCrawl', () => {
     const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
     expect(res.status).toBe('blocked')
     expect((await allListings()).map((l) => l.sourceId)).toEqual(['900001'])
+    // 計數只算真的寫進去的
+    expect(await runRow(res.runId)).toMatchObject({ seen: 1, newCount: 1, matchedCount: 1 })
     const next = await runCrawl({ db, fetchHtml: fake591({ lists }).fetchHtml, now: () => TPE_10 })
     expect(next.status).toBe('ok')
     expect((await bySource('900002')).matched).toBe(true)
@@ -277,6 +283,26 @@ describe('runCrawl', () => {
     const { f, run } = realRun()
     await run()
     expect(f.detailCalls()).not.toContain('https://rent.591.com.tw/22500058')
+  })
+
+  it('same listing in both groups is stored once and planned once', async () => {
+    const both = listHtml(1, [row('900001')])
+    const f = fake591({ lists: { 台北: [both], 汐止: [both] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(await allListings()).toHaveLength(1)
+    expect(f.detailCalls()).toEqual(['https://rent.591.com.tw/900001'])
+    expect(ids(res.pushes)).toEqual([(await bySource('900001')).id])
+    expect(await runRow(res.runId)).toMatchObject({ seen: 1, newCount: 1, matchedCount: 1, pushedCount: 1 })
+  })
+
+  it('untagged Taipei fallback items produce no events and no detail fetches', async () => {
+    const f = fake591({ lists: { 台北: [fixture('list-taipei-p1')] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(res.pushes).toEqual([])
+    expect(f.detailCalls()).toEqual([])
+    const rows = await allListings()
+    expect(rows).toHaveLength(10)
+    for (const r of rows) expect(r).toMatchObject({ matched: false, rejectReason: '沒有租金補貼標記' })
   })
 
   it('parse error recorded', async () => {

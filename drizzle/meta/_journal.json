@@ -8,6 +8,13 @@
       "when": 1796985167820,
       "tag": "0000_adorable_agent_brand",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796985880052,
+      "tag": "0001_pretty_argent",
+      "breakpoints": true
     }
   ]
 }

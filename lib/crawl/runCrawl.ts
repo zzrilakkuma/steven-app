@@ -21,7 +21,8 @@ type ListingRow = typeof listings.$inferSelect
 type Run = {
   deps: CrawlDeps
   now: Date
-  seen: Set<string>
+  claimed: Set<string> // 本輪已處理過的 sourceId（跨組去重）
+  seen: number
   newCount: number
   matchedCount: number
   fresh: NotifyEvent[]
@@ -43,6 +44,8 @@ function summary(i: { sectionId: number | null; price: number | null; areaPing: 
 /** 列表上拿得到的欄位（每輪都用最新列表資料覆寫）。 */
 function listFields(item: ListItem, now: Date) {
   return {
+    title: item.title,
+    url: item.url,
     price: item.price,
     priceText: item.priceText,
     extraFee: item.extraFee,
@@ -117,12 +120,11 @@ const matchFields = (v: Verdict, now: Date) =>
 
 async function processNew(run: Run, item: ListItem, verdict: Verdict) {
   const { db } = run.deps
-  run.newCount++
   const judged = verdict.ok ? await judgeDetail(run, item) : null
   const metro = item.surrounding.kind === 'metro' && item.surrounding.name
     ? { metroName: item.surrounding.name, metroMeters: item.surrounding.meters == null ? null : Math.round(item.surrounding.meters) }
     : {}
-  const event = await db.transaction(async (tx) => {
+  const written = await db.transaction(async (tx) => {
     let values: typeof listings.$inferInsert = {
       sourceId: item.sourceId,
       ...listFields(item, run.now),
@@ -140,9 +142,12 @@ async function processNew(run: Run, item: ListItem, verdict: Verdict) {
     }
     const [l] = await tx.insert(listings).values(values).returning({ id: listings.id, matched: listings.matched })
     await tx.insert(priceHistory).values({ listingId: l.id, price: item.price, observedAt: run.now })
-    if (l.matched) run.matchedCount++
-    return l.matched && !isRepost ? ({ kind: 'new', listingId: l.id, summary: summary(item) } as const) : null
+    const event = l.matched && !isRepost ? ({ kind: 'new', listingId: l.id, summary: summary(item) } as const) : null
+    return { matched: l.matched, event }
   })
+  run.newCount++
+  if (written.matched) run.matchedCount++
+  const event = written.event
   if (judged && !judged.ok) run.notes.push(judged.note)
   if (event) run.fresh.push(event)
 }
@@ -157,9 +162,10 @@ async function processKnown(run: Run, item: ListItem, verdict: Verdict, existing
     (existing.rejectReason === DETAIL_RETRY_REASON || !listStage(rowAsItem(existing)).ok)
   const judged = candidate ? await judgeDetail(run, item) : null
 
-  const event = await db.transaction(async (tx) => {
+  const { event, nowMatched } = await db.transaction(async (tx) => {
     let values: Partial<typeof listings.$inferInsert> = listFields(item, run.now)
     let event: NotifyEvent | null = null
+    let nowMatched = false
     if (existing.matched) values.outOfCriteria = !verdict.ok
     else if (!verdict.ok) values.rejectReason = verdict.reason
     else if (judged && !judged.ok) values.rejectReason = DETAIL_RETRY_REASON
@@ -169,7 +175,7 @@ async function processKnown(run: Run, item: ListItem, verdict: Verdict, existing
         : await resolvePlace(tx, item, judged.detail)
       values = { ...values, ...detailFields(judged.detail, item), ...place, ...matchFields(judged.verdict, run.now) }
       if (judged.verdict.ok) {
-        run.matchedCount++
+        nowMatched = true
         if (!place.isRepost) {
           const neverJudged = existing.rejectReason === DETAIL_RETRY_REASON
           if (neverJudged && !existing.notifiedAt) event = { kind: 'new', listingId: existing.id, summary: summary(item) }
@@ -182,8 +188,9 @@ async function processKnown(run: Run, item: ListItem, verdict: Verdict, existing
     if (existing.price !== item.price) {
       await tx.insert(priceHistory).values({ listingId: existing.id, price: item.price, observedAt: run.now })
     }
-    return event
+    return { event, nowMatched }
   })
+  if (nowMatched) run.matchedCount++
   if (judged && !judged.ok) run.notes.push(judged.note)
   if (event) run.fresh.push(event)
 }
@@ -206,9 +213,10 @@ async function crawlGroup(run: Run, group: (typeof SEARCH_GROUPS)[number]) {
       if (pages > maxPages) run.notes.push(`${group.name}共 ${pages} 頁，超過上限只抓 ${maxPages} 頁`)
     }
     for (const item of items) {
-      if (run.seen.has(item.sourceId)) continue
-      run.seen.add(item.sourceId)
+      if (run.claimed.has(item.sourceId)) continue
+      run.claimed.add(item.sourceId)
       await processItem(run, item)
+      run.seen++
     }
   }
 }
@@ -227,7 +235,7 @@ async function checkFavorites(run: Run) {
     if (!latest || latest.delistedAt) continue
     let gone: boolean
     try {
-      gone = parseDetailPage(await run.deps.fetchHtml(detailUrl(latest.sourceId))).gone
+      gone = parseDetailPage(await run.deps.fetchHtml(latest.url || detailUrl(latest.sourceId))).gone
     } catch (e) {
       if (e instanceof BlockedError) throw e
       run.notes.push(`收藏 ${latest.sourceId} 下架檢查失敗，略過：${message(e)}`)
@@ -278,7 +286,7 @@ export async function runCrawl(deps: CrawlDeps): Promise<CrawlResult> {
     return { status: 'paused', pushes: [], runId: r.id }
   }
 
-  const run: Run = { deps, now: startedAt, seen: new Set(), newCount: 0, matchedCount: 0, fresh: [], notes: [] }
+  const run: Run = { deps, now: startedAt, claimed: new Set(), seen: 0, newCount: 0, matchedCount: 0, fresh: [], notes: [] }
   let status: CrawlResult['status'] = 'ok'
   try {
     for (const group of SEARCH_GROUPS) await crawlGroup(run, group)
@@ -305,7 +313,7 @@ export async function runCrawl(deps: CrawlDeps): Promise<CrawlResult> {
       startedAt,
       finishedAt: deps.now(),
       status,
-      seen: run.seen.size,
+      seen: run.seen,
       newCount: run.newCount,
       matchedCount: run.matchedCount,
       pushedCount: pushes.length,

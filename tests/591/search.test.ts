@@ -74,6 +74,14 @@ describe('politeFetcher', () => {
     await expect(fetch('a')).rejects.toBeInstanceOf(BlockedError)
   })
 
+  it('下架頁只有 script 裡含「驗證」→ 不算被擋', async () => {
+    const body =
+      '<html><head><title>物件不存在</title><script>var msg="請完成驗證"</script><style>.驗證{}</style></head>' +
+      '<body><h1>物件已下架</h1><!-- 驗證 --></body></html>'
+    const fetch = politeFetcher(async () => ({ status: 404, body }), async () => {}, () => 0)
+    await expect(fetch('a')).resolves.toBe(body)
+  })
+
   it('有 __NUXT__ 的正常頁即使文字含「驗證」也照常回傳', async () => {
     const body = '<p>手機驗證</p><script>window.__NUXT__={}</script>'
     const fetch = politeFetcher(async () => ({ status: 200, body }), async () => {}, () => 0)

@@ -16,8 +16,8 @@ const emptyDetail = (gone: boolean): ListingDetail => ({
 const stripInvisible = (html: string) =>
   html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
 
-/** 去掉 script/style 後的可見文字。 */
-function visibleText(html: string): string {
+/** 去掉 script/style/註解後的可見文字。 */
+export function visibleText(html: string): string {
   return stripInvisible(html).replace(/<[^>]+>/g, ' ')
 }
 
