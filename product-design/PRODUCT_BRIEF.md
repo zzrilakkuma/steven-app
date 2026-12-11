@@ -86,4 +86,43 @@ none
 
 ## Research Summary（研究摘要）
 
-尚未進行，下一步（設計方向前）補上。
+所有來源於 2026-12-11 開啟。F＝來源明寫；I＝推論。
+
+### Comparable Products（同類產品）
+
+| Product | Why it is comparable | What it does well for this audience | What to avoid | Source | Confirmation |
+| --- | --- | --- | --- | --- | --- |
+| 樂屋網 app | 台北租屋、存條件推播 | 新上架與降價 15 分鐘內推播（F）；使用者稱讚「比數字網少了很多不必要的資訊」（F） | 站內訊息功能被嫌雞肋（F） | https://apps.apple.com/tw/app/id828891018（商店頁與評論） | confirmed |
+| 591 房屋交易 | 資料來源本身 | 卡片資訊順序是使用者已習慣的讀法；降價寫「金額＋百分比」（F） | 一筆物件十幾個標籤，資訊過滿（F 標籤數量；I 過滿） | https://rent.591.com.tw/list?region=1&kind=2（實際列表頁） | confirmed |
+| SUUMO | 日系租屋 app，有收藏與新物件通知 | 收藏、新物件通知被使用者稱讚（F） | 已成交物件仍顯示、搜尋條件不保存要重設（F） | https://appmatch.jp/359578668-4/（第三方評論整理） | confirmed |
+| Zillow Rentals | 存條件推播、收藏同步 | 符合條件的新租屋推播（F） | 已下架物件沒更新、篩選外的物件漏進來（F，使用者評論） | https://apps.apple.com/us/app/zillow-rentals/id538946076（商店頁與評論） | confirmed |
+
+### Analogous Products（類比產品）
+
+| Product | What it solves that is similar | What to borrow | Source | Confirmation |
+| --- | --- | --- | --- | --- |
+| 家計簿 Roughly（日本記帳 app） | 日式「ゆるい」氛圍的工具 app | 可愛放在手感：輕震動「カチカチッ」、軟軟晃動的微動效；評論「ガチすぎず程よく緩いので続ける気になる」（F） | https://apps.apple.com/jp/app/id6744937056（商店頁與評論） | confirmed |
+| メルカリ 保存搜尋 | 盯著條件、有新的就通知 | 「暫停通知」和「刪除」分開，都放在該列上（F） | https://help.jp.mercari.com/guide/articles/47/（官方說明） | confirmed |
+
+### Domain Conventions（領域慣例）
+
+| Convention | Applies to | Source | Confirmation |
+| --- | --- | --- | --- |
+| 租金寫「42,000 元/月」，千分位；後面可接「(租金含管理費)」「(額外費用 1,500元/月)」 | 租金顯示 | https://rent.591.com.tw/list?region=1&kind=2 | confirmed |
+| 坪數寫「8.2坪」；樓層寫「2F/7F」（所在樓/總樓層），頂加寫「頂樓加蓋/5F」 | 卡片規格 | 同上；頂加寫法見 591 爬蟲調查 | confirmed |
+| 刊登者寫「仲介/屋主/代理人＋姓名＋多久前更新」 | 卡片底部 | 同上 | confirmed |
+| iPhone 的網頁 app 必須先加入主畫面，且由使用者親手操作才能請求推播權限 | 首次開啟引導 | https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/（WebKit 官方） | confirmed |
+
+### Inferences（推論）
+
+| Inference | Based on | Confirmation |
+| --- | --- | --- |
+| 卡片照 591 順序排（租金→坪→樓層→區域與捷運→標籤→刊登者），標籤只留 2–3 個有用的 | 591 列表頁、樂屋網評論 | confirmed |
+| 「已下架」狀態是使用者在意的痛點，要主動標示 | Zillow、SUUMO 評論 | confirmed |
+| 可愛感用微動效與觸覺回饋承擔，不靠角色 | Roughly 商店頁與評論 | confirmed |
+
+### Research Limits（研究限制）
+
+- 白底黃圓點的可愛 app 找不到可驗證的實例（Dribbble 頁面打不開、Behance 只有搜尋摘要），風格方向直接依 PM 描述繪製。
+- 競品的收藏與比較畫面在手機上的實際排版，沒有可開啟的頁面可證實。
+- 打不開：zillow.com/learn（403）、homes.co.jp（403）、Rightmove 說明頁、豬豬快租商店頁（404）。
