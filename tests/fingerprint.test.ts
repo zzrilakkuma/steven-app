@@ -43,9 +43,9 @@ describe('fingerprint', () => {
 })
 
 describe('samePlace', () => {
-  const P: { fp: string; lat: number | null; lng: number | null } = { fp: 'x|a', lat: 25.033, lng: 121.5654 }
+  const P: { fp: string; lat: number | null; lng: number | null } = { fp: fp(), lat: 25.033, lng: 121.5654 }
   it('different fingerprints are not the same', () => {
-    expect(samePlace(P, { ...P, fp: 'x|b' })).toBe(false)
+    expect(samePlace(P, { ...P, fp: fp({ floorText: '4F/7F' }) })).toBe(false)
   })
   it('same fp within 30m', () => {
     expect(samePlace(P, { ...P, lat: 25.0331 })).toBe(true)
@@ -53,11 +53,34 @@ describe('samePlace', () => {
   it('same fp but 100m apart is false', () => {
     expect(samePlace(P, { ...P, lat: 25.0339 })).toBe(false)
   })
-  it('one side without coordinates falls back to fp', () => {
-    expect(samePlace(P, { ...P, lat: null, lng: null })).toBe(true)
+  it('one side without coordinates is not merged', () => {
+    expect(samePlace(P, { ...P, lat: null, lng: null })).toBe(false)
+    expect(samePlace({ ...P, lat: null, lng: null }, { ...P, lat: null, lng: null })).toBe(false)
   })
+  const located = (f: string) => ({ fp: f, lat: 25.033, lng: 121.5654 })
   it('never merges on empty address', () => {
-    const e = fp({ address: '' })
-    expect(samePlace({ fp: e, lat: null, lng: null }, { fp: e, lat: null, lng: null })).toBe(false)
+    const f = fp({ address: '' })
+    expect(samePlace(located(f), located(f))).toBe(false)
+  })
+  it('never merges on district-only address', () => {
+    for (const address of ['信義區', '信義區-']) {
+      const f = fp({ address })
+      expect(samePlace(located(f), located(f))).toBe(false)
+    }
+  })
+  it('never merges when area is null', () => {
+    const f = fp({ areaPing: null })
+    expect(samePlace(located(f), located(f))).toBe(false)
+  })
+  it('never merges when floor is empty', () => {
+    const f = fp({ floorText: '' })
+    expect(samePlace(located(f), located(f))).toBe(false)
+  })
+  it('never merges when layout is empty', () => {
+    const f = fp({ layoutText: '' })
+    expect(samePlace(located(f), located(f))).toBe(false)
+  })
+  it('merges identical complete fingerprints with coordinates', () => {
+    expect(samePlace(located(fp()), located(fp()))).toBe(true)
   })
 })

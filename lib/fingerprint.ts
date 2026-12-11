@@ -28,10 +28,14 @@ export function fingerprint(
 
 type Located = { fp: string; lat: number | null; lng: number | null }
 
-// 寧可少合併：地址正規化後為空時絕不合併。
+const ADDRESS_MARK = /[巷路街段]|大道/
+
+// 寧可少合併：任一指紋欄位為空、地址只有區名、或任一邊沒座標，一律不合併。
 export function samePlace(a: Located, b: Located): boolean {
   if (a.fp !== b.fp) return false
-  if (a.fp.split('|')[1] === '') return false
-  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return true
+  const parts = a.fp.split('|')
+  if (parts.length !== 5 || parts.some((p) => p === '')) return false
+  if (!ADDRESS_MARK.test(parts[1])) return false
+  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return false
   return distanceMeters({ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng }) <= SAME_PLACE_METERS
 }
