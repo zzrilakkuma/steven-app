@@ -3,7 +3,9 @@ import postgres from 'postgres'
 import * as schema from './schema'
 
 export function createDb(url: string) {
-  return drizzle(postgres(url), { schema })
+  // prepare: false — Neon's pooled DATABASE_URL goes through PgBouncer (transaction mode),
+  // which does not support named prepared statements.
+  return drizzle(postgres(url, { prepare: false }), { schema })
 }
 
 export type Db = ReturnType<typeof createDb>

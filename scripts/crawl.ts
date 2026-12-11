@@ -10,7 +10,9 @@ import { sendPushes, type SendFn } from '@/lib/notify/send'
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
-const realFetch: Fetcher = async (url) => {
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+const fetchOnce: Fetcher = async (url) => {
   const res = await fetch(url, {
     headers: { 'user-agent': UA, 'accept-language': 'zh-TW,zh;q=0.9' },
     signal: AbortSignal.timeout(20_000),
@@ -18,7 +20,16 @@ const realFetch: Fetcher = async (url) => {
   return { status: res.status, body: await res.text() }
 }
 
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+// A dropped connection ("fetch failed") is a network blip, not a block: retry once
+// after 5 s so it doesn't count toward runCrawl's repeated-detail-failure stop.
+const realFetch: Fetcher = async (url) => {
+  try {
+    return await fetchOnce(url)
+  } catch {
+    await sleep(5_000)
+    return fetchOnce(url)
+  }
+}
 
 function realSend(): SendFn | null {
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env
