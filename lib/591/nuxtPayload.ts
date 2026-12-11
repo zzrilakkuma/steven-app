@@ -4,7 +4,7 @@ export { ParseError }
 
 const MARKER = 'window.__NUXT__='
 
-// 這些名字在被評估的 script 裡一律是 undefined，避免它碰到 Node 的能力。
+// 這些名字在被評估的 script 裡遮成 undefined，只降低誤用風險，並非安全隔離。
 const SHADOWED = [
   'require', 'process', 'module', 'exports', 'global', 'globalThis', 'window', 'self',
   'Buffer', 'fetch', 'setTimeout', 'setInterval', 'setImmediate',
@@ -12,7 +12,8 @@ const SHADOWED = [
 
 /**
  * 取出 591 頁面內嵌的 `window.__NUXT__=(function(a,b,…){return {…}}(值…))` 並求值。
- * 只評估該 script 裡的這一段運算式，不傳入 require/process 等。
+ * 只評估該 script 裡的這一段運算式；不傳入 require/process 等並把常見全域名稱遮成 undefined，
+ * 但這「不是」隔離沙箱：被評估的程式碼仍跑在本行程內（可信任來源為前提，僅限個人爬蟲）。
  */
 export function parseNuxtPayload(html: string): unknown {
   const start = html.indexOf(MARKER)

@@ -62,3 +62,39 @@ describe('parsePrice', () => {
     expect(parsePrice('面議')).toBeNull()
   })
 })
+
+describe('parseListPage structure checks (synthetic HTML)', () => {
+  const page = (state: unknown) =>
+    `<html><script>window.__NUXT__=(function(){return ${JSON.stringify(state)}}())</script></html>`
+  const row = (over: Record<string, unknown> = {}) => ({
+    id: 1, price: '10,000', sectionid: 4, regionid: 1, ...over,
+  })
+  const withList = (list: Record<string, unknown>) => page({ pinia: { 'rent-list': list } })
+
+  it('throws when __NUXT__ has no rent-list', () => {
+    expect(() => parseListPage(page({ pinia: {} }))).toThrow(ParseError)
+  })
+
+  it('throws when dataList is not an array', () => {
+    expect(() => parseListPage(withList({ total: 1, dataList: {} }))).toThrow(ParseError)
+  })
+
+  it('accepts missing topDataList and empty dataList', () => {
+    expect(parseListPage(withList({ total: 0, dataList: [] }))).toEqual({ total: 0, items: [] })
+  })
+
+  it('throws naming the row index and field when a row misses its id', () => {
+    const html = withList({ total: 2, dataList: [row(), row({ id: undefined })] })
+    expect(() => parseListPage(html)).toThrow(/第 1 筆.*id/)
+  })
+
+  it('throws when price, sectionid or regionid is missing or non-numeric', () => {
+    for (const over of [{ price: undefined }, { sectionid: 'x' }, { regionid: undefined }]) {
+      expect(() => parseListPage(withList({ total: 1, dataList: [row(over)] }))).toThrow(ParseError)
+    }
+  })
+
+  it('throws when total is missing', () => {
+    expect(() => parseListPage(withList({ dataList: [row()] }))).toThrow(/total/)
+  })
+})

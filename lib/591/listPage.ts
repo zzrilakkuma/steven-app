@@ -48,10 +48,16 @@ function surrounding(raw: unknown): ListItem['surrounding'] {
   return { kind, name: kind ? name : null, meters: kind && m ? Number(m[0]) : null }
 }
 
-function toItem(r: Raw): ListItem | null {
+function toItem(r: Raw, index: number): ListItem {
+  const missing = (field: string): never => {
+    throw new ParseError(`列表第 ${index} 筆缺少必要欄位：${field}`)
+  }
   const sourceId = str(r.id)
-  if (!/^\d+$/.test(sourceId)) return null
+  if (!/^\d+$/.test(sourceId)) missing('id')
   const priceText = str(r.price)
+  if (priceText === '') missing('price')
+  const regionId = num(r.regionid) ?? missing('regionid')
+  const sectionId = num(r.sectionid) ?? missing('sectionid')
   const extra = str(r.extra_fee_text)
   const contain = str(r.price_contain_text)
   const role = str(r.role_name)
@@ -68,8 +74,8 @@ function toItem(r: Raw): ListItem | null {
     areaPing: num(r.area) ?? num(str(r.area_name).match(/[\d.]+/)?.[0]),
     layoutText: str(r.layoutStr),
     address: str(r.address),
-    regionId: num(r.regionid) ?? 0,
-    sectionId: num(r.sectionid) ?? 0,
+    regionId,
+    sectionId,
     posterRole: posterRole(role),
     posterText: role,
     tags: Array.isArray(r.tags) ? r.tags.map(str) : [],
@@ -81,16 +87,20 @@ function toItem(r: Raw): ListItem | null {
 export function parseListPage(html: string): { total: number; items: ListItem[] } {
   const rentList = findRentList(parseNuxtPayload(html))
   if (!rentList) throw new ParseError('找不到 rent-list 列表資料')
-  const rows = [rentList.topDataList, rentList.dataList]
-    .flatMap((l) => (Array.isArray(l) ? l : []))
-    .filter((r): r is Raw => !!r && typeof r === 'object')
+  if (!Array.isArray(rentList.dataList)) throw new ParseError('rent-list.dataList 不是陣列')
+  const top = Array.isArray(rentList.topDataList) ? rentList.topDataList : []
+  const total = rentList.total
+  if (typeof total !== 'number' || !Number.isFinite(total)) {
+    throw new ParseError('rent-list.total 缺少或不是數字')
+  }
   const seen = new Set<string>()
   const items: ListItem[] = []
-  for (const row of rows) {
-    const item = toItem(row)
-    if (!item || seen.has(item.sourceId)) continue
+  ;[...top, ...rentList.dataList].forEach((row, index) => {
+    if (!row || typeof row !== 'object') throw new ParseError(`列表第 ${index} 筆不是物件`)
+    const item = toItem(row as Raw, index)
+    if (seen.has(item.sourceId)) return
     seen.add(item.sourceId)
     items.push(item)
-  }
-  return { total: num(rentList.total) ?? items.length, items }
+  })
+  return { total, items }
 }
