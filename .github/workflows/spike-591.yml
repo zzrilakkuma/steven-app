@@ -1,0 +1,16 @@
+name: spike-591
+on: workflow_dispatch
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch one 591 list page
+        run: |
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          for LAYOUT in "1,2,3,4" "1"; do
+            URL="https://rent.591.com.tw/list?region=1&section=4,7,11&kind=1&layout=${LAYOUT}&price=0_18000&acreage=10_&other=rental-subsidy&sort=posttime_desc"
+            curl -sS -A "$UA" -o page.html -w "layout=${LAYOUT} HTTP %{http_code}\n" "$URL"
+            echo "__NUXT__ count: $(grep -c 'window.__NUXT__' page.html || true)"
+            echo "total: $(grep -o 'total:"\?[0-9]*' page.html | head -1)"
+            sleep 4
+          done
