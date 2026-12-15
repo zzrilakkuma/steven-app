@@ -2,14 +2,17 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  date,
   doublePrecision,
   index,
   integer,
   numeric,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
+  unique,
 } from 'drizzle-orm/pg-core'
 
 const ts = (name: string) => timestamp(name, { withTimezone: true })
@@ -149,4 +152,68 @@ export const settings = pgTable(
     quietEnd: integer('quiet_end').notNull().default(8),
   },
   (t) => [check('settings_singleton_check', sql`${t.id} = 1`)],
+)
+
+export const ledgerAccounts = pgTable(
+  'ledger_accounts',
+  {
+    id: serial('id').primaryKey(),
+    side: text('side').notNull(),
+    category: text('category').notNull(),
+    name: text('name').notNull(),
+    note: text('note'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    archivedAt: ts('archived_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    unique('ledger_accounts_side_name_key').on(t.side, t.name),
+    check('ledger_accounts_side_check', sql`${t.side} in ('asset','liability')`),
+  ],
+)
+
+export const ledgerSnapshots = pgTable('ledger_snapshots', {
+  id: serial('id').primaryKey(),
+  month: date('month').notNull().unique(),
+  note: text('note'),
+  closedAt: ts('closed_at'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+})
+
+export const ledgerBalances = pgTable(
+  'ledger_balances',
+  {
+    snapshotId: integer('snapshot_id')
+      .notNull()
+      .references(() => ledgerSnapshots.id),
+    accountId: integer('account_id')
+      .notNull()
+      .references(() => ledgerAccounts.id),
+    amount: integer('amount').notNull(),
+    note: text('note'),
+    confirmedAt: ts('confirmed_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.snapshotId, t.accountId] }),
+    check('ledger_balances_amount_check', sql`${t.amount} >= 0`),
+  ],
+)
+
+export const ledgerRecurring = pgTable(
+  'ledger_recurring',
+  {
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
+    category: text('category').notNull(),
+    amount: integer('amount').notNull(),
+    payFrom: text('pay_from'),
+    accountId: integer('account_id').references(() => ledgerAccounts.id),
+    startMonth: date('start_month').notNull(),
+    endMonth: date('end_month'),
+    note: text('note'),
+  },
+  (t) => [
+    check('ledger_recurring_amount_check', sql`${t.amount} >= 0`),
+    unique('ledger_recurring_name_start_key').on(t.name, t.startMonth),
+  ],
 )
