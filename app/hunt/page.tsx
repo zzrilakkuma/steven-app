@@ -2,8 +2,10 @@ import { redirect } from 'next/navigation'
 import { getBoard, locateListing } from '@/lib/hunt/board'
 import { COMPARE_MAX } from '@/lib/hunt/limits'
 import { dateStamp } from '@/lib/hunt/stamp'
+import { statusLine } from '@/lib/hunt/statusLine'
 import type { HuntTab } from '@/lib/hunt/view'
 import { getDb } from '@/lib/server/db'
+import { getSettings } from '@/lib/settings'
 import { CompareProvider } from './_components/CompareBar'
 import FocusScroll from './_components/FocusScroll'
 import Group from './_components/Group'
@@ -57,7 +59,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
     focusPlaceId = found?.placeId ?? null
   }
 
-  const board = await getBoard(db, tab, now)
+  const [board, settings] = await Promise.all([getBoard(db, tab, now), getSettings(db)])
   // 今天：四組都留著，0 間也寫；之前、收藏：空組不顯示
   const groups = tab === 'today' ? board.groups : board.groups.filter((g) => g.rows.length > 0)
 
@@ -72,7 +74,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
           tab={tab}
           stamp={dateStamp(now)}
           newToday={board.newToday}
-          runFailed={board.lastRun?.ok === false}
+          status={statusLine(settings.searchPaused, board.lastRun?.ok === false)}
           nav={<TabSwitch current={tab} />}
         />
         {tab !== 'today' && groups.length === 0 ? (

@@ -5,13 +5,14 @@ import { currentSubscription, permission, resyncSubscription, subscribe, unsubsc
 import styles from '../settings.module.css'
 import Switch from './Switch'
 
-type State = 'checking' | 'unsupported' | 'denied' | 'on' | 'off'
+type State = 'checking' | 'unsupported' | 'denied' | 'nokey' | 'on' | 'off'
 
 const HINT: Record<State, string> = {
   checking: '打開後，有新物件會通知這台',
   off: '打開後，有新物件會通知這台',
   on: '有新物件會通知這台',
   denied: '通知被關掉了。到 iPhone 設定 → 通知 → steven-app 打開',
+  nokey: '通知還沒設定好（缺少金鑰）',
   unsupported: '這台收不到通知：需要 iOS 16.4 以上，並從主畫面打開',
 }
 
@@ -23,7 +24,8 @@ export default function PushToggle({ vapidPublicKey }: { vapidPublicKey: string 
 
   useEffect(() => {
     const p = permission()
-    if (p === 'unsupported' || !vapidPublicKey) return setState('unsupported')
+    if (!vapidPublicKey) return setState('nokey')
+    if (p === 'unsupported') return setState('unsupported')
     if (p === 'denied') return setState('denied')
     currentSubscription().then(
       (sub) => {
@@ -67,7 +69,7 @@ export default function PushToggle({ vapidPublicKey }: { vapidPublicKey: string 
       <Switch
         checked={state === 'on'}
         busy={pending}
-        disabled={state === 'checking' || state === 'denied' || state === 'unsupported'}
+        disabled={state === 'checking' || state === 'denied' || state === 'nokey' || state === 'unsupported'}
         labelledBy="push-label"
         describedBy="push-hint"
         onChange={change}

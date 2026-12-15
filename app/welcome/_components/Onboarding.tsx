@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { isStandalone, pushSupported, subscribe } from '@/lib/push/client'
 import styles from '../welcome.module.css'
 
-type Step = 'checking' | 'install' | 'ask' | 'denied' | 'unsupported'
+type Step = 'checking' | 'install' | 'ask' | 'denied' | 'unsupported' | 'nokey'
 
 // 手繪感：線條故意有一點歪（不用截圖，也不用圖示套件）
 const ShareArt = () => (
@@ -32,8 +32,9 @@ export default function Onboarding({ vapidPublicKey }: { vapidPublicKey: string 
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!isStandalone()) setStep('install')
-    else if (!pushSupported() || !vapidPublicKey) setStep('unsupported')
+    if (!vapidPublicKey) setStep('nokey')
+    else if (!isStandalone()) setStep('install')
+    else if (!pushSupported()) setStep('unsupported')
     else if (Notification.permission === 'denied') setStep('denied')
     else setStep('ask')
   }, [vapidPublicKey])
@@ -133,6 +134,17 @@ export default function Onboarding({ vapidPublicKey }: { vapidPublicKey: string 
             <div className={styles.intro}>
               <p className={styles.lead}>這台現在收不到通知。</p>
               <p className={styles.hint}>需要 iOS 16.4 以上，並從主畫面打開 steven-app。</p>
+            </div>
+          </section>
+          <div className={styles.actions}>{toBoard}</div>
+        </>
+      )}
+
+      {step === 'nokey' && (
+        <>
+          <section className={styles.sheet}>
+            <div className={styles.intro}>
+              <p className={styles.lead}>通知還沒設定好（缺少金鑰）</p>
             </div>
           </section>
           <div className={styles.actions}>{toBoard}</div>

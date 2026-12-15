@@ -10,12 +10,12 @@ type Props = {
   tab: HuntTab
   stamp: string
   newToday: number
-  runFailed: boolean
+  status: string | null
   nav: React.ReactNode
 }
 
 /** 小報頂端：切換＋設定，日期章＋開頭句（今天）或頁標題（之前、收藏）。開頭句不做動畫。 */
-export default function Masthead({ tab, stamp, newToday, runFailed, nav }: Props) {
+export default function Masthead({ tab, stamp, newToday, status, nav }: Props) {
   return (
     <header className={styles.masthead}>
       <div className={styles.topRow}>
@@ -33,7 +33,7 @@ export default function Masthead({ tab, stamp, newToday, runFailed, nav }: Props
         ) : (
           <h1 className={`brand ${styles.summary}`}>{TITLES[tab]}</h1>
         )}
-        {runFailed && <p className={styles.runError}>上次抓 591 失敗，下個整點會再試</p>}
+        {status && <p className={styles.runError}>{status}</p>}
       </div>
     </header>
   )
