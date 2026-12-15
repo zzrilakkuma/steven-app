@@ -26,7 +26,7 @@ import Figures from './Figures'
 const groupTitle = (g: MonthGroup) => (g.side === 'liability' ? `負債・${g.category}` : g.category)
 
 /** 「這個月」整個畫面。只讀 MonthView；改動先套在畫面上（useOptimistic），Server Action 失敗就自動退回。 */
-export default function MonthScreen({ view: saved }: { view: MonthView }) {
+export default function MonthScreen({ view: saved, top }: { view: MonthView; top: React.ReactNode }) {
   const month = saved.month
   const undo = useUndo()
   const [view, apply] = useOptimistic(saved, applyEdit)
@@ -89,6 +89,7 @@ export default function MonthScreen({ view: saved }: { view: MonthView }) {
 
   return (
     <div className={styles.page}>
+      {top}
       <section className={styles.summary} aria-label="這個月">
         <header className={styles.head}>
           <h1 className={`${styles.month} num`}>{monthLabel(month)}</h1>

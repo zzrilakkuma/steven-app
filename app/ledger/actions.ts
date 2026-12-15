@@ -61,7 +61,7 @@ async function run<T>(month: unknown, write: (db: Db, month: string, now: Date) 
   if (!isWritableMonth(month, now)) return { ok: false }
   try {
     const value = await write(getDb(), month, now)
-    revalidatePath('/ledger')
+    revalidatePath('/ledger', 'layout') // 走勢的總額也跟著變
     return { ok: true, value }
   } catch (e) {
     console.error('ledger action failed', e)

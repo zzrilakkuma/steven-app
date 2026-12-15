@@ -1,4 +1,4 @@
-import BottomNav from '../_ui/BottomNav'
+import LedgerHeader from './_components/LedgerHeader'
 import group from '../_ui/group.module.css'
 import styles from './ledger.module.css'
 
@@ -7,6 +7,7 @@ export default function Loading() {
   return (
     <>
       <div className={`${styles.page} ${styles.skeleton}`} aria-busy="true" aria-label="載入中">
+        <LedgerHeader current="month" />
         <div className={styles.summary}>
           <div className={styles.head}>
             <span className={`${styles.bone} ${styles.boneMonth}`} />
@@ -27,7 +28,6 @@ export default function Loading() {
           </div>
         ))}
       </div>
-      <BottomNav current="ledger" />
     </>
   )
 }
