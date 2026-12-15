@@ -1,5 +1,5 @@
 import type { listings, listingMarks } from '@/db/schema'
-import { XIKE_STATION, XIZHI_SECTION, distanceMeters, overBudget, walkMinutes } from '@/lib/criteria'
+import { PRICE_MAX, XIKE_STATION, XIZHI_SECTION, distanceMeters, overBudget, walkMinutes } from '@/lib/criteria'
 import { SECTION_NAMES } from '@/lib/591/search'
 
 export type ListingRow = typeof listings.$inferSelect
@@ -16,6 +16,9 @@ export type ListingRowView = {
   url: string
   photo: string | null
   priceText: string
+  /** 租金＋額外費用；沒有租金時是 ''。比較頁「加起來」用。 */
+  totalText: string
+  elevator: boolean | null
   areaText: string
   floorText: string
   layoutText: string
@@ -70,6 +73,8 @@ export function toRowView(
     url: l.url ?? '',
     photo: l.photoUrls?.[0] ?? null,
     priceText: l.price === null ? '' : l.price.toLocaleString('en-US'),
+    totalText: l.price === null ? '' : ((l.price) + (l.extraFee ?? 0)).toLocaleString('en-US'),
+    elevator: l.elevator,
     areaText: l.areaPing === null ? '' : `${Number(l.areaPing)}坪`,
     floorText: l.floorText ?? '',
     layoutText: l.layoutText ?? '',
@@ -82,4 +87,16 @@ export function toRowView(
     stars: mark?.stars ?? null,
     note: mark?.note ?? null,
   }
+}
+
+export const OVER_BUDGET_TEXT = `加起來超過 ${PRICE_MAX.toLocaleString('en-US')}`
+
+const TZ_OFFSET_MS = 8 * 3600_000 // 台灣無日光節約時間
+
+/** 降價紀錄一行：「17,800 → 17,200（-3.4%）・12/09」，日期是台灣時間。 */
+export function priceDropText(d: { from: number; to: number; at: Date }): string {
+  const pct = (((d.to - d.from) / d.from) * 100).toFixed(1)
+  const t = new Date(d.at.getTime() + TZ_OFFSET_MS)
+  const md = `${String(t.getUTCMonth() + 1).padStart(2, '0')}/${String(t.getUTCDate()).padStart(2, '0')}`
+  return `${d.from.toLocaleString('en-US')} → ${d.to.toLocaleString('en-US')}（${pct}%）・${md}`
 }

@@ -104,4 +104,29 @@
   --md-comp-undo-exit-duration: var(--md-sys-motion-duration-short3);
   --md-comp-undo-exit-easing: var(--md-sys-motion-easing-standard-accelerate);
   --md-comp-skeleton-delay: 300ms; /* 300ms 內不顯示載入 */
+  /* 按鈕（與列上按鈕）垂直對齊第一行租金的中線 */
+  --md-comp-row-actions-top: calc(var(--md-comp-row-padding-vertical) - (var(--md-comp-touch-target) - var(--md-sys-typescale-title-medium-line-height)) / 2);
+
+  /* 勾選框與比較列（收藏分頁） */
+  --md-comp-check-size: 24px;
+  --md-comp-check-border-width: 2px;
+  --md-comp-check-stroke-width: 2;
+  --md-comp-compare-bar-enter-duration: var(--md-comp-undo-enter-duration);
+  --md-comp-compare-bar-enter-easing: var(--md-comp-undo-enter-easing);
+  --md-comp-compare-bar-exit-duration: var(--md-comp-undo-exit-duration);
+  --md-comp-compare-bar-exit-easing: var(--md-comp-undo-exit-easing);
+  --md-comp-compare-bar-clearance: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md) * 2); /* 頁尾留給比較列 */
+
+  /* 詳細頁 */
+  --md-comp-detail-photo-width: 256px;
+  --md-comp-detail-photo-height: 200px;
+  --md-comp-detail-title-lines: 2;
+  --md-comp-detail-label-width: 72px;
+
+  /* 比較頁：390 寬 3 欄剛好放下，不縮字；放不下時橫向捲動 */
+  --md-comp-compare-label-width: 48px;
+  --md-comp-compare-column-min-width: 100px;
+  --md-comp-compare-cell-padding-horizontal: var(--md-sys-spacing-xs);
+  --md-comp-compare-label-padding-horizontal: var(--md-sys-spacing-2xs);
+  --md-comp-compare-photo-ratio: 1;
 }

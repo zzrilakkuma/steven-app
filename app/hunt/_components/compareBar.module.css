@@ -1,0 +1,133 @@
+/* 勾選框與底部「比較 N 間」。按下回饋沿用 hunt.module.css 的 .press（由元件一起帶上）。 */
+
+.check {
+  position: absolute;
+  top: var(--md-comp-row-actions-top);
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-touch-target);
+  height: var(--md-comp-touch-target);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-check-size);
+  height: var(--md-comp-check-size);
+  border: var(--md-comp-check-border-width) solid var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  color: var(--md-sys-color-on-primary); /* 勾勾的顏色；框線另外指定 */
+  transition: background-color var(--md-comp-press-duration) var(--md-comp-press-easing),
+    border-color var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.tick {
+  width: var(--md-comp-check-size);
+  height: var(--md-comp-check-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--md-comp-check-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.input:checked + .box {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary);
+}
+
+.input:checked + .box .tick {
+  opacity: 1;
+}
+
+.input:disabled + .box {
+  opacity: var(--md-comp-row-dismissed-opacity);
+}
+
+.check:has(.input:disabled) {
+  cursor: default;
+}
+
+.input:focus-visible + .box {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: var(--md-comp-focus-ring-width);
+}
+
+/* ── 底部比較列：進場 short4 decelerate，離場 short3 accelerate（與復原小條同一組） ── */
+
+.wrap {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--md-comp-screen-padding-horizontal) max(var(--md-sys-spacing-md), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.bar {
+  width: 100%;
+  max-width: calc(var(--md-comp-screen-max-width) - var(--md-comp-screen-padding-horizontal) * 2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(100% + var(--md-sys-spacing-md)));
+  transition: transform var(--md-comp-compare-bar-exit-duration) var(--md-comp-compare-bar-exit-easing),
+    opacity var(--md-comp-compare-bar-exit-duration) var(--md-comp-compare-bar-exit-easing),
+    visibility 0s linear var(--md-comp-compare-bar-exit-duration);
+}
+
+.bar[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: transform var(--md-comp-compare-bar-enter-duration) var(--md-comp-compare-bar-enter-easing),
+    opacity var(--md-comp-compare-bar-enter-duration) var(--md-comp-compare-bar-enter-easing),
+    visibility 0s;
+}
+
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--md-comp-touch-target);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar[data-open],
+  .box {
+    transition: none;
+  }
+}

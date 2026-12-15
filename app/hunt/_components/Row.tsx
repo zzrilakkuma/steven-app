@@ -1,15 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { PRICE_MAX } from '@/lib/criteria'
-import type { ListingRowView, RowTag } from '@/lib/hunt/view'
+import { OVER_BUDGET_TEXT, type ListingRowView, type RowTag } from '@/lib/hunt/view'
 import styles from '../hunt.module.css'
-import { CloseIcon, HeartIcon, InfoIcon } from './icons'
+import cb from './compareBar.module.css'
+import { CheckIcon, CloseIcon, HeartIcon, InfoIcon } from './icons'
+import type { MarkKind } from './mark'
 import MarkPanel from './MarkPanel'
-
-export type MarkKind = 'favorite' | 'unfavorite' | 'dismiss' | 'restore'
-
-const OVER_TEXT = `加起來超過 ${PRICE_MAX.toLocaleString('en-US')}`
 
 function tagClass(tag: RowTag): string {
   if (tag === '新') return `${styles.tag} ${styles.tagNew}`
@@ -17,7 +14,17 @@ function tagClass(tag: RowTag): string {
   return styles.tag
 }
 
-export default function Row({ row, onMark }: { row: ListingRowView; onMark: (kind: MarkKind) => void }) {
+export type RowSelect = { checked: boolean; disabled: boolean; onToggle: () => void }
+
+export default function Row({
+  row,
+  onMark,
+  select,
+}: {
+  row: ListingRowView
+  onMark: (kind: MarkKind) => void
+  select?: RowSelect
+}) {
   const favorite = row.status === 'favorite'
   const dismissed = row.status === 'dismissed'
   // 「仲介」已經寫在第二行的 posterText，不再重複成標籤
@@ -25,7 +32,22 @@ export default function Row({ row, onMark }: { row: ListingRowView; onMark: (kin
   const line2 = [row.layoutText, row.sectionName, row.whereText, row.posterText].filter(Boolean).join('・')
 
   return (
-    <li id={`place-${row.placeId}`} className={styles.row} data-status={row.status}>
+    <li id={`place-${row.placeId}`} className={styles.row} data-status={row.status} data-selectable={select ? '' : undefined}>
+      {select && (
+        <label className={`${cb.check} ${styles.press}`}>
+          <input
+            type="checkbox"
+            className={cb.input}
+            checked={select.checked}
+            disabled={select.disabled}
+            aria-label={`選「${row.title}」來比較`}
+            onChange={select.onToggle}
+          />
+          <span className={cb.box}>
+            <CheckIcon className={cb.tick} />
+          </span>
+        </label>
+      )}
       <Link href={`/hunt/l/${row.listingId}`} prefetch={false} className={styles.rowLink}>
         {row.photo ? (
           // 591 的圖要 no-referrer 才拿得到；next/image 需要遠端白名單，這裡用原生 img
@@ -58,7 +80,7 @@ export default function Row({ row, onMark }: { row: ListingRowView; onMark: (kin
           {row.overBudget && (
             <span className={styles.over}>
               <InfoIcon className={styles.iconSmall} />
-              {OVER_TEXT}
+              {OVER_BUDGET_TEXT}
             </span>
           )}
         </span>

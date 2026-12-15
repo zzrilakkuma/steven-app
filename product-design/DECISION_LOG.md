@@ -24,6 +24,7 @@ Designer: none
 | 2026-12-11 | feature-change | 記帳的四項決定：月結為 secondary（`EXPERIENCE_MAP.md` › Feature Registry）；記帳頂端只放數字、不用粉圓開頭句（`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月）；月份用記的當下那個月、信用卡應繳不算負債（記帳規格第 6、13 節） | PM 看過規格草稿後回答 | PM in the conversation |
 | 2026-12-15 | build | 找房小報的錯誤狀態改成「上次抓 591 失敗，下個整點會再試」（on-surface-variant，不用 error 紅），拿掉「＋重試」：`EXPERIENCE_MAP.md` › Screens And States › 找房小報 | app 端重試要帶 GitHub token 去觸發抓取，為一個按鈕不划算；每小時本來就會再抓（計畫 2 Task 6 brief） | controller ruling (plan 2 Task 6)；unconfirmed by PM |
 | 2026-12-15 | build | 找房小報、之前、收藏做好（今天／之前／收藏切換、收藏與不要附復原、列上打星與備註）：`EXPERIENCE_MAP.md` › Feature Registry、Core Tasks、Screens And States | 計畫 2 Task 6 實作；比較頁留給 Task 7 | plan 2 Task 6 |
+| 2026-12-15 | build | 物件詳細頁與比較頁做好，收藏分頁加勾選：`EXPERIENCE_MAP.md` › Core Tasks（2、3 的 Result）、Feature Registry、Screens And States › 物件詳細頁、比較。agent 自己決定的項目：比較頁欄頭放照片＋兩行標題（連到詳細頁）；比較列只在勾 2–3 間時出現，進場 `short4` decelerate、離場 `short3` accelerate（同復原小條）；勾滿 3 間後其餘勾選框變淡停用，沒有提示文字；詳細頁與比較頁不做換頁動畫（`DESIGN_DIRECTION.md` › Motion 的「進詳細頁／返回」仍是 unconfirmed 草稿）；比較頁「可開伙」未標示寫「沒標示」、電梯寫「不明」；詳細頁電梯只在頂樓加蓋顯示；收藏／不要的 server action 改為 revalidate `/hunt` 整個 layout，詳細頁與比較頁才會看到新的 mark | 計畫 2 Task 7 實作；上述項目文件沒寫到，先照原則 4（安靜）與 5（照 591）決定 | plan 2 Task 7；unconfirmed by PM |
 
 ## Open Questions（待確認）
 
@@ -33,6 +34,7 @@ Designer: none
 | 2026-12-11 | 各畫面的空、載入、錯誤狀態先照草稿 | EXPERIENCE_MAP.md › Screens And States（7 個畫面） | PM |
 | 2026-12-11 | 記帳先照草稿：頂端「這個月／走勢／固定支出」切換；走勢與固定支出的 tier；四個畫面的空、載入、錯誤狀態 | EXPERIENCE_MAP.md › Feature Registry（記帳：走勢、固定支出）、Screens And States（記帳 4 個畫面） | PM |
 | 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫；另外，之前分頁的組標題仍顯示今天的 N 間新的 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
+| 2026-12-15 | 詳細頁與比較頁做出來時 agent 自己決定的 5 項還沒確認：比較欄頭放照片＋標題、比較列進出場動效、勾滿 3 間後其餘停用且無提示、詳細頁與比較頁不做換頁動畫、「沒標示」「不明」的寫法 | `EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較；`DESIGN_DIRECTION.md` › Motion | PM |
 
 ## Resolved Questions（已解決）
 

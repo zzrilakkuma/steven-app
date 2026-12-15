@@ -142,6 +142,7 @@ export async function getListingDetail(db: Db, listingId: number, now: Date) {
   }
   return {
     ...toRowView(l, mark ?? null, { dayStart, isRepost: l.isRepost }),
+    address: l.address ?? '',
     allPhotos: l.photoUrls ?? [],
     priceContainText: l.priceContainText,
     extraFeeText: l.extraFeeText,

@@ -1,0 +1,123 @@
+/* 比較頁：2–3 欄等寬，字不縮小；欄放不下時外框橫向捲動，左邊的列名黏住。 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-comp-group-gap);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+  min-height: var(--md-comp-touch-target);
+}
+
+.heading {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+.scroll {
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: calc(
+    var(--md-comp-compare-label-width) + var(--compare-cols) * var(--md-comp-compare-column-min-width)
+  );
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: start;
+}
+
+.labelCol {
+  width: var(--md-comp-compare-label-width);
+}
+
+.cell,
+.label {
+  vertical-align: top;
+  font-weight: 400;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.cell {
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-compare-cell-padding-horizontal);
+}
+
+.label {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-compare-label-padding-horizontal);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  /* 與 body 的 14/20 行高對齊：label 的文字落在同一條基線附近 */
+  padding-top: calc(var(--md-comp-row-padding-vertical) + (var(--md-sys-typescale-body-medium-line-height) - var(--md-sys-typescale-label-medium-line-height)) / 2);
+}
+
+.line > * {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xs);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--md-comp-compare-photo-ratio);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  object-fit: cover;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--md-comp-detail-title-lines);
+  overflow: hidden;
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.rent {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+}
+
+.unit {
+  display: block; /* 窄欄裡「元/月」固定另起一行，不被拆成「元/」「月」 */
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: 400;
+}
+
+.over {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-sys-spacing-2xs);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.note {
+  display: block;
+  line-height: var(--md-comp-note-line-height);
+  white-space: pre-wrap;
+}

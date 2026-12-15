@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toRowView, type ListingRow, type MarkRow } from '@/lib/hunt/view'
+import { priceDropText, toRowView, type ListingRow, type MarkRow } from '@/lib/hunt/view'
 
 const dayStart = new Date('2026-12-15T00:00:00Z')
 const base = {
@@ -28,6 +28,14 @@ describe('toRowView', () => {
     expect(v({}, { placeId: 9, status: 'favorite', stars: 4, note: 'n', updatedAt: dayStart }).stars).toBe(4)
   })
 
+  it('totalText adds extra fee; elevator passes through', () => {
+    expect(v().totalText).toBe('17,200')
+    expect(v({ extraFee: 1500 }).totalText).toBe('18,700')
+    expect(v({ price: null, priceText: null, extraFee: 1500 }).totalText).toBe('')
+    expect(v().elevator).toBeNull()
+    expect(v({ elevator: false }).elevator).toBe(false)
+  })
+
   it('whereText branches', () => {
     expect(v().whereText).toBe('捷運南港站 步行 6 分')
     expect(v({ metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
@@ -54,5 +62,13 @@ describe('toRowView', () => {
   it('overBudget', () => {
     expect(v().overBudget).toBe(false)
     expect(v({ price: 18000, extraFee: 500 }).overBudget).toBe(true)
+  })
+})
+
+describe('priceDropText', () => {
+  it('formats drop with percent and Taiwan date', () => {
+    expect(priceDropText({ from: 17800, to: 17200, at: new Date('2026-12-09T03:00:00Z') })).toBe('17,800 → 17,200（-3.4%）・12/09')
+    // UTC 20:00 已是台灣隔天
+    expect(priceDropText({ from: 20000, to: 18000, at: new Date('2026-12-09T20:00:00Z') })).toBe('20,000 → 18,000（-10.0%）・12/10')
   })
 })

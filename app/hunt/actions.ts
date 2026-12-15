@@ -25,7 +25,7 @@ async function run(placeId: unknown, write: (db: Db, id: number, now: Date) => P
   if (!isPlaceId(placeId)) return { ok: false }
   try {
     const prev = await write(getDb(), placeId, new Date())
-    revalidatePath('/hunt')
+    revalidatePath('/hunt', 'layout') // 小報、詳細頁、比較頁都要看到新的 mark
     return { ok: true, prev }
   } catch (e) {
     console.error('hunt mark action failed', e)

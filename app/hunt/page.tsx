@@ -3,6 +3,7 @@ import { getBoard, locateListing } from '@/lib/hunt/board'
 import { dateStamp } from '@/lib/hunt/stamp'
 import type { HuntTab } from '@/lib/hunt/view'
 import { getDb } from '@/lib/server/db'
+import { CompareProvider } from './_components/CompareBar'
 import FocusScroll from './_components/FocusScroll'
 import Group from './_components/Group'
 import Masthead from './_components/Masthead'
@@ -54,7 +55,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
   return (
     <UndoProvider>
       <WelcomeGate />
-      <div className={styles.page}>
+      <div className={`${styles.page} ${tab === 'favorites' ? styles.pageWithBar : ''}`}>
         <Masthead
           tab={tab}
           stamp={dateStamp(now)}
@@ -64,6 +65,13 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
         />
         {tab !== 'today' && groups.length === 0 ? (
           <p className={`brand ${styles.empty}`}>{EMPTY_TEXT[tab]}</p>
+        ) : tab === 'favorites' ? (
+          // 收藏分頁：每列有勾選框，勾 2–3 間後底部出現「比較」
+          <CompareProvider placeIds={groups.flatMap((g) => g.rows.map((r) => r.placeId))}>
+            {groups.map((g) => (
+              <Group key={g.sectionId} group={g} />
+            ))}
+          </CompareProvider>
         ) : (
           groups.map((g) => <Group key={g.sectionId} group={g} />)
         )}

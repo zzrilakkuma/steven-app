@@ -1,0 +1,26 @@
+.strip {
+  display: flex;
+  gap: var(--md-sys-spacing-xs);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.photo {
+  display: block;
+  width: var(--md-comp-detail-photo-width);
+  height: var(--md-comp-detail-photo-height);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  object-fit: cover;
+}

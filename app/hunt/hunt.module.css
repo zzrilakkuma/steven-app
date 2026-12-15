@@ -8,6 +8,10 @@
 
 /* ── Masthead ─────────────────────────────────────────── */
 
+.pageWithBar {
+  padding-bottom: var(--md-comp-compare-bar-clearance);
+}
+
 .masthead {
   display: flex;
   flex-direction: column;
@@ -232,6 +236,11 @@
   transition: opacity var(--md-comp-row-dismiss-duration) var(--md-comp-row-dismiss-easing);
 }
 
+/* 收藏分頁：左邊留一顆 48 的勾選框 */
+.row[data-selectable] .rowLink {
+  padding-inline-start: var(--md-comp-touch-target);
+}
+
 .photo {
   display: block;
   width: var(--md-comp-row-photo-size);
@@ -331,7 +340,7 @@
 .actions {
   position: absolute;
   /* 按鈕 48 高，對齊第一行（租金 24 高）的中線 */
-  top: calc(var(--md-comp-row-padding-vertical) - (var(--md-comp-touch-target) - var(--md-sys-typescale-title-medium-line-height)) / 2);
+  top: var(--md-comp-row-actions-top);
   inset-inline-end: 0;
   display: flex;
 }
