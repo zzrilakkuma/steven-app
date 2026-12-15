@@ -1,9 +1,10 @@
 'use server'
 
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { deviceName } from '@/lib/device'
-import { requireSession } from '@/lib/auth/session'
+import { SESSION_COOKIE, requireSession } from '@/lib/auth/session'
 import { parseSubscription, removeSubscription, saveSubscription } from '@/lib/push/subscriptions'
 import { setSearchPaused } from '@/lib/settings'
 import { getDb } from '@/lib/server/db'
@@ -46,4 +47,10 @@ export async function pauseAction(paused: boolean): Promise<ActionResult> {
     await setSearchPaused(getDb(), paused)
     revalidatePath('/settings')
   })
+}
+
+// 只清這台裝置的 session cookie；passkey 留著，回登入頁再解鎖就好。
+export async function logoutAction(): Promise<void> {
+  ;(await cookies()).delete(SESSION_COOKIE)
+  redirect('/login')
 }

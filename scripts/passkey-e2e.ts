@@ -64,6 +64,17 @@ async function main() {
       page.getByRole('button', { name: '用 passkey 解鎖' }).click(),
     ]).catch(() => undefined)
     check('4 用 passkey 解鎖 lands back on /hunt', path_(page) === '/hunt', page.url())
+
+    // 4b. 設定頁的登出：回到 /login，/hunt 又要登入
+    await page.evaluate(() => localStorage.setItem('welcome-done', '1'))
+    await page.goto(`${BASE}/settings`)
+    await Promise.all([
+      page.waitForURL((u) => u.pathname === '/login', { timeout: 15_000 }),
+      page.getByRole('button', { name: '登出' }).click(),
+    ]).catch(() => undefined)
+    check('4b 登出 lands on /login', path_(page) === '/login', page.url())
+    await page.goto(`${BASE}/hunt`)
+    check('4b after 登出 /hunt asks for login', path_(page) === '/login', page.url())
     await context.close()
 
     // 5. 全新的瀏覽器環境沒有 credential：解鎖失敗，留在 /login

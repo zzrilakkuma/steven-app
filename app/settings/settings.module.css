@@ -125,6 +125,17 @@
   outline-offset: calc(var(--md-comp-focus-ring-width) * -1);
 }
 
+/* 用按鈕做的連結列（登出）：拿掉按鈕預設樣子，其餘同 linkRow */
+.buttonRow {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
 .chevron {
   color: var(--md-sys-color-on-surface-variant);
   transform: scaleX(-1);

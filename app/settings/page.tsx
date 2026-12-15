@@ -7,6 +7,7 @@ import BackButton from '../hunt/_components/BackButton'
 import { BackIcon } from '../hunt/_components/icons'
 import PauseToggle from './_components/PauseToggle'
 import PushToggle from './_components/PushToggle'
+import { logoutAction } from './actions'
 import styles from './settings.module.css'
 
 export const metadata = { title: '設定' }
@@ -56,6 +57,12 @@ export default async function SettingsPage() {
           <BackIcon className={styles.chevron} />
         </Link>
       </nav>
+
+      <form action={logoutAction} className={styles.sheet} aria-label="帳號">
+        <button type="submit" className={`${styles.linkRow} ${styles.buttonRow}`}>
+          登出
+        </button>
+      </form>
     </div>
   )
 }
