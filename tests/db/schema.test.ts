@@ -118,7 +118,7 @@ describe('ledger schema', () => {
 
   it('rejects an invalid side', async () => {
     const { db } = ctx
-    await expect(db.insert(ledgerAccounts).values({ side: 'bogus', category: '現金', name: 'x' })).rejects.toThrow()
+    await expect(db.insert(ledgerAccounts).values({ side: 'bogus' as 'asset', category: '現金', name: 'x' })).rejects.toThrow()
   })
 
   it('rejects a negative balance and a duplicate balance row', async () => {

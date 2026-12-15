@@ -158,7 +158,7 @@ export const ledgerAccounts = pgTable(
   'ledger_accounts',
   {
     id: serial('id').primaryKey(),
-    side: text('side').notNull(),
+    side: text('side', { enum: ['asset', 'liability'] }).notNull(),
     category: text('category').notNull(),
     name: text('name').notNull(),
     note: text('note'),
