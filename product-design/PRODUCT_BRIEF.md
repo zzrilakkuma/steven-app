@@ -54,6 +54,8 @@ Confirmation: confirmed
 | Steven 不再自己刷 591 | Steven 自述 | confirmed |
 | 最後租的那間是從這個 app 找到、在 app 裡比較過的 | 該物件在 app 裡有收藏與紀錄 | confirmed |
 
+觀察起點：2026-12-15（找房上線，iPhone 驗收通過）。
+
 ## Non-Goals（不做的事）
 
 - 不給別人用：只有 Steven 一個使用者，不做多人帳號、權限或分享。
