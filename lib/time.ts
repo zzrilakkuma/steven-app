@@ -17,3 +17,9 @@ export function isQuiet(now: Date, quietStart = 23, quietEnd = 8): boolean {
   const h = taipeiHour(now)
   return quietStart > quietEnd ? h >= quietStart || h < quietEnd : h >= quietStart && h < quietEnd
 }
+
+/** 台灣時間的當月，寫成每月 1 日（'2026-12-01'），跟資料庫的 month 欄同形。 */
+export function taipeiMonth(now: Date): string {
+  const t = new Date(now.getTime() + TZ_OFFSET_MS)
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-01`
+}
