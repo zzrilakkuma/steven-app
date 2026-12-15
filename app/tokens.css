@@ -1,0 +1,71 @@
+/* 值出自 product-design/DESIGN_DIRECTION.md（Token Plan），名稱沿用 direction-comparison.html 方向 C。
+   畫面只准引用 --md-sys-* / --md-comp-*，這個檔是唯一可以寫裸值的地方。 */
+
+@font-face {
+  font-family: "jf-openhuninn";
+  src: url(/fonts/huninn-subset.woff2) format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --md-sys-color-primary: #7d5700;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffddaf;
+  --md-sys-color-on-primary-container: #261900;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-container: #f5ede2;
+  --md-sys-color-on-surface: #201b13;
+  --md-sys-color-on-surface-variant: #4e453b;
+  --md-sys-color-outline-variant: #cfc5b8;
+  --md-sys-color-error: #b4271f;
+  --md-sys-color-inverse-surface: #352f28;
+  --md-sys-color-inverse-on-surface: #f8efe5;
+  --md-sys-color-dot: #ffd392;
+  --md-sys-color-new: #c8eeb1;
+  --md-sys-color-on-new: #102000;
+
+  --md-sys-spacing-2xs: 4px;
+  --md-sys-spacing-xs: 8px;
+  --md-sys-spacing-sm: 12px;
+  --md-sys-spacing-md: 16px;
+  --md-sys-spacing-lg: 20px;
+  --md-sys-spacing-xl: 24px;
+  --md-sys-spacing-2xl: 32px;
+
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-full: 999px;
+
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+
+  --md-sys-typescale-brand-font: "jf-openhuninn", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --md-sys-typescale-plain-font: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --md-sys-typescale-headline-medium-size: 28px;
+  --md-sys-typescale-headline-medium-line-height: 36px;
+  --md-sys-typescale-title-medium-size: 16px;
+  --md-sys-typescale-title-medium-line-height: 24px;
+  --md-sys-typescale-body-medium-size: 14px;
+  --md-sys-typescale-body-medium-line-height: 20px;
+  --md-sys-typescale-label-medium-size: 12px;
+  --md-sys-typescale-label-medium-line-height: 16px;
+
+  /* 元件層 */
+  --md-comp-dot-color: var(--md-sys-color-dot);
+  --md-comp-dot-radius: 4px;
+  --md-comp-dot-spacing: 48px;
+  --md-comp-screen-padding-horizontal: var(--md-sys-spacing-md);
+  --md-comp-screen-max-width: 480px;
+  --md-comp-touch-target: 48px;
+  --md-comp-press-duration: var(--md-sys-motion-duration-short3);
+  --md-comp-press-easing: var(--md-sys-motion-easing-standard);
+}

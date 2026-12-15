@@ -1,13 +1,9 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "./tokens.css";
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html,
@@ -16,18 +12,33 @@ body {
   overflow-x: hidden;
 }
 
+/* 白底＋疏落蜂蜜黃圓點：兩層錯開半格，形成斜向排列。
+   圓點只畫在 body 上，組與列用純白面蓋住，不鋪到數字底下（原則 2）。 */
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
+  background-image:
+    radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px)),
+    radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px));
+  background-size: var(--md-comp-dot-spacing) var(--md-comp-dot-spacing);
+  background-position: 0 0, calc(var(--md-comp-dot-spacing) / 2) calc(var(--md-comp-dot-spacing) / 2);
+  font-family: var(--md-sys-typescale-plain-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+/* 主內容：手機全寬，寬螢幕 480px 置中；iOS 全螢幕時避開瀏海與 home bar */
+.app-main {
+  width: 100%;
+  max-width: var(--md-comp-screen-max-width);
+  margin-inline: auto;
+  padding-inline: var(--md-comp-screen-padding-horizontal);
+  padding-top: max(var(--md-sys-spacing-md), env(safe-area-inset-top));
+  padding-bottom: max(var(--md-sys-spacing-2xl), env(safe-area-inset-bottom));
 }
 
 a {
@@ -35,8 +46,20 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.brand {
+  font-family: var(--md-sys-typescale-brand-font);
+  font-weight: 400;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
