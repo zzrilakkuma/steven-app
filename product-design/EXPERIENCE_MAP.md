@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Entry screen | 找房小報（找房清單；推播點開也到這裡） | confirmed |
 | Pattern | 底部導覽列（bottom tabs） | confirmed |
-| Top-level items | 找房、記帳（記帳做好才出現；之後加投資；不放即將推出的空格子） | confirmed |
+| Top-level items | 找房、記帳（2026-12-15 記帳「這個月」做好，記帳入口出現；之後加投資；不放即將推出的空格子）。底部導覽只放在兩個功能的頂層畫面（找房小報三個分頁、記帳）；詳細頁、比較頁、設定沒有 | confirmed |
 | Top-level item limit | 5 | confirmed |
 
 ## Depth Thresholds（深度門檻）
@@ -37,7 +37,7 @@
 | 登入 | occasional | built | 未登入時的入口畫面 | — | 2026-12-11 | 2026-12-15 | 只有 Steven 一人；用 passkey 解鎖，不再輸入密碼 | confirmed |
 | 登出 | occasional | built | 設定頁最下面 | 2 | 2026-12-15 | 2026-12-15 | 只清這台的登入，passkey 留著；按了直接登出、回登入頁，不跳確認 | unconfirmed |
 | 設定 passkey | occasional | built | 登入畫面下方「這台還沒有 passkey？去設定」 | — | 2026-12-15 | 2026-12-15 | 從登入畫面 1 步；用設定密碼把關，建好就直接登入；`APP_PASSWORD_HASH` 拿掉後不開放 | unconfirmed |
-| 記帳：月結（每月更新資產與負債餘額） | secondary | planned | 底部導覽「記帳」 | 1 | 2026-12-11 | 2026-12-11 | 只做每月快照；逐筆記帳之後再考慮；做好才放入口。行為見 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md`。路徑：找房小報 → 點「記帳」（帳戶列可點開改金額） | confirmed |
+| 記帳：月結（每月更新資產與負債餘額） | secondary | built | 底部導覽「記帳」 | 1 | 2026-12-11 | 2026-12-15 | 只做每月快照；逐筆記帳之後再考慮；「這個月」做好了，入口放進底部導覽（找房、記帳兩項）。行為見 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md`。路徑：找房小報 → 點「記帳」（帳戶列可點開改金額） | confirmed |
 | 記帳：走勢 | secondary | planned | 記帳頂端「走勢」切換 | 2 | 2026-12-11 | | 點月份進該月快照是第 3 步 | unconfirmed |
 | 記帳：固定支出 | secondary | planned | 記帳頂端「固定支出」切換 | 2 | 2026-12-11 | | 「每月共還」由 app 加總 | unconfirmed |
 | 投資 | — | planned | 底部導覽（之後） | — | 2026-12-11 | | 之後再做，不放空入口 | confirmed |

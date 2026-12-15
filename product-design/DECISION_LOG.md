@@ -32,6 +32,7 @@ Designer: none
 | 2026-12-15 | feature-change | 設定頁最下面加「登出」（occasional，2 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry › 登出、Screens And States › 設定 | PM 已經登入，沒辦法登出來測 passkey 解鎖 | PM in the conversation（要能登出）；unconfirmed（位置、不跳確認） |
 | 2026-12-15 | build | 背景圓點改成固定在視窗、捲動時不動（`app/globals.css` 的 `body::before` 固定層，不用 iOS 上不可靠的 `background-attachment: fixed`）：`DESIGN_DIRECTION.md` › Surface And Elevation › Page regions | PM 希望背景不要跟著滑動；圓點跟著捲沒有作用，位置、顏色、間距不變 | PM in the conversation |
 | 2026-12-15 | fix | 「今天」改看符合時間與推播送出時間中較晚的那個（原本只看符合時間）：`docs/superpowers/specs/2026-12-11-steven-app-rental-design.md` 第 192 行；`EXPERIENCE_MAP.md` › Feature Registry › 之前 的「一天從 08:00 算起」不變 | Steven 回報點開新物件推播後小報上看不到那間：保留到後來才推的物件被算進「之前」，夜間整合推播每天都會遇到 | PM in the conversation（回報問題）；unconfirmed（修法） |
+| 2026-12-15 | build | 記帳「這個月」（`/ledger`）與底部導覽做好（找房、記帳兩項）：`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry。agent 自己決定的項目：三個切換（這個月、走勢、固定支出）只剩一個，不放單段切換，等走勢做好再放；月份、結帳狀態與三行總額合成頂端一塊白面，不讓數字壓在圓點上；每組永遠列出（包含空的），每組底下有「加一個」；負債各組標題寫「負債・貸款」等；總額用「比上次 +12,340」，沒變寫「比上次 0」；沒有帳戶時不顯示三行總額；「結好了」放在頁尾、結好後隱藏；除了改金額、拿掉、結好了，「加一個」也附復原；「沒變」不附復原；只在最新的月份拿掉帳戶才封存；底部導覽高 64 加安全區，目前項用 primary；`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月的讀取失敗沒有專用畫面 | 記帳規格第 6、10 節；`DESIGN_DIRECTION.md` 原則 2（數字在純白面）、原則 3（先做再復原）、原則 4（安靜） | spec 2026-12-11；unconfirmed by PM |
 
 ## Open Questions（待確認）
 
