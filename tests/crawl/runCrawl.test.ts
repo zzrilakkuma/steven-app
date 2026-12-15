@@ -398,6 +398,25 @@ describe('runCrawl', () => {
       expect(res.status).toBe('blocked')
     })
 
+    it('a retrying failure is excluded from block detection: one new failure beside it keeps the run ok', async () => {
+      await crawl({ 汐止: [listHtml(1, [row('900001')])] }, { '900001': bad }) // A 第一次失敗，count=1
+      const { res } = await crawl({ 汐止: [listHtml(2, [row('900001'), row('900002')])] }, { '900001': bad, '900002': bad })
+      expect(res.status).toBe('ok')
+      expect((await bySource('900001')).detailFailCount).toBe(2)
+      expect((await bySource('900002')).detailFailCount).toBe(1)
+    })
+
+    it('a retry failure between two new failures neither resets nor advances the streak', async () => {
+      await crawl({ 汐止: [listHtml(1, [row('900001')])] }, { '900001': bad })
+      // 新 B（失敗）→ 舊 A（重試失敗）→ 新 C（失敗）：B、C 連續 2 次 → blocked；A 不推進也不重置
+      const lists = { 汐止: [listHtml(3, [row('900002'), row('900001'), row('900003')])] }
+      const { res } = await crawl(lists, { '900001': bad, '900002': bad, '900003': bad })
+      expect(res.status).toBe('blocked')
+      expect((await bySource('900001')).detailFailCount).toBe(2) // 沒在 A 就被擋
+      expect(await bySource('900002')).toBeDefined()
+      expect(await bySource('900003')).toBeUndefined()
+    })
+
     it('a successful detail fetch resets detail_fail_count to 0', async () => {
       const lists = { 汐止: [listHtml(1, [row('900001')])] }
       await crawl(lists, { '900001': bad })
