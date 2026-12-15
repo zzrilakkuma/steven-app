@@ -11,12 +11,12 @@ function toB64Url(buf: ArrayBuffer): string {
   return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
 }
 
-async function mac(secret: string, payload: string): Promise<string> {
+export async function mac(secret: string, payload: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   return toB64Url(await crypto.subtle.sign('HMAC', key, enc.encode(payload)))
 }
 
-function secretOk(secret: string | undefined): secret is string {
+export function secretOk(secret: string | undefined): secret is string {
   return !!secret && enc.encode(secret).length >= MIN_SECRET_BYTES
 }
 
@@ -28,7 +28,7 @@ export async function signSession(secret: string, now: Date): Promise<string> {
 }
 
 // 固定長度比較，避免從回應時間猜出簽章
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   const x = enc.encode(a)
   const y = enc.encode(b)
   let diff = x.length ^ y.length
@@ -44,7 +44,7 @@ export async function verifySession(token: string | undefined, secret: string | 
   return safeEqual(parts[2], await mac(secret, `${parts[0]}.${parts[1]}`))
 }
 
-const PUBLIC_EXACT = new Set(['/login', '/manifest.webmanifest', '/sw.js', '/favicon.ico'])
+const PUBLIC_EXACT = new Set(['/login', '/login/setup', '/manifest.webmanifest', '/sw.js', '/favicon.ico'])
 const PUBLIC_PREFIX = ['/apple-icon', '/icons/', '/fonts/', '/_next/']
 
 export function isPublicPath(pathname: string): boolean {

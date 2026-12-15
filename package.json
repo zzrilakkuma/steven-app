@@ -20,6 +20,8 @@
   "dependencies": {
     "@neon/config": "^1.14.20",
     "@neon/env": "^2.1.23",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.0",
     "drizzle-orm": "^0.45.4",
     "next": "15.5.29",
     "postgres": "^4.3.0",
