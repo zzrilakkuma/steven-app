@@ -32,6 +32,7 @@ describe('toRowView', () => {
     expect(v().whereText).toBe('捷運南港站 步行 6 分')
     expect(v({ metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
     expect(v({ metroName: null }).whereText).toBeNull()
+    expect(v({ metroMeters: null }).whereText).toBe('捷運南港站')
     const x = v({ sectionId: 27, lat: 25.0636, lng: 121.6595 }).whereText
     expect(x).toMatch(/^離汐科站 \d+0 公尺$/)
     expect(v({ sectionId: 27, lat: null, lng: null, metroName: '汐止' }).whereText).toBe('捷運汐止站 步行 6 分')

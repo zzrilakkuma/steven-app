@@ -38,7 +38,7 @@ function whereText(l: ListingRow): string | null {
     let name = l.metroName
     if (!name.endsWith('站')) name += '站'
     if (!name.startsWith('捷運')) name = `捷運${name}`
-    return `${name} 步行 ${walkMinutes(l.metroMeters ?? 0)} 分`
+    return l.metroMeters === null ? name : `${name} 步行 ${walkMinutes(l.metroMeters)} 分`
   }
   return null
 }

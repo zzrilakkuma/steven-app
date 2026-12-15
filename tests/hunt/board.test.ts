@@ -93,14 +93,14 @@ describe('getBoard', () => {
     const fav = await getBoard(ctx.db, 'favorites', NOW)
     expect(allRows(fav)[0].tags).toContain('已下架')
     expect(fav.groups[0].favoriteCount).toBe(1)
-    expect(await locateListing(ctx.db, l.id, NOW)).toBe('favorites')
+    expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'favorites', placeId: p })
   })
 
   it('locateListing follows the newer listing and returns null when absent', async () => {
     const p = await place()
     const old = await listing(p, { firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
     await listing(p, { firstSeenAt: new Date('2026-12-10T00:00:00Z'), matchedAt: T0800 })
-    expect(await locateListing(ctx.db, old.id, NOW)).toBe('today')
+    expect(await locateListing(ctx.db, old.id, NOW)).toEqual({ tab: 'today', placeId: p })
     expect(await locateListing(ctx.db, 9999, NOW)).toBeNull()
     const hidden = await listing(await place(), { matched: false })
     expect(await locateListing(ctx.db, hidden.id, NOW)).toBeNull()
@@ -116,11 +116,41 @@ describe('getBoard', () => {
   })
 })
 
+describe('favorites in today', () => {
+  it('a favorite matched today is in both today and favorites and counts in newCount', async () => {
+    const p = await place()
+    const l = await listing(p, { matchedAt: T0800 })
+    await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
+    const today = await getBoard(ctx.db, 'today', NOW)
+    expect(allRows(today).map((r) => r.listingId)).toEqual([l.id])
+    expect(today.groups[0].newCount).toBe(1)
+    expect(today.newToday).toBe(1)
+    expect(allRows(await getBoard(ctx.db, 'favorites', NOW)).map((r) => r.listingId)).toEqual([l.id])
+    expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'today', placeId: p })
+  })
+})
+
+describe('old listing id after repost', () => {
+  it('detail resolves to the newest listing of the place', async () => {
+    const p = await place()
+    const old = await listing(p, { firstSeenAt: new Date('2026-12-01T00:00:00Z') })
+    const newer = await listing(p, { firstSeenAt: new Date('2026-12-10T00:00:00Z'), isRepost: true })
+    const d = await getListingDetail(ctx.db, old.id, NOW)
+    expect(d?.listingId).toBe(newer.id)
+    expect(d?.tags).toContain('重新刊登')
+  })
+})
+
 describe('getListingDetail / getCompare', () => {
   it('lists price drops across the place and delisted flag', async () => {
     const p = await place()
-    const a = await listing(p, { photoUrls: ['x', 'y'], elevator: true, delistedAt: T0759 })
-    const b = await listing(p)
+    const a = await listing(p, { firstSeenAt: new Date('2026-12-01T00:00:00Z') })
+    const b = await listing(p, {
+      firstSeenAt: new Date('2026-12-02T00:00:00Z'),
+      photoUrls: ['x', 'y'],
+      elevator: true,
+      delistedAt: T0759,
+    })
     const at = (h: number) => new Date(`2026-12-1${h}T00:00:00Z`)
     await ctx.db.insert(priceHistory).values([
       { listingId: a.id, price: 18000, observedAt: at(1) },

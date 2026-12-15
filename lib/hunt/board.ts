@@ -49,15 +49,15 @@ async function latestPerPlace(db: Db, placeIds?: number[]): Promise<Candidate[]>
   return out
 }
 
-function tabOf(c: Candidate, dayStart: Date): HuntTab | null {
+/** 分頁是集合：同一個 place 可以同時在今天與收藏。今天只看日期。 */
+function inTab(c: Candidate, tab: HuntTab, dayStart: Date): boolean {
   const status = c.mark?.status ?? 'none'
-  if (status === 'favorite') return 'favorites'
   const matchedAt = c.listing.matchedAt
-  if (!matchedAt) return null
-  if (matchedAt >= dayStart) return 'today'
-  if (status === 'none') return 'before'
-  if (status === 'dismissed' && c.mark && c.mark.updatedAt >= dayStart) return 'before'
-  return null
+  if (tab === 'favorites') return status === 'favorite'
+  if (!matchedAt) return false
+  if (tab === 'today') return matchedAt >= dayStart
+  if (matchedAt >= dayStart) return false
+  return status === 'none' || (status === 'dismissed' && c.mark !== null && c.mark.updatedAt >= dayStart)
 }
 
 const view = (c: Candidate, dayStart: Date) =>
@@ -71,11 +71,11 @@ export async function getBoard(db: Db, tab: HuntTab, now: Date): Promise<HuntBoa
   const groups: HuntGroup[] = GROUP_ORDER.map((sectionId) => {
     const inSection = byGroup(sectionId)
     const newCount = inSection.filter(
-      (c) => tabOf(c, dayStart) === 'today' && c.mark?.status !== 'dismissed',
+      (c) => inTab(c, 'today', dayStart) && c.mark?.status !== 'dismissed',
     ).length
     const favoriteCount = inSection.filter((c) => c.mark?.status === 'favorite').length
     const rows = inSection
-      .filter((c) => tabOf(c, dayStart) === tab)
+      .filter((c) => inTab(c, tab, dayStart))
       .sort((a, b) => {
         const da = a.mark?.status === 'dismissed' ? 1 : 0
         const db_ = b.mark?.status === 'dismissed' ? 1 : 0
@@ -106,23 +106,33 @@ async function placeOf(db: Db, listingId: number): Promise<number | null> {
   return l?.placeId ?? null
 }
 
-export async function locateListing(db: Db, listingId: number, now: Date): Promise<HuntTab | null> {
+export async function locateListing(
+  db: Db,
+  listingId: number,
+  now: Date,
+): Promise<{ tab: HuntTab; placeId: number } | null> {
   const placeId = await placeOf(db, listingId)
   if (placeId === null) return null
   const [c] = await latestPerPlace(db, [placeId])
-  return c ? tabOf(c, huntDayStart(now)) : null
+  if (!c) return null
+  const dayStart = huntDayStart(now)
+  const tab = (['today', 'favorites', 'before'] as const).find((t) => inTab(c, t, dayStart))
+  return tab ? { tab, placeId } : null
 }
 
 export async function getListingDetail(db: Db, listingId: number, now: Date) {
-  const [l] = await db.select().from(listings).where(eq(listings.id, listingId))
-  if (!l || l.placeId === null) return null
+  const [requested] = await db.select().from(listings).where(eq(listings.id, listingId))
+  if (!requested || requested.placeId === null) return null
+  // 舊的推播可能帶舊刊登的 id：改看這個 place 最新的一筆
+  const [newest] = await latestPerPlace(db, [requested.placeId])
+  const l = newest?.listing ?? requested
   const dayStart = huntDayStart(now)
-  const [mark] = await db.select().from(listingMarks).where(eq(listingMarks.placeId, l.placeId))
+  const [mark] = await db.select().from(listingMarks).where(eq(listingMarks.placeId, requested.placeId))
   const history = await db
     .select({ price: priceHistory.price, observedAt: priceHistory.observedAt })
     .from(priceHistory)
     .innerJoin(listings, eq(listings.id, priceHistory.listingId))
-    .where(eq(listings.placeId, l.placeId))
+    .where(eq(listings.placeId, requested.placeId))
     .orderBy(asc(priceHistory.observedAt), asc(priceHistory.id))
   const priceDrops: { from: number; to: number; at: Date }[] = []
   for (let i = 1; i < history.length; i++) {
