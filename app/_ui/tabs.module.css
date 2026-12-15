@@ -1,0 +1,39 @@
+/* 頂端的分頁切換：換 query 或換網址，沒有動畫（導覽不做動畫）。找房與記帳共用。 */
+
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface);
+  overflow: hidden;
+}
+
+.tabLink {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--md-comp-touch-target);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  overflow: hidden;
+}
+
+.tabLink + .tabLink {
+  border-inline-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.tabLink[aria-current='page'] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 600;
+}
+
+.tabLink:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: calc(var(--md-comp-focus-ring-width) * -1);
+}
