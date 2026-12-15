@@ -78,4 +78,44 @@
 
 .button:disabled {
   cursor: default;
+  opacity: var(--md-comp-disabled-opacity);
+}
+
+.lead {
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-comp-note-line-height);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* 次要連結：安靜的文字，不是第二顆實心按鈕 */
+.link {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--md-comp-touch-target);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.link:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+.link:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: var(--md-comp-focus-ring-width);
 }

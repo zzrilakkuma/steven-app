@@ -1,29 +1,137 @@
 'use server'
 
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { verifyPassword } from '@/lib/auth/password'
+import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/server'
+import { CHALLENGE_COOKIE, CHALLENGE_MAX_AGE_S, readChallenge, signChallenge, type ChallengePurpose } from '@/lib/auth/challenge'
 import { safeNext } from '@/lib/auth/next'
-import { SESSION_COOKIE, SESSION_MAX_AGE_S, signSession } from '@/lib/auth/session'
+import {
+  authenticationOptions,
+  listPasskeys,
+  parseAuthenticationResponse,
+  parseRegistrationResponse,
+  registrationOptions,
+  relyingParty,
+  savePasskey,
+  verifyAuthentication,
+  verifyRegistration,
+} from '@/lib/auth/passkey'
+import { verifyPassword } from '@/lib/auth/password'
+import { SESSION_COOKIE, SESSION_MAX_AGE_S, secretOk, signSession } from '@/lib/auth/session'
+import { deviceName } from '@/lib/device'
+import { getDb } from '@/lib/server/db'
 
-export type LoginState = { error: string | null }
+// 這四個 Server Action 是登入本身，所以不呼叫 requireSession()（其他的都要）。
+// 失敗一律回值、不傳錯誤細節；細節只進 console.error。
 
-// 登入本身不需要 requireSession()，其他 Server Action 都要。
-export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
-  const password = form.get('password')
-  const hash = process.env.APP_PASSWORD_HASH
-  const secret = process.env.SESSION_SECRET
-  const ok =
-    typeof password === 'string' && !!hash && !!secret && secret.length >= 32 && (await verifyPassword(password, hash))
-  if (!ok) return { error: '密碼不對' }
+type Failed = { ok: false }
+const FAILED: Failed = { ok: false }
 
-  const token = await signSession(secret!, new Date())
-  ;(await cookies()).set(SESSION_COOKIE, token, {
+async function setCookie(name: string, value: string, maxAge: number) {
+  ;(await cookies()).set(name, value, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_MAX_AGE_S,
+    maxAge,
   })
-  redirect(safeNext(form.get('next')))
+}
+
+async function setSession(secret: string) {
+  await setCookie(SESSION_COOKIE, await signSession(secret, new Date()), SESSION_MAX_AGE_S)
+}
+
+async function issueChallenge(purpose: ChallengePurpose, challenge: string, secret: string) {
+  await setCookie(CHALLENGE_COOKIE, await signChallenge(secret, purpose, challenge, new Date()), CHALLENGE_MAX_AGE_S)
+}
+
+/** 取出 challenge 並立刻刪掉 cookie：成功失敗都只能用一次。 */
+async function takeChallenge(purpose: ChallengePurpose, secret: string | undefined): Promise<string | null> {
+  const jar = await cookies()
+  const token = jar.get(CHALLENGE_COOKIE)?.value
+  jar.delete(CHALLENGE_COOKIE)
+  return readChallenge(token, secret, purpose, new Date())
+}
+
+async function currentRp() {
+  return relyingParty((await headers()).get('host'))
+}
+
+function sessionSecret(): string | null {
+  const s = process.env.SESSION_SECRET
+  return secretOk(s) ? s : null
+}
+
+export async function startUnlock(): Promise<{ ok: true; options: PublicKeyCredentialRequestOptionsJSON } | Failed> {
+  try {
+    const secret = sessionSecret()
+    const rp = await currentRp()
+    if (!secret || !rp) return FAILED
+    const options = await authenticationOptions(rp)
+    await issueChallenge('auth', options.challenge, secret)
+    return { ok: true, options }
+  } catch (e) {
+    console.error('startUnlock failed', e)
+    return FAILED
+  }
+}
+
+export async function finishUnlock(response: unknown, next: unknown): Promise<Failed> {
+  const secret = sessionSecret()
+  const challenge = await takeChallenge('auth', secret ?? undefined)
+  let ok = false
+  try {
+    const rp = await currentRp()
+    if (secret && rp && challenge) {
+      ok = await verifyAuthentication(getDb(), rp, parseAuthenticationResponse(response), challenge, new Date())
+    }
+  } catch (e) {
+    console.error('finishUnlock failed', e)
+  }
+  if (!ok || !secret) return FAILED
+  await setSession(secret)
+  redirect(safeNext(next))
+}
+
+export async function startSetup(
+  password: unknown,
+): Promise<{ ok: true; options: PublicKeyCredentialCreationOptionsJSON } | { ok: false; reason: 'password' | 'closed' }> {
+  try {
+    const hash = process.env.APP_PASSWORD_HASH
+    const secret = sessionSecret()
+    const rp = await currentRp()
+    if (!hash || !secret || !rp) return { ok: false, reason: 'closed' }
+    if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, hash))) {
+      return { ok: false, reason: 'password' }
+    }
+    const options = await registrationOptions(rp, await listPasskeys(getDb(), rp.id))
+    await issueChallenge('reg', options.challenge, secret)
+    return { ok: true, options }
+  } catch (e) {
+    console.error('startSetup failed', e)
+    return { ok: false, reason: 'closed' }
+  }
+}
+
+export async function finishSetup(response: unknown, next: unknown): Promise<Failed> {
+  const secret = sessionSecret()
+  // 沒有有效的 reg challenge cookie（= 沒過 startSetup 的密碼關）就一律拒絕
+  const challenge = await takeChallenge('reg', secret ?? undefined)
+  let ok = false
+  try {
+    const rp = await currentRp()
+    if (secret && rp && challenge) {
+      const ua = (await headers()).get('user-agent')
+      const row = await verifyRegistration(rp, parseRegistrationResponse(response), challenge, deviceName(ua))
+      if (row) {
+        await savePasskey(getDb(), row, new Date())
+        ok = true
+      }
+    }
+  } catch (e) {
+    console.error('finishSetup failed', e)
+  }
+  if (!ok || !secret) return FAILED
+  await setSession(secret)
+  redirect(safeNext(next))
 }

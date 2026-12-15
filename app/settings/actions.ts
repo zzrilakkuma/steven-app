@@ -2,23 +2,13 @@
 
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { deviceName } from '@/lib/device'
 import { requireSession } from '@/lib/auth/session'
 import { parseSubscription, removeSubscription, saveSubscription } from '@/lib/push/subscriptions'
 import { setSearchPaused } from '@/lib/settings'
 import { getDb } from '@/lib/server/db'
 
 export type ActionResult = { ok: boolean }
-
-/** 只存「哪一類裝置」，不存整串 user-agent。 */
-function deviceName(ua: string | null): string | null {
-  if (!ua) return null
-  if (/iPhone/.test(ua)) return 'iPhone'
-  if (/iPad/.test(ua)) return 'iPad'
-  if (/Android/.test(ua)) return 'Android'
-  if (/Macintosh/.test(ua)) return 'Mac'
-  if (/Windows/.test(ua)) return 'Windows'
-  return null
-}
 
 // 呼叫端只會看到 ok:false，不把錯誤細節傳回瀏覽器
 async function run(label: string, work: () => Promise<void>): Promise<ActionResult> {
