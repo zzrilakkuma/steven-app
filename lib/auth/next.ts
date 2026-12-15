@@ -10,7 +10,10 @@ export function safeNext(raw: unknown): string {
   try {
     const u = new URL(raw, BASE)
     if (u.origin !== BASE) return FALLBACK
-    return u.pathname + u.search + u.hash
+    const out = u.pathname + u.search + u.hash
+    // 點段落正規化後可能變成 //host（例如 /.//evil.com），要再擋一次
+    if (out.startsWith('//') || out.startsWith('/\\')) return FALLBACK
+    return out
   } catch {
     return FALLBACK
   }

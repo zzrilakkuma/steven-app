@@ -8,6 +8,6 @@ describe('safeNext', () => {
   })
   it.each([
     undefined, '', 'hunt', '//evil.com', 'https://evil.com', '/\\evil.com',
-    '/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/\u0000/evil.com', '/\u007f/x', '/\\\\evil.com', '/a\\b',
+    '/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/\u0000/evil.com', '/\u007f/x', '/\\\\evil.com', '/a\\b', '/.//evil.com', '/..//evil.com', '/a/..//evil.com',
   ])('falls back for %j', (v) => expect(safeNext(v)).toBe('/hunt'))
 })
