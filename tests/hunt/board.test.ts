@@ -1,0 +1,148 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { freshTestDb } from '../db/setup'
+import { crawlRuns, listingMarks, listings, places, priceHistory } from '@/db/schema'
+import { getBoard, getCompare, getListingDetail, locateListing } from '@/lib/hunt/board'
+
+let ctx: Awaited<ReturnType<typeof freshTestDb>>
+beforeEach(async () => {
+  if (ctx) await ctx.close()
+  ctx = await freshTestDb()
+})
+afterAll(async () => {
+  if (ctx) await ctx.close()
+})
+
+const NOW = new Date('2026-12-15T00:00:00Z') // 08:00 Taipei
+const T0759 = new Date('2026-12-14T23:59:00Z')
+const T0800 = new Date('2026-12-15T00:00:00Z')
+let n = 0
+async function place() {
+  const [p] = await ctx.db.insert(places).values({ fingerprint: `fp${++n}` }).returning()
+  return p.id
+}
+async function listing(placeId: number | null, o: Partial<typeof listings.$inferInsert> = {}) {
+  const [l] = await ctx.db
+    .insert(listings)
+    .values({
+      sourceId: `s${++n}`, placeId, title: 't', price: 15000, sectionId: 11, matched: true,
+      matchedAt: T0800, layoutText: '1房1廳', ...o,
+    })
+    .returning()
+  return l
+}
+const allRows = (b: Awaited<ReturnType<typeof getBoard>>) => b.groups.flatMap((g) => g.rows)
+
+describe('getBoard', () => {
+  it('splits today/before at 08:00 and returns all four groups', async () => {
+    const a = await listing(await place(), { matchedAt: T0759 })
+    const b = await listing(await place(), { matchedAt: T0800 })
+    const today = await getBoard(ctx.db, 'today', NOW)
+    const before = await getBoard(ctx.db, 'before', NOW)
+    expect(allRows(today).map((r) => r.listingId)).toEqual([b.id])
+    expect(allRows(before).map((r) => r.listingId)).toEqual([a.id])
+    expect(today.groups.map((g) => g.sectionId)).toEqual([11, 4, 27, 7])
+    expect(today.groups.map((g) => g.name)).toEqual(['南港', '松山', '汐止', '信義'])
+    expect(today.groups[0].newCount).toBe(1)
+    expect(today.groups[1].newCount).toBe(0)
+    expect(today.newToday).toBe(1)
+  })
+
+  it('shows a reposted place once with the newer data and place stars', async () => {
+    const p = await place()
+    await listing(p, { title: 'old', firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
+    const newer = await listing(p, { title: 'new', firstSeenAt: new Date('2026-12-10T00:00:00Z'), isRepost: true })
+    await ctx.db.insert(listingMarks).values({ placeId: p, status: 'none', stars: 3 })
+    const rows = allRows(await getBoard(ctx.db, 'today', NOW))
+    expect(rows).toHaveLength(1)
+    expect(rows[0].listingId).toBe(newer.id)
+    expect(rows[0].title).toBe('new')
+    expect(rows[0].stars).toBe(3)
+    expect(rows[0].tags).toContain('重新刊登')
+    expect(allRows(await getBoard(ctx.db, 'before', NOW))).toHaveLength(0)
+  })
+
+  it('puts today-dismissed at group bottom and drops yesterday-dismissed', async () => {
+    const p1 = await place()
+    const p2 = await place()
+    const p3 = await place()
+    const dismissedToday = await listing(p1, { matchedAt: new Date('2026-12-15T01:00:00Z') })
+    const normal = await listing(p2, { matchedAt: new Date('2026-12-15T00:30:00Z') })
+    await ctx.db.insert(listingMarks).values({ placeId: p1, status: 'dismissed' })
+    const today = await getBoard(ctx.db, 'today', NOW)
+    expect(today.groups[0].rows.map((r) => r.listingId)).toEqual([normal.id, dismissedToday.id])
+    expect(today.groups[0].newCount).toBe(1)
+
+    const old = await listing(p3, { matchedAt: T0759 })
+    await ctx.db
+      .insert(listingMarks)
+      .values({ placeId: p3, status: 'dismissed', updatedAt: new Date('2026-12-14T10:00:00Z') })
+    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).not.toContain(old.id)
+
+    const p4 = await place()
+    const kept = await listing(p4, { matchedAt: T0759 })
+    await ctx.db
+      .insert(listingMarks)
+      .values({ placeId: p4, status: 'dismissed', updatedAt: new Date('2026-12-15T01:00:00Z') })
+    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).toEqual([kept.id])
+  })
+
+  it('keeps delisted favorites in favorites with 已下架 and locates them', async () => {
+    const p = await place()
+    const l = await listing(p, { matchedAt: new Date('2026-12-01T00:00:00Z'), delistedAt: T0759 })
+    await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
+    const fav = await getBoard(ctx.db, 'favorites', NOW)
+    expect(allRows(fav)[0].tags).toContain('已下架')
+    expect(fav.groups[0].favoriteCount).toBe(1)
+    expect(await locateListing(ctx.db, l.id, NOW)).toBe('favorites')
+  })
+
+  it('locateListing follows the newer listing and returns null when absent', async () => {
+    const p = await place()
+    const old = await listing(p, { firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
+    await listing(p, { firstSeenAt: new Date('2026-12-10T00:00:00Z'), matchedAt: T0800 })
+    expect(await locateListing(ctx.db, old.id, NOW)).toBe('today')
+    expect(await locateListing(ctx.db, 9999, NOW)).toBeNull()
+    const hidden = await listing(await place(), { matched: false })
+    expect(await locateListing(ctx.db, hidden.id, NOW)).toBeNull()
+  })
+
+  it('skips paused runs for lastRun', async () => {
+    await ctx.db.insert(crawlRuns).values({ status: 'error', startedAt: new Date('2026-12-14T10:00:00Z') })
+    await ctx.db.insert(crawlRuns).values({ status: 'paused', startedAt: new Date('2026-12-14T12:00:00Z') })
+    const b = await getBoard(ctx.db, 'today', NOW)
+    expect(b.lastRun).toEqual({ at: new Date('2026-12-14T10:00:00Z'), ok: false })
+    await ctx.db.delete(crawlRuns)
+    expect((await getBoard(ctx.db, 'today', NOW)).lastRun).toBeNull()
+  })
+})
+
+describe('getListingDetail / getCompare', () => {
+  it('lists price drops across the place and delisted flag', async () => {
+    const p = await place()
+    const a = await listing(p, { photoUrls: ['x', 'y'], elevator: true, delistedAt: T0759 })
+    const b = await listing(p)
+    const at = (h: number) => new Date(`2026-12-1${h}T00:00:00Z`)
+    await ctx.db.insert(priceHistory).values([
+      { listingId: a.id, price: 18000, observedAt: at(1) },
+      { listingId: a.id, price: 17000, observedAt: at(2) },
+      { listingId: b.id, price: 17500, observedAt: at(3) },
+      { listingId: b.id, price: 16000, observedAt: at(4) },
+    ])
+    const d = await getListingDetail(ctx.db, a.id, NOW)
+    expect(d?.priceDrops.map((x) => [x.from, x.to])).toEqual([[18000, 17000], [17500, 16000]])
+    expect(d?.allPhotos).toEqual(['x', 'y'])
+    expect(d?.delisted).toBe(true)
+    expect(d?.elevator).toBe(true)
+    expect(await getListingDetail(ctx.db, 9999, NOW)).toBeNull()
+  })
+
+  it('compare returns requested places in order', async () => {
+    const p1 = await place()
+    const p2 = await place()
+    const l1 = await listing(p1)
+    const l2 = await listing(p2)
+    const r = await getCompare(ctx.db, [p2, p1, 9999], NOW)
+    expect(r.map((x) => x.listingId)).toEqual([l2.id, l1.id])
+    expect(await getCompare(ctx.db, [], NOW)).toEqual([])
+  })
+})

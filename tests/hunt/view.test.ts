@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { toRowView, type ListingRow, type MarkRow } from '@/lib/hunt/view'
+
+const dayStart = new Date('2026-12-15T00:00:00Z')
+const base = {
+  id: 1, sourceId: 's1', placeId: 9, title: 't', url: 'u', price: 17200, priceText: '17200', extraFee: null,
+  extraFeeText: null, priceContainText: null, floorText: '3F/7F', areaPing: '10.20', layoutText: '1房1廳',
+  address: null, regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
+  metroName: '南港', metroMeters: 450, lat: null, lng: null, elevator: null, genderRestriction: null,
+  matched: true, rejectReason: null, detailFailCount: 0, goneStrikes: 0, outOfCriteria: false, isRepost: false,
+  firstSeenAt: dayStart, lastSeenAt: dayStart, matchedAt: dayStart, notifiedAt: null, rematchNotifiedAt: null,
+  delistedAt: null, delistedNotifiedAt: null,
+} as ListingRow
+const v = (o: Partial<ListingRow> = {}, mark: MarkRow | null = null, isRepost = false) =>
+  toRowView({ ...base, ...o }, mark, { dayStart, isRepost })
+
+describe('toRowView', () => {
+  it('formats basics', () => {
+    const r = v()
+    expect(r.priceText).toBe('17,200')
+    expect(r.areaText).toBe('10.2坪')
+    expect(v({ areaPing: '12' }).areaText).toBe('12坪')
+    expect(r.sectionName).toBe('南港')
+    expect(r.photo).toBe('p1')
+    expect(r.posterText).toBe('屋主')
+    expect(v({ posterRole: 'agent' }).posterText).toBe('仲介・可能有服務費')
+    expect(r.status).toBe('none')
+    expect(v({}, { placeId: 9, status: 'favorite', stars: 4, note: 'n', updatedAt: dayStart }).stars).toBe(4)
+  })
+
+  it('whereText branches', () => {
+    expect(v().whereText).toBe('捷運南港站 步行 6 分')
+    expect(v({ metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
+    expect(v({ metroName: null }).whereText).toBeNull()
+    const x = v({ sectionId: 27, lat: 25.0636, lng: 121.6595 }).whereText
+    expect(x).toMatch(/^離汐科站 \d+0 公尺$/)
+    expect(v({ sectionId: 27, lat: null, lng: null, metroName: '汐止' }).whereText).toBe('捷運汐止站 步行 6 分')
+  })
+
+  it('tags in fixed order', () => {
+    expect(v().tags).toEqual(['新'])
+    expect(v({ matchedAt: new Date('2026-12-14T00:00:00Z') }).tags).toEqual([])
+    expect(v({}, null, true).tags).toEqual(['重新刊登'])
+    expect(
+      v({
+        rematchNotifiedAt: dayStart, delistedAt: dayStart, outOfCriteria: true, layoutText: '2房1廳',
+        tags: ['可開伙'], posterRole: 'agent',
+      }).tags,
+    ).toEqual(['新', '降價後符合', '已下架', '已超過條件', '2房', '可開伙', '仲介'])
+    expect(v({ rematchNotifiedAt: new Date('2026-12-14T00:00:00Z') }).tags).not.toContain('降價後符合')
+  })
+
+  it('overBudget', () => {
+    expect(v().overBudget).toBe(false)
+    expect(v({ price: 18000, extraFee: 500 }).overBudget).toBe(true)
+  })
+})

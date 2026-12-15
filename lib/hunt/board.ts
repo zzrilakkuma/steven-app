@@ -1,0 +1,152 @@
+import { and, asc, desc, eq, inArray, isNotNull, ne, or } from 'drizzle-orm'
+import type { Db } from '@/db/client'
+import { crawlRuns, listingMarks, listings, priceHistory } from '@/db/schema'
+import { huntDayStart } from '@/lib/time'
+import { SECTION_NAMES } from '@/lib/591/search'
+import { toRowView, type HuntTab, type ListingRow, type ListingRowView, type MarkRow } from './view'
+
+export const GROUP_ORDER = [11, 4, 27, 7] as const // 南港、松山、汐止、信義（設計概念的順序）
+export type HuntGroup = {
+  sectionId: number
+  name: string
+  newCount: number
+  favoriteCount: number
+  rows: ListingRowView[]
+}
+export type HuntBoard = {
+  tab: HuntTab
+  newToday: number
+  groups: HuntGroup[]
+  lastRun: { at: Date; ok: boolean } | null
+}
+
+type Candidate = { listing: ListingRow; mark: MarkRow | null }
+
+const visible = or(eq(listings.matched, true), eq(listings.outOfCriteria, true))
+
+/** 每個 place 最新一筆可見刊登，附上 mark。沒有 placeId 的跳過。 */
+async function latestPerPlace(db: Db, placeIds?: number[]): Promise<Candidate[]> {
+  const rows = await db
+    .select({ listing: listings, mark: listingMarks })
+    .from(listings)
+    .leftJoin(listingMarks, eq(listingMarks.placeId, listings.placeId))
+    .where(
+      and(
+        visible,
+        isNotNull(listings.placeId),
+        placeIds ? inArray(listings.placeId, placeIds) : undefined,
+      ),
+    )
+    .orderBy(desc(listings.firstSeenAt), desc(listings.id))
+  const seen = new Set<number>()
+  const out: Candidate[] = []
+  for (const r of rows) {
+    const pid = r.listing.placeId as number
+    if (seen.has(pid)) continue
+    seen.add(pid)
+    out.push(r)
+  }
+  return out
+}
+
+function tabOf(c: Candidate, dayStart: Date): HuntTab | null {
+  const status = c.mark?.status ?? 'none'
+  if (status === 'favorite') return 'favorites'
+  const matchedAt = c.listing.matchedAt
+  if (!matchedAt) return null
+  if (matchedAt >= dayStart) return 'today'
+  if (status === 'none') return 'before'
+  if (status === 'dismissed' && c.mark && c.mark.updatedAt >= dayStart) return 'before'
+  return null
+}
+
+const view = (c: Candidate, dayStart: Date) =>
+  toRowView(c.listing, c.mark, { dayStart, isRepost: c.listing.isRepost })
+
+export async function getBoard(db: Db, tab: HuntTab, now: Date): Promise<HuntBoard> {
+  const dayStart = huntDayStart(now)
+  const all = await latestPerPlace(db)
+  const byGroup = (sectionId: number) => all.filter((c) => c.listing.sectionId === sectionId)
+
+  const groups: HuntGroup[] = GROUP_ORDER.map((sectionId) => {
+    const inSection = byGroup(sectionId)
+    const newCount = inSection.filter(
+      (c) => tabOf(c, dayStart) === 'today' && c.mark?.status !== 'dismissed',
+    ).length
+    const favoriteCount = inSection.filter((c) => c.mark?.status === 'favorite').length
+    const rows = inSection
+      .filter((c) => tabOf(c, dayStart) === tab)
+      .sort((a, b) => {
+        const da = a.mark?.status === 'dismissed' ? 1 : 0
+        const db_ = b.mark?.status === 'dismissed' ? 1 : 0
+        if (da !== db_) return da - db_
+        return (b.listing.matchedAt?.getTime() ?? 0) - (a.listing.matchedAt?.getTime() ?? 0)
+      })
+      .map((c) => view(c, dayStart))
+    return { sectionId, name: (SECTION_NAMES[sectionId] ?? '').replace(/區$/, ''), newCount, favoriteCount, rows }
+  })
+
+  const [run] = await db
+    .select()
+    .from(crawlRuns)
+    .where(ne(crawlRuns.status, 'paused'))
+    .orderBy(desc(crawlRuns.startedAt), desc(crawlRuns.id))
+    .limit(1)
+
+  return {
+    tab,
+    newToday: groups.reduce((n, g) => n + g.newCount, 0),
+    groups,
+    lastRun: run ? { at: run.finishedAt ?? run.startedAt, ok: run.status === 'ok' } : null,
+  }
+}
+
+async function placeOf(db: Db, listingId: number): Promise<number | null> {
+  const [l] = await db.select({ placeId: listings.placeId }).from(listings).where(eq(listings.id, listingId))
+  return l?.placeId ?? null
+}
+
+export async function locateListing(db: Db, listingId: number, now: Date): Promise<HuntTab | null> {
+  const placeId = await placeOf(db, listingId)
+  if (placeId === null) return null
+  const [c] = await latestPerPlace(db, [placeId])
+  return c ? tabOf(c, huntDayStart(now)) : null
+}
+
+export async function getListingDetail(db: Db, listingId: number, now: Date) {
+  const [l] = await db.select().from(listings).where(eq(listings.id, listingId))
+  if (!l || l.placeId === null) return null
+  const dayStart = huntDayStart(now)
+  const [mark] = await db.select().from(listingMarks).where(eq(listingMarks.placeId, l.placeId))
+  const history = await db
+    .select({ price: priceHistory.price, observedAt: priceHistory.observedAt })
+    .from(priceHistory)
+    .innerJoin(listings, eq(listings.id, priceHistory.listingId))
+    .where(eq(listings.placeId, l.placeId))
+    .orderBy(asc(priceHistory.observedAt), asc(priceHistory.id))
+  const priceDrops: { from: number; to: number; at: Date }[] = []
+  for (let i = 1; i < history.length; i++) {
+    const from = history[i - 1].price
+    const to = history[i].price
+    if (from !== null && to !== null && to < from) priceDrops.push({ from, to, at: history[i].observedAt })
+  }
+  return {
+    ...toRowView(l, mark ?? null, { dayStart, isRepost: l.isRepost }),
+    allPhotos: l.photoUrls ?? [],
+    priceContainText: l.priceContainText,
+    extraFeeText: l.extraFeeText,
+    elevator: l.elevator,
+    priceDrops,
+    delisted: l.delistedAt !== null,
+  }
+}
+
+export async function getCompare(db: Db, placeIds: number[], now: Date): Promise<ListingRowView[]> {
+  if (placeIds.length === 0) return []
+  const dayStart = huntDayStart(now)
+  const found = await latestPerPlace(db, placeIds)
+  return placeIds.flatMap((id) => {
+    const c = found.find((x) => x.listing.placeId === id)
+    return c ? [view(c, dayStart)] : []
+  })
+}

@@ -1,0 +1,85 @@
+import type { listings, listingMarks } from '@/db/schema'
+import { XIKE_STATION, XIZHI_SECTION, distanceMeters, overBudget, walkMinutes } from '@/lib/criteria'
+import { SECTION_NAMES } from '@/lib/591/search'
+
+export type ListingRow = typeof listings.$inferSelect
+export type MarkRow = typeof listingMarks.$inferSelect
+
+export type HuntTab = 'today' | 'before' | 'favorites'
+export type MarkStatus = 'none' | 'favorite' | 'dismissed'
+export type RowTag = '新' | '2房' | '已下架' | '重新刊登' | '已超過條件' | '降價後符合' | '可開伙' | '仲介'
+export type ListingRowView = {
+  listingId: number
+  placeId: number
+  sourceId: string
+  title: string
+  url: string
+  photo: string | null
+  priceText: string
+  areaText: string
+  floorText: string
+  layoutText: string
+  sectionName: string
+  whereText: string | null
+  posterText: string
+  tags: RowTag[]
+  overBudget: boolean
+  status: MarkStatus
+  stars: number | null
+  note: string | null
+}
+
+function whereText(l: ListingRow): string | null {
+  if (l.sectionId === XIZHI_SECTION && l.lat !== null && l.lng !== null) {
+    const m = distanceMeters(XIKE_STATION, { lat: l.lat, lng: l.lng })
+    return `離汐科站 ${Math.round(m / 10) * 10} 公尺`
+  }
+  if (l.metroName) {
+    let name = l.metroName
+    if (!name.endsWith('站')) name += '站'
+    if (!name.startsWith('捷運')) name = `捷運${name}`
+    return `${name} 步行 ${walkMinutes(l.metroMeters ?? 0)} 分`
+  }
+  return null
+}
+
+function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
+  const tags: RowTag[] = []
+  if (l.matchedAt && l.matchedAt >= dayStart && !isRepost) tags.push('新')
+  if (l.rematchNotifiedAt && l.rematchNotifiedAt >= dayStart) tags.push('降價後符合')
+  if (isRepost) tags.push('重新刊登')
+  if (l.delistedAt) tags.push('已下架')
+  if (l.outOfCriteria) tags.push('已超過條件')
+  const rooms = Number(/(\d+)房/.exec(l.layoutText ?? '')?.[1] ?? 0)
+  if (rooms >= 2) tags.push('2房')
+  if (l.tags?.includes('可開伙')) tags.push('可開伙')
+  if (l.posterRole === 'agent') tags.push('仲介')
+  return tags
+}
+
+export function toRowView(
+  l: ListingRow,
+  mark: MarkRow | null,
+  ctx: { dayStart: Date; isRepost: boolean },
+): ListingRowView {
+  return {
+    listingId: l.id,
+    placeId: l.placeId ?? 0,
+    sourceId: l.sourceId,
+    title: l.title ?? '',
+    url: l.url ?? '',
+    photo: l.photoUrls?.[0] ?? null,
+    priceText: l.price === null ? '' : l.price.toLocaleString('en-US'),
+    areaText: l.areaPing === null ? '' : `${Number(l.areaPing)}坪`,
+    floorText: l.floorText ?? '',
+    layoutText: l.layoutText ?? '',
+    sectionName: (SECTION_NAMES[l.sectionId ?? 0] ?? '').replace(/區$/, ''),
+    whereText: whereText(l),
+    posterText: l.posterRole === 'agent' ? '仲介・可能有服務費' : l.posterRole === 'owner' ? '屋主' : '',
+    tags: rowTags(l, ctx.dayStart, ctx.isRepost),
+    overBudget: overBudget(l),
+    status: (mark?.status as MarkStatus | undefined) ?? 'none',
+    stars: mark?.stars ?? null,
+    note: mark?.note ?? null,
+  }
+}
