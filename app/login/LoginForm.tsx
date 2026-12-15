@@ -30,12 +30,12 @@ export default function LoginForm({ next }: { next: string }) {
 
   return (
     <div className={styles.form}>
-      <p id="login-error" className={styles.error} role="alert">
-        {error}
-      </p>
       <button className={styles.button} type="button" disabled={pending} onClick={unlock}>
         用 passkey 解鎖
       </button>
+      <p id="login-error" className={styles.error} role="alert">
+        {error}
+      </p>
       <Link className={styles.link} href={`/login/setup?next=${encodeURIComponent(next)}`}>
         這台還沒有 passkey？去設定
       </Link>

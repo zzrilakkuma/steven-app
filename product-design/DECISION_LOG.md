@@ -28,6 +28,7 @@ Designer: none
 | 2026-12-15 | build | 詳細頁與比較頁複查後調整：勾選存在網址 `?pick=`（返回與重新整理保留，無效的靜靜丟掉）、比較列與復原小條同時出現時上下疊放、比較頁欄頭加「已下架」、「元/月」放得下就與數字同行：`EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較 | 復原小條會蓋住比較列 5 秒；從比較頁返回勾選會消失；比較時看不出已下架（plan 2 Task 7 review） | plan 2 Task 7 review；unconfirmed by PM |
 | 2026-12-15 | build | 設定與首次開啟引導（開始用）做好，登入標為已做：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 設定、首次開啟引導；開關動效寫在 `DESIGN_DIRECTION.md` › Motion。agent 自己決定的項目：說明句與按鈕放在白面板上、次要按鈕「先不用，直接看」用白底框線、引導每個狀態都能離開、開關存的時候不變淡、App 圖示的圓點照背景斜向格子排 | 計畫 2 Task 8 實作；說明句壓在圓點上不好讀，照原則 2（可愛在旁邊，數字在中間） | plan 2 Task 8；unconfirmed by PM |
 | 2026-12-15 | build | 找房上線：部署到 Vercel（`https://steven-app-mu.vercel.app`，區域 sin1），iPhone 加入主畫面、登入、開通知、測試推播都驗收通過；成功指標從這天開始觀察：`PRODUCT_BRIEF.md` › Success Measures | 計畫 2 Task 9；Steven 在 iPhone 上驗收後回覆「驗收通過了」，測試推播送達（Apple push 回 201） | PM in the conversation |
+| 2026-12-15 | feature-change | 登入改用 passkey 解鎖，新增「設定 passkey」畫面（occasional，登入畫面下方連結，1 步，不影響核心任務與導覽）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 登入、設定 passkey | PM 要把登入的密碼改成 passkey；密碼只留著把關第一次設定 | PM in the conversation（改用 passkey）；unconfirmed（設定方式、文案、狀態） |
 
 ## Open Questions（待確認）
 
@@ -39,6 +40,7 @@ Designer: none
 | 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫；另外，之前分頁的組標題仍顯示今天的 N 間新的 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
 | 2026-12-15 | 詳細頁與比較頁做出來時 agent 自己決定的 5 項還沒確認：比較欄頭放照片＋標題、比較列進出場動效、勾滿 3 間後其餘停用且無提示、詳細頁與比較頁不做換頁動畫、「沒標示」「不明」的寫法 | `EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較；`DESIGN_DIRECTION.md` › Motion | PM |
 | 2026-12-15 | 設定與開始用做出來時 agent 自己決定的 5 項還沒確認（見同日 build 紀錄）；另外 App 圖示（白底圓點＋primary 圓裡的白色小屋）要在 iPhone 主畫面上看過 | `EXPERIENCE_MAP.md` › Screens And States › 設定、首次開啟引導；`DESIGN_DIRECTION.md` › Motion › 設定頁開關切換 | PM |
+| 2026-12-15 | 登入改 passkey 時 agent 自己決定的 4 項還沒確認：第一把 passkey 用原本的密碼把關（不是一次性設定碼）、建好後直接登入、登入頁不自動跳出 passkey 視窗要按按鈕、兩頁的文案與錯誤說法 | `EXPERIENCE_MAP.md` › Feature Registry › 設定 passkey；Screens And States › 登入、設定 passkey | PM |
 
 ## Resolved Questions（已解決）
 

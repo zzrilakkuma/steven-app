@@ -35,7 +35,13 @@ export default function SetupForm({ next }: { next: string }) {
   }
 
   return (
-    <div className={styles.form}>
+    <form
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void create()
+      }}
+    >
       <p className={styles.lead}>輸入設定密碼，這台裝置會存一把 passkey，之後用 Face ID 或指紋解鎖。</p>
       <input
         className={styles.field}
@@ -50,12 +56,12 @@ export default function SetupForm({ next }: { next: string }) {
       <p id="login-error" className={styles.error} role="alert">
         {error}
       </p>
-      <button className={styles.button} type="button" disabled={pending} onClick={create}>
+      <button className={styles.button} type="submit" disabled={pending}>
         建立 passkey
       </button>
       <Link className={styles.link} href={`/login?next=${encodeURIComponent(next)}`}>
         回登入
       </Link>
-    </div>
+    </form>
   )
 }

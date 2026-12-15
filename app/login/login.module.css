@@ -10,10 +10,15 @@
   line-height: var(--md-sys-typescale-headline-medium-line-height);
 }
 
+/* 白面板：說明句與按鈕不壓在圓點上（原則 2），同「開始用」 */
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--md-sys-spacing-sm);
+  padding: var(--md-sys-spacing-md);
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .field {

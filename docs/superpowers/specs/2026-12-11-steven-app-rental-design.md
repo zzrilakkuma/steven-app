@@ -193,9 +193,10 @@ Neon Postgres ←────────────────→ Next.js（V
 - **CSS：** token 寫成 CSS 變數（`--md-sys-*`、`--md-comp-*`）。畫面只能用 token，`CLAUDE.md` 有規定。不引入 UI 元件庫，也不引入動畫套件；要加之前先問 Steven。
 - **字型：** 粉圓只用在固定的品牌句，例如開頭句、空狀態、頁標題。build 時把這些固定字串加上數字和常用標點抽成子集，自架 woff2 檔，`font-display: swap`。內文用系統字型堆疊。
 - **登入：** 只有 Steven 一個人。
-  - 密碼的雜湊值放在環境變數。
+  - 用 passkey（WebAuthn）解鎖（2026-12-15 起，原本是輸入密碼）。公鑰存在資料庫的 `passkeys` 表，每把記著建立時的網域，換網域要重新設定。
+  - 第一把 passkey 在「設定 passkey」頁建立，要先輸入設定密碼；密碼的雜湊值放在環境變數 `APP_PASSWORD_HASH`，拿掉這個變數就不開放設定。
   - 登入成功後發一個簽章過的 httpOnly cookie，效期 1 年。
-  - Next.js middleware 檢查這個 cookie，除了登入頁、manifest、service worker 以外全部擋住。
+  - Next.js middleware 檢查這個 cookie，除了登入頁、設定 passkey 頁、manifest、service worker 以外全部擋住。
   - 不用 Auth.js。
 - **PWA：** 要有 manifest（名稱、圖示、`display: standalone`、白色背景）和 service worker。service worker 處理 `push` 和 `notificationclick`，不做離線快取。首次引導照 iOS 的規則走：
   1. 不是從主畫面打開的，就教 Steven 怎麼加入主畫面；
