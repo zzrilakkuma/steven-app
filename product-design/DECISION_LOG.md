@@ -30,6 +30,7 @@ Designer: none
 | 2026-12-15 | build | 找房上線：部署到 Vercel（`https://steven-app-mu.vercel.app`，區域 sin1），iPhone 加入主畫面、登入、開通知、測試推播都驗收通過；成功指標從這天開始觀察：`PRODUCT_BRIEF.md` › Success Measures | 計畫 2 Task 9；Steven 在 iPhone 上驗收後回覆「驗收通過了」，測試推播送達（Apple push 回 201） | PM in the conversation |
 | 2026-12-15 | feature-change | 登入改用 passkey 解鎖，新增「設定 passkey」畫面（occasional，登入畫面下方連結，1 步，不影響核心任務與導覽）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 登入、設定 passkey | PM 要把登入的密碼改成 passkey；密碼只留著把關第一次設定 | PM in the conversation（改用 passkey）；unconfirmed（設定方式、文案、狀態） |
 | 2026-12-15 | feature-change | 設定頁最下面加「登出」（occasional，2 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry › 登出、Screens And States › 設定 | PM 已經登入，沒辦法登出來測 passkey 解鎖 | PM in the conversation（要能登出）；unconfirmed（位置、不跳確認） |
+| 2026-12-15 | build | 背景圓點改成固定在視窗、捲動時不動（`app/globals.css` 的 `body::before` 固定層，不用 iOS 上不可靠的 `background-attachment: fixed`）：`DESIGN_DIRECTION.md` › Surface And Elevation › Page regions | PM 希望背景不要跟著滑動；圓點跟著捲沒有作用，位置、顏色、間距不變 | PM in the conversation |
 
 ## Open Questions（待確認）
 

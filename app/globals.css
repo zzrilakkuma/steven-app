@@ -13,16 +13,28 @@ body {
 }
 
 /* 白底＋疏落蜂蜜黃圓點：兩層錯開半格，形成斜向排列。
-   圓點只畫在 body 上，組與列用純白面蓋住，不鋪到數字底下（原則 2）。 */
-body {
-  min-height: 100dvh;
-  color: var(--md-sys-color-on-surface);
-  background-color: var(--md-sys-color-surface);
+   圓點畫在固定於視窗的一層上，捲動時不跟著動；組與列用純白面蓋住，不鋪到數字底下（原則 2）。
+   不用 background-attachment: fixed，iOS Safari 上不可靠。 */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px)),
     radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px));
   background-size: var(--md-comp-dot-spacing) var(--md-comp-dot-spacing);
   background-position: 0 0, calc(var(--md-comp-dot-spacing) / 2) calc(var(--md-comp-dot-spacing) / 2);
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
   font-family: var(--md-sys-typescale-plain-font);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);

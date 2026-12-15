@@ -161,7 +161,7 @@
 
 | Level | Separation method | Surface role or elevation level | Confirmation |
 | --- | --- | --- | --- |
-| Page regions | 白底＋背景圓點 | surface + dot | confirmed |
+| Page regions | 白底＋背景圓點；圓點固定在視窗，捲動時不跟著內容動 | surface + dot | confirmed |
 | Sections | 地區組：白面＋1px outline-variant 框線，無陰影 | surface-container-lowest | confirmed |
 | Items in a list | 組內列與列之間 1px 分隔線 | outline-variant | confirmed |
 | Layers above the page | 復原小條、比較頁、詳細頁 | inverse-surface（小條）；elevation 2 | unconfirmed |
