@@ -107,6 +107,10 @@
   /* 按鈕（與列上按鈕）垂直對齊第一行租金的中線 */
   --md-comp-row-actions-top: calc(var(--md-comp-row-padding-vertical) - (var(--md-comp-touch-target) - var(--md-sys-typescale-title-medium-line-height)) / 2);
 
+  /* 底部導覽：M3 navigation bar 高 64（觸控目標 48 加上下各 8）；offset 再加上 home bar 的安全區 */
+  --md-comp-bottom-nav-height: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md));
+  --md-comp-bottom-nav-offset: calc(var(--md-comp-bottom-nav-height) + env(safe-area-inset-bottom));
+
   /* 勾選框與比較列（收藏分頁） */
   --md-comp-check-size: 24px;
   --md-comp-check-border-width: 2px;

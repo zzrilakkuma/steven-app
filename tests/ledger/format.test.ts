@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatDelta, isWritableMonth, monthLabel, parseMonthParam } from '@/lib/ledger/format'
+import { formatAmount, formatDelta, isWritableMonth, monthLabel, parseAmount, parseMonthParam } from '@/lib/ledger/format'
 import { taipeiMonth } from '@/lib/time'
 
 describe('formatAmount', () => {
@@ -48,5 +48,20 @@ describe('months', () => {
     expect(isWritableMonth('2026-12-02', now)).toBe(false)
     expect(isWritableMonth('2026-12', now)).toBe(false)
     expect(isWritableMonth(null, now)).toBe(false)
+  })
+})
+
+describe('parseAmount', () => {
+  it('reads whole numbers, with or without separators and spaces', () => {
+    expect(parseAmount('0')).toBe(0)
+    expect(parseAmount('12000')).toBe(12000)
+    expect(parseAmount(' 1,234,567 ')).toBe(1234567)
+    expect(parseAmount('007')).toBe(7)
+  })
+  it('refuses blanks, signs, decimals, text and anything over the cap', () => {
+    for (const bad of ['', '  ', '-5', '\u22125', '1.5', '12k', 'NT$100', '2000000001', '99999999999']) {
+      expect(parseAmount(bad)).toBeNull()
+    }
+    expect(parseAmount('2000000000')).toBe(2_000_000_000)
   })
 })

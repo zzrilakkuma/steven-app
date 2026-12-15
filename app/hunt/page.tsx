@@ -12,6 +12,7 @@ import Group from './_components/Group'
 import Masthead from './_components/Masthead'
 import PushResync from './_components/PushResync'
 import TabSwitch from './_components/TabSwitch'
+import BottomNav from '../_ui/BottomNav'
 import { UndoProvider } from '../_ui/UndoBar'
 import WelcomeGate from './_components/WelcomeGate'
 import styles from './hunt.module.css'
@@ -90,6 +91,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
           groups.map((g) => <Group key={g.sectionId} group={g} />)
         )}
       </div>
+      <BottomNav current="hunt" />
       {focusPlaceId !== null && <FocusScroll placeId={focusPlaceId} />}
     </UndoProvider>
   )

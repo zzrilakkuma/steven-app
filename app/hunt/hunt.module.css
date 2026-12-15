@@ -320,27 +320,11 @@
 /* ── MarkPanel：收藏後原地展開（medium2 decelerate），收合較短（short4 accelerate） ── */
 
 .expand {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition: grid-template-rows var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
-    opacity var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
-    visibility 0s linear var(--md-comp-row-expand-exit-duration);
-}
-
-.expand[data-open] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition: grid-template-rows var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing),
-    opacity var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing),
-    visibility 0s;
+  composes: expand from '../_ui/expand.module.css';
 }
 
 .expandClip {
-  min-height: 0;
-  overflow: hidden;
+  composes: expandClip from '../_ui/expand.module.css';
 }
 
 .panel {

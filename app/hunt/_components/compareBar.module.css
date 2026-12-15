@@ -86,6 +86,12 @@
   pointer-events: none;
 }
 
+/* 有底部導覽的畫面：比較列坐在導覽上面，導覽已經吃掉安全區 */
+:global(body):has([data-bottom-nav]) .wrap {
+  bottom: var(--md-comp-bottom-nav-offset);
+  padding-bottom: var(--md-sys-spacing-xs);
+}
+
 .bar {
   width: 100%;
   max-width: calc(var(--md-comp-screen-max-width) - var(--md-comp-screen-padding-horizontal) * 2);
@@ -108,20 +114,8 @@
 }
 
 .button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--md-comp-touch-target);
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line-height);
-  font-weight: 600;
+  composes: primaryButton from '../../_ui/controls.module.css';
   font-variant-numeric: tabular-nums;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

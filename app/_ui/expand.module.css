@@ -1,0 +1,32 @@
+/* 列在原地展開（收合 short4 accelerate，展開 medium2 decelerate）：往下長高同時淡入。找房與記帳共用。 */
+
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
+    opacity var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing),
+    visibility 0s linear var(--md-comp-row-expand-exit-duration);
+}
+
+.expand[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing),
+    opacity var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing),
+    visibility 0s;
+}
+
+.expandClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand,
+  .expand[data-open] {
+    transition: none;
+  }
+}

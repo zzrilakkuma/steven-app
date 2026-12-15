@@ -73,3 +73,28 @@
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* 畫面上唯一的主要按鈕：primary 底、全圓（在 on-primary 對比 6.49:1） */
+.primaryButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--md-comp-touch-target);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: inherit;
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.primaryButton:disabled {
+  opacity: var(--md-comp-disabled-opacity);
+  cursor: default;
+}

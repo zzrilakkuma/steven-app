@@ -1,0 +1,272 @@
+/* 記帳「這個月」：沿用找房的容器、列、展開與復原小條（app/_ui），只用 token。 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-comp-group-gap);
+}
+
+/* ── 頂端：月份、結帳狀態與三行總額，一塊白面（數字不壓在圓點上），一般文字，不放開頭句 ── */
+
+.summary {
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.month {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+  font-weight: 600;
+}
+
+.status {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+}
+
+.empty {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+}
+
+/* 三行總額：數字靠右、tabular-nums */
+
+.figures {
+  /* 三行共用同樣的欄：差額欄跟著最長的那一行，三行的數字右緣才對得齊 */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.figure {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  column-gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.figure + .figure {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.figure dt {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.figureValue {
+  text-align: end;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.figureDelta {
+  text-align: end;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  white-space: nowrap;
+}
+
+/* ── 列 ── */
+
+.rows {
+  composes: rows from '../_ui/group.module.css';
+}
+
+.row {
+  position: relative;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.rowButton {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-sm);
+  width: 100%;
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 名稱放得下兩行，再長才省略；金額永遠不截斷 */
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.amount {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── 展開的面板：金額、備註、動作 ── */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal) var(--md-comp-row-padding-vertical);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2xs);
+}
+
+.fieldLabel {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+/* 16px：iPhone 輸入框小於 16px 會在點進去時放大整頁 */
+.input {
+  width: 100%;
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-sm);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+}
+
+.inputAmount {
+  text-align: end;
+}
+
+.input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: calc(var(--md-comp-divider-width) * -1);
+}
+
+.hint {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.saveError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+}
+
+.panelActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 文字按鈕左右各有 12 的內距：貼齊面板邊，字才跟上面的欄位對齊 */
+  margin-inline: calc(var(--md-sys-spacing-sm) * -1);
+}
+
+.quiet {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ── 每組底下的「加一個」 ── */
+
+.add {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.addButton {
+  margin-inline-start: calc(var(--md-comp-group-padding-horizontal) - var(--md-sys-spacing-sm));
+}
+
+/* ── 結好了：畫面上唯一的 primary 按鈕，在頁尾，跟著最後一組往下捲 ── */
+
+.close {
+  width: 100%;
+  margin-top: var(--md-sys-spacing-xs);
+}
+
+/* ── 載入骨架：與列同形，300ms 內不出現（CSS animation-delay，不用 JS） ── */
+
+.skeleton {
+  opacity: 0;
+  animation: skeletonIn 0s linear var(--md-comp-skeleton-delay) forwards;
+}
+
+@keyframes skeletonIn {
+  to {
+    opacity: 1;
+  }
+}
+
+.bone {
+  display: block;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+}
+
+.boneMonth {
+  width: 40%;
+  height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+.boneLine {
+  width: 100%;
+  height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.boneRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-sm);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}

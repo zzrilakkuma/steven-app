@@ -1,4 +1,5 @@
 import { taipeiMonth } from '@/lib/time'
+import { AMOUNT_MAX } from './limits'
 
 const MINUS = '−' // 設計規格寫「−589,008」，用真正的減號，不用連字號
 
@@ -30,4 +31,12 @@ export function parseMonthParam(raw: string | undefined, now: Date): string {
 /** Server Action 收到的月份：只收 'YYYY-MM-01'，而且不晚於台灣的當月。 */
 export function isWritableMonth(value: unknown, now: Date): value is string {
   return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(value) && value <= taipeiMonth(now)
+}
+
+/** 輸入框的字 → 金額。可以有千分位逗號和空白；只收 0 以上的整數，其他回 null。 */
+export function parseAmount(text: string): number | null {
+  const digits = text.replace(/[,\s]/g, '')
+  if (!/^\d{1,10}$/.test(digits)) return null
+  const n = Number(digits)
+  return n <= AMOUNT_MAX ? n : null
 }

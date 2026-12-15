@@ -1,15 +1,13 @@
 import { and, desc, eq, gt, isNull, lt, max } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { ledgerAccounts, ledgerBalances, ledgerSnapshots } from '@/db/schema'
+import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from './limits'
 import { buildMonthView, type MonthView } from './monthView'
 import type { Side } from './totals'
 
 // The writes behind the month-close screen (spec section 6). Each one runs in a transaction, returns what it
 // replaced, and has a restore function that puts that back. Months are 'YYYY-MM-01' strings.
 
-export const AMOUNT_MAX = 2_000_000_000 // integer column; far above any balance
-export const NAME_MAX = 60
-export const NOTE_MAX = 200
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 

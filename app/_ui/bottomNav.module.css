@@ -1,0 +1,59 @@
+/* 底部導覽（M3 navigation bar）：高 64 加 home bar 的安全區，目前項用 primary。沒有動畫。 */
+
+.spacer {
+  height: var(--md-comp-bottom-nav-offset);
+}
+
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2; /* 復原小條與比較列坐在它上面，不會被蓋住 */
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--md-sys-color-surface);
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.items {
+  display: flex;
+  max-width: var(--md-comp-screen-max-width);
+  height: var(--md-comp-bottom-nav-height);
+  margin-inline: auto;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--md-sys-spacing-2xs);
+  color: var(--md-sys-color-on-surface-variant);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md));
+  height: var(--md-sys-spacing-2xl);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.label {
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.item[aria-current='page'] {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.item[aria-current='page'] .indicator {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
