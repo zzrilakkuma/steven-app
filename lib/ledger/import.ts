@@ -52,7 +52,7 @@ export type ImportReport = {
   unnamedAssets: { month: string }[]
   blankAmounts: { month: string; side: Side; name: string }[]
   categoryChanges: { side: Side; name: string; categories: string[] }[]
-  duplicateLoans: { month: string; title: string; names: { name: string; basis: 'original' | 'repeated original' | 'missing original' }[] }[]
+  duplicateLoans: { month: string; title: string; names: { name: string; basis: 'original' | 'repeated original' | 'missing original' | 'same as previous month' }[] }[]
   unparsedPayments: { month: string; name: string }[]
   archived: string[]
 }
@@ -222,7 +222,11 @@ export function buildImportPlan(assetRows: AssetCsvRow[], liabilityRows: Liabili
   const fmt = (n: number) => n.toLocaleString('en-US')
   const duplicateLoans: ImportReport['duplicateLoans'] = []
   const named = new Map<LiabilityBalance, string>()
-  for (const g of pageGroups.values()) {
+  // Names each repeated title used in its latest earlier month, so a row that lost its
+  // 原貸 note (a loan in its payoff month) stays on the account it had before.
+  const previousNames = new Map<string, string[]>()
+  const groupsByMonth = [...pageGroups.values()].sort((a, b) => a[0].month.localeCompare(b[0].month))
+  for (const g of groupsByMonth) {
     const { month, title } = g[0]
     if (!repeated.has(title)) {
       g.forEach((r) => named.set(r, title))
@@ -242,13 +246,23 @@ export function buildImportPlan(assetRows: AssetCsvRow[], liabilityRows: Liabili
       } else if (originals.filter((x) => x === o).length > 1) {
         const n = (used.get(o) ?? 0) + 1
         used.set(o, n)
-        label = `原貸 ${fmt(o)} #${n}`
+        label = n === 1 ? `原貸 ${fmt(o)}` : `原貸 ${fmt(o)} #${n}`
         basis = 'repeated original'
       } else label = `原貸 ${fmt(o)}`
       const name = label ? `${title}（${label}）` : title
       named.set(r, name)
       entries.push({ name, basis })
     })
+    const unlabelled = g.map((r, i) => (originals[i] === null ? i : -1)).filter((i) => i >= 0)
+    if (unlabelled.length === 1) {
+      const taken = new Set(entries.filter((_, i) => i !== unlabelled[0]).map((e) => e.name))
+      const free = (previousNames.get(title) ?? []).filter((n) => !taken.has(n))
+      if (free.length === 1) {
+        named.set(g[unlabelled[0]], free[0])
+        entries[unlabelled[0]] = { name: free[0], basis: 'same as previous month' }
+      }
+    }
+    previousNames.set(title, entries.map((e) => e.name))
     if (g.length > 1) duplicateLoans.push({ month, title, names: entries })
   }
 

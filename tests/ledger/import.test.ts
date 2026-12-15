@@ -158,11 +158,25 @@ describe('liabilities', () => {
   })
 
   it('numbers loans that share an original amount or have none, in page order', () => {
-    expect(balance('2026-03-01', 'liability', '乙信貸（原貸 500 #1）')?.amount).toBe(200)
+    expect(balance('2026-03-01', 'liability', '乙信貸（原貸 500）')?.amount).toBe(200)
     expect(balance('2026-03-01', 'liability', '乙信貸（原貸 500 #2）')?.amount).toBe(190)
     expect(balance('2026-03-01', 'liability', '乙信貸（未標原貸 1）')?.amount).toBe(50)
     const bases = plan.report.duplicateLoans.find((d) => d.month === '2026-03-01')?.names.map((n) => n.basis)
     expect(bases).toEqual(['original', 'repeated original', 'repeated original', 'missing original'])
+  })
+
+  it('keeps a loan that lost its original-amount note on the account it had the month before', () => {
+    const row = (page: string, amount: string, note: string): LiabilityCsvRow =>
+      ({ page_title: page, date_label: '', amount, type: '貸款', title: '丙貸', note, account: '', text_col: '', url: '' }) as LiabilityCsvRow
+    const p = buildImportPlan([], [
+      row('2030個人帳務一月', '300', '原貸 800'),
+      row('2030個人帳務一月', '90', '原貸 100'),
+      row('2030個人帳務二月', '0', '已清償'),
+      row('2030個人帳務二月', '80', '原貸 100'),
+    ])
+    expect(p.accounts.map((a) => a.name).sort()).toEqual(['丙貸（原貸 100）', '丙貸（原貸 800）'])
+    expect(p.balances.find((b) => b.month === '2030-02-01' && b.name === '丙貸（原貸 800）')?.amount).toBe(0)
+    expect(p.report.duplicateLoans.find((d) => d.month === '2030-02-01')?.names[0].basis).toBe('same as previous month')
   })
 
   it('names a lone row by its original amount once the name is repeated elsewhere', () => {
@@ -172,7 +186,6 @@ describe('liabilities', () => {
   it('keeps one account per loan across months', () => {
     const loans = plan.accounts.filter((a) => a.name.startsWith('乙信貸'))
     expect(loans.map((a) => a.name).sort()).toEqual([
-      '乙信貸（原貸 500 #1）',
       '乙信貸（原貸 500 #2）',
       '乙信貸（原貸 500）',
       '乙信貸（原貸 900）',
@@ -211,7 +224,18 @@ describe('recurring payments', () => {
   })
 
   it('does not bridge a month where the payment was missing', () => {
-    expect(run('乙信貸（原貸 500）', '2025-02-01')).toMatchObject({ endMonth: '2026-02-01' })
+    const row = (page: string, title: string): LiabilityCsvRow =>
+      ({ page_title: page, date_label: '', amount: '', type: '訂閱', title, note: '每月 10', account: '', text_col: '', url: '' }) as LiabilityCsvRow
+    const p = buildImportPlan([], [
+      row('2030個人帳務一月', '雜誌'),
+      row('2030個人帳務二月', '別的'),
+      row('2030個人帳務三月', '雜誌'),
+    ])
+    const runs = p.recurring.filter((r) => r.name === '雜誌').map((r) => [r.startMonth, r.endMonth])
+    expect(runs).toEqual([
+      ['2030-01-01', '2030-01-01'],
+      ['2030-03-01', null],
+    ])
   })
 
   it('refuses a recurring row whose amount cannot be read', () => {
