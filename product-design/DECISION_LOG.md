@@ -22,6 +22,8 @@ Designer: none
 | 2026-12-11 | feature-change | 新增「之前」切換（secondary，小報頂端，1 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States | PM 決定小報只放今天的，前幾天沒處理的收進「之前」 | PM in the conversation |
 | 2026-12-11 | feature-change | 記帳開始設計，只做每月快照：`PRODUCT_BRIEF.md` › Product Summary、Non-Goals、Related Documents；`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry、Screens And States；行為寫在 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md` | PM 不再用 Notion 記帳，要把每月快照的記法做進 app；原本登記為「之後再做」 | PM in the conversation（開始做、只做每月快照、做成底部導覽項）；unconfirmed（tier、切換、畫面狀態） |
 | 2026-12-11 | feature-change | 記帳的四項決定：月結為 secondary（`EXPERIENCE_MAP.md` › Feature Registry）；記帳頂端只放數字、不用粉圓開頭句（`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月）；月份用記的當下那個月、信用卡應繳不算負債（記帳規格第 6、13 節） | PM 看過規格草稿後回答 | PM in the conversation |
+| 2026-12-15 | build | 找房小報的錯誤狀態改成「上次抓 591 失敗，下個整點會再試」（on-surface-variant，不用 error 紅），拿掉「＋重試」：`EXPERIENCE_MAP.md` › Screens And States › 找房小報 | app 端重試要帶 GitHub token 去觸發抓取，為一個按鈕不划算；每小時本來就會再抓（計畫 2 Task 6 brief） | controller ruling (plan 2 Task 6)；unconfirmed by PM |
+| 2026-12-15 | build | 找房小報、之前、收藏做好（今天／之前／收藏切換、收藏與不要附復原、列上打星與備註）：`EXPERIENCE_MAP.md` › Feature Registry、Core Tasks、Screens And States | 計畫 2 Task 6 實作；比較頁留給 Task 7 | plan 2 Task 6 |
 
 ## Open Questions（待確認）
 
@@ -30,6 +32,7 @@ Designer: none
 | 2026-12-11 | 比較頁沒展示的部分先照草稿：寬螢幕 480px 置中、surface-container 用途、error 用途、浮層表面、拖曳狀態、無招牌動效、不要／復原小條／進詳細頁／載入的動效；iOS 上的系統字；粉圓正式版的切子集載入 | DESIGN_DIRECTION.md › Density Profile、System Color Roles、Surface And Elevation、State Layers、Motion、Typescale（9 項） | PM |
 | 2026-12-11 | 各畫面的空、載入、錯誤狀態先照草稿 | EXPERIENCE_MAP.md › Screens And States（7 個畫面） | PM |
 | 2026-12-11 | 記帳先照草稿：頂端「這個月／走勢／固定支出」切換；走勢與固定支出的 tier；四個畫面的空、載入、錯誤狀態 | EXPERIENCE_MAP.md › Feature Registry（記帳：走勢、固定支出）、Screens And States（記帳 4 個畫面） | PM |
+| 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
 
 ## Resolved Questions（已解決）
 

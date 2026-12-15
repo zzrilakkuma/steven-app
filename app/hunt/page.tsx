@@ -1,0 +1,74 @@
+import { redirect } from 'next/navigation'
+import { getBoard, locateListing } from '@/lib/hunt/board'
+import { dateStamp } from '@/lib/hunt/stamp'
+import type { HuntTab } from '@/lib/hunt/view'
+import { getDb } from '@/lib/server/db'
+import FocusScroll from './_components/FocusScroll'
+import Group from './_components/Group'
+import Masthead from './_components/Masthead'
+import TabSwitch from './_components/TabSwitch'
+import { UndoProvider } from './_components/UndoBar'
+import WelcomeGate from './_components/WelcomeGate'
+import styles from './hunt.module.css'
+
+export const metadata = { title: '找房' }
+
+const TABS: readonly HuntTab[] = ['today', 'before', 'favorites']
+const EMPTY_TEXT: Record<Exclude<HuntTab, 'today'>, string> = {
+  before: '前幾天的都處理完了',
+  favorites: '還沒有收藏，在小報上按收藏',
+}
+
+type Search = { tab?: string | string[]; focus?: string | string[] }
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
+
+function hrefFor(tab: HuntTab, focus: number): string {
+  const q = new URLSearchParams()
+  if (tab !== 'today') q.set('tab', tab)
+  q.set('focus', String(focus))
+  return `/hunt?${q}`
+}
+
+export default async function HuntPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const sp = await searchParams
+  const rawTab = first(sp.tab)
+  const tab: HuntTab = TABS.find((t) => t === rawTab) ?? 'today'
+  const focusRaw = first(sp.focus)
+  const focusId = focusRaw && /^\d{1,9}$/.test(focusRaw) ? Number(focusRaw) : null
+
+  const db = getDb()
+  const now = new Date()
+
+  // 推播帶的可能是舊刊登的 id：先找到它的 place 在哪個分頁，不在這頁就換過去
+  let focusPlaceId: number | null = null
+  if (focusId !== null) {
+    const found = await locateListing(db, focusId, now)
+    if (found && found.tab !== tab) redirect(hrefFor(found.tab, focusId))
+    focusPlaceId = found?.placeId ?? null
+  }
+
+  const board = await getBoard(db, tab, now)
+  // 今天：四組都留著，0 間也寫；之前、收藏：空組不顯示
+  const groups = tab === 'today' ? board.groups : board.groups.filter((g) => g.rows.length > 0)
+
+  return (
+    <UndoProvider>
+      <WelcomeGate />
+      <div className={styles.page}>
+        <Masthead
+          tab={tab}
+          stamp={dateStamp(now)}
+          newToday={board.newToday}
+          runFailed={board.lastRun?.ok === false}
+          nav={<TabSwitch current={tab} />}
+        />
+        {tab !== 'today' && groups.length === 0 ? (
+          <p className={`brand ${styles.empty}`}>{EMPTY_TEXT[tab]}</p>
+        ) : (
+          groups.map((g) => <Group key={g.sectionId} group={g} />)
+        )}
+      </div>
+      {focusPlaceId !== null && <FocusScroll placeId={focusPlaceId} />}
+    </UndoProvider>
+  )
+}

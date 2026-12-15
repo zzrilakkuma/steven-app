@@ -20,6 +20,7 @@
   --md-sys-color-error: #b4271f;
   --md-sys-color-inverse-surface: #352f28;
   --md-sys-color-inverse-on-surface: #f8efe5;
+  --md-sys-color-inverse-primary: #f9bc50; /* color-system.html */
   --md-sys-color-dot: #ffd392;
   --md-sys-color-new: #c8eeb1;
   --md-sys-color-on-new: #102000;
@@ -56,6 +57,8 @@
   --md-sys-typescale-title-medium-line-height: 24px;
   --md-sys-typescale-body-medium-size: 14px;
   --md-sys-typescale-body-medium-line-height: 20px;
+  --md-sys-typescale-label-large-size: 14px;
+  --md-sys-typescale-label-large-line-height: 20px;
   --md-sys-typescale-label-medium-size: 12px;
   --md-sys-typescale-label-medium-line-height: 16px;
 
@@ -68,4 +71,33 @@
   --md-comp-touch-target: 48px;
   --md-comp-press-duration: var(--md-sys-motion-duration-short3);
   --md-comp-press-easing: var(--md-sys-motion-easing-standard);
+  --md-comp-divider-width: 1px;
+  --md-comp-focus-ring-width: 2px;
+  --md-comp-icon-size: 24px;
+  --md-comp-icon-size-small: 16px;
+  --md-comp-icon-stroke-width: 1.8;
+
+  /* 找房小報（方向 C） */
+  --md-comp-stamp-rotation: -2deg;
+  --md-comp-summary-gap: var(--md-sys-spacing-xl); /* 開頭句到第一組 */
+  --md-comp-group-gap: var(--md-sys-spacing-sm);
+  --md-comp-group-padding-horizontal: var(--md-sys-spacing-sm);
+  --md-comp-row-padding-vertical: var(--md-sys-spacing-sm);
+  --md-comp-row-gap: var(--md-sys-spacing-xs);
+  --md-comp-row-photo-size: 56px;
+  --md-comp-row-actions-width: calc(var(--md-comp-touch-target) * 2);
+  --md-comp-row-dismissed-opacity: 0.45;
+  --md-comp-row-dismiss-duration: var(--md-sys-motion-duration-medium2);
+  --md-comp-row-dismiss-easing: var(--md-sys-motion-easing-standard);
+  --md-comp-row-expand-enter-duration: var(--md-sys-motion-duration-medium2);
+  --md-comp-row-expand-enter-easing: var(--md-sys-motion-easing-standard-decelerate);
+  --md-comp-row-expand-exit-duration: var(--md-sys-motion-duration-short4);
+  --md-comp-row-expand-exit-easing: var(--md-sys-motion-easing-standard-accelerate);
+  --md-comp-note-line-height: 24px;
+  --md-comp-note-min-rows-height: calc(var(--md-comp-note-line-height) * 2);
+  --md-comp-undo-enter-duration: var(--md-sys-motion-duration-short4);
+  --md-comp-undo-enter-easing: var(--md-sys-motion-easing-standard-decelerate);
+  --md-comp-undo-exit-duration: var(--md-sys-motion-duration-short3);
+  --md-comp-undo-exit-easing: var(--md-sys-motion-easing-standard-accelerate);
+  --md-comp-skeleton-delay: 300ms; /* 300ms 內不顯示載入 */
 }

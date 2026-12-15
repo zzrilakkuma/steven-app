@@ -1,0 +1,100 @@
+'use client'
+
+import Link from 'next/link'
+import { PRICE_MAX } from '@/lib/criteria'
+import type { ListingRowView, RowTag } from '@/lib/hunt/view'
+import styles from '../hunt.module.css'
+import { CloseIcon, HeartIcon, InfoIcon } from './icons'
+import MarkPanel from './MarkPanel'
+
+export type MarkKind = 'favorite' | 'unfavorite' | 'dismiss' | 'restore'
+
+const OVER_TEXT = `加起來超過 ${PRICE_MAX.toLocaleString('en-US')}`
+
+function tagClass(tag: RowTag): string {
+  if (tag === '新') return `${styles.tag} ${styles.tagNew}`
+  if (tag === '已下架') return `${styles.tag} ${styles.tagDelisted}`
+  return styles.tag
+}
+
+export default function Row({ row, onMark }: { row: ListingRowView; onMark: (kind: MarkKind) => void }) {
+  const favorite = row.status === 'favorite'
+  const dismissed = row.status === 'dismissed'
+  // 「仲介」已經寫在第二行的 posterText，不再重複成標籤
+  const tags = row.tags.filter((t) => !(t === '仲介' && row.posterText))
+  const line2 = [row.layoutText, row.sectionName, row.whereText, row.posterText].filter(Boolean).join('・')
+
+  return (
+    <li id={`place-${row.placeId}`} className={styles.row} data-status={row.status}>
+      <Link href={`/hunt/l/${row.listingId}`} prefetch={false} className={styles.rowLink}>
+        {row.photo ? (
+          // 591 的圖要 no-referrer 才拿得到；next/image 需要遠端白名單，這裡用原生 img
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={styles.photo} src={row.photo} alt="" referrerPolicy="no-referrer" loading="lazy" />
+        ) : (
+          <span className={styles.photo} aria-hidden="true" />
+        )}
+        <span className={styles.body}>
+          <span className={styles.line1}>
+            {row.priceText && (
+              <span className={`${styles.rent} num`}>
+                {row.priceText}
+                <span className={styles.unit}> 元/月</span>
+              </span>
+            )}
+            {row.areaText && <span className={`${styles.fact} num`}>{row.areaText}</span>}
+            {row.floorText && <span className={styles.fact}>{row.floorText}</span>}
+          </span>
+          {line2 && <span className={styles.line2}>{line2}</span>}
+          {tags.length > 0 && (
+            <span className={styles.tags}>
+              {tags.map((t) => (
+                <span key={t} className={tagClass(t)}>
+                  {t}
+                </span>
+              ))}
+            </span>
+          )}
+          {row.overBudget && (
+            <span className={styles.over}>
+              <InfoIcon className={styles.iconSmall} />
+              {OVER_TEXT}
+            </span>
+          )}
+        </span>
+      </Link>
+
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.press} ${styles.favorite}`}
+          aria-pressed={favorite}
+          aria-label="收藏"
+          onClick={() => onMark(favorite ? 'unfavorite' : 'favorite')}
+        >
+          <HeartIcon className={styles.heart} />
+        </button>
+        {dismissed ? (
+          <button type="button" className={`${styles.textButton} ${styles.press}`} onClick={() => onMark('restore')}>
+            復原
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.press}`}
+            aria-label="不要"
+            onClick={() => onMark('dismiss')}
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
+
+      <div className={styles.expand} data-open={favorite ? '' : undefined} inert={!favorite}>
+        <div className={styles.expandClip}>
+          <MarkPanel placeId={row.placeId} stars={row.stars} note={row.note} />
+        </div>
+      </div>
+    </li>
+  )
+}
