@@ -47,6 +47,7 @@ export const listings = pgTable(
     posterRole: text('poster_role'),
     posterText: text('poster_text'),
     tags: text('tags').array(),
+    kind: text('kind').notNull().default('whole'),
     photoUrls: text('photo_urls').array(),
     metroName: text('metro_name'),
     metroMeters: integer('metro_meters'),

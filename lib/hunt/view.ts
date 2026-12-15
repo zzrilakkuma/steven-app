@@ -85,7 +85,8 @@ export function toRowView(
     elevator: l.elevator,
     areaText: l.areaPing === null ? '' : `${Number(l.areaPing)}坪`,
     floorText: l.floorText ?? '',
-    layoutText: l.layoutText ?? '',
+    // 套房在 591 上沒有格局，照 591 的類型名稱寫
+    layoutText: l.layoutText || (l.kind === 'suite' ? '獨立套房' : ''),
     sectionName: (SECTION_NAMES[l.sectionId ?? 0] ?? '').replace(/區$/, ''),
     whereText: whereText(l),
     posterText: l.posterRole === 'agent' ? '仲介・可能有服務費' : l.posterRole === 'owner' ? '屋主' : '',

@@ -22,6 +22,7 @@ const item = (o: Partial<ListItem> = {}): ListItem => ({
   floorText: '3F/5F',
   areaPing: 12,
   layoutText: '1房1廳',
+  kind: 'whole',
   address: 'a',
   regionId: 1,
   sectionId: 4,
@@ -73,8 +74,15 @@ describe('listStage', () => {
     expect(listStage(item({ areaPing: 9.9 }))).toEqual(fail('不到 10 坪'))
     expect(listStage(item({ areaPing: null }))).toEqual(fail('看不出坪數'))
   })
-  it('租補', () =>
-    expect(listStage(item({ tags: ['近捷運'] }))).toEqual(fail('沒有租金補貼標記')))
+  it('沒有租金補貼標記也收', () =>
+    expect(listStage(item({ tags: ['近捷運'] }))).toEqual({ ok: true }))
+  it('獨立套房：能開伙才收，不看格局', () => {
+    expect(listStage(item({ kind: 'suite', layoutText: '', tags: ['可開伙'] }))).toEqual({ ok: true })
+    expect(listStage(item({ kind: 'suite', layoutText: '', tags: ['近捷運'] }))).toEqual(fail('套房不能開伙'))
+    expect(listStage(item({ kind: 'suite', layoutText: '', tags: ['可開伙'], areaPing: 9 }))).toEqual(fail('不到 10 坪'))
+  })
+  it('分租、雅房等其他類型不收', () =>
+    expect(listStage(item({ kind: 'other' }))).toEqual(fail('不是整層住家或獨立套房')))
   it('地區', () =>
     expect(listStage(item({ sectionId: 5 }))).toEqual(fail('不在指定地區')))
   it('汐止區可通過列表階段', () =>

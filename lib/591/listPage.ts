@@ -1,5 +1,5 @@
 import { parseNuxtPayload } from './nuxtPayload'
-import { ParseError, type ListItem } from './types'
+import { ParseError, type ListItem, type ListingKind } from './types'
 
 export { ParseError }
 
@@ -39,6 +39,8 @@ function posterRole(roleName: string): ListItem['posterRole'] {
   return 'other'
 }
 
+const KINDS: Record<string, ListingKind> = { 1: 'whole', 2: 'suite' }
+
 function surrounding(raw: unknown): ListItem['surrounding'] {
   const s = (raw && typeof raw === 'object' ? raw : {}) as Raw
   const type = str(s.type)
@@ -73,6 +75,7 @@ function toItem(r: Raw, index: number): ListItem {
     floorText: str(r.floor_name),
     areaPing: num(r.area) ?? num(str(r.area_name).match(/[\d.]+/)?.[0]),
     layoutText: str(r.layoutStr),
+    kind: KINDS[str(r.kind)] ?? 'other',
     address: str(r.address),
     regionId,
     sectionId,
@@ -88,7 +91,11 @@ export function parseListPage(html: string): { total: number; items: ListItem[] 
   const rentList = findRentList(parseNuxtPayload(html))
   if (!rentList) throw new ParseError('找不到 rent-list 列表資料')
   if (!Array.isArray(rentList.dataList)) throw new ParseError('rent-list.dataList 不是陣列')
-  const top = Array.isArray(rentList.topDataList) ? rentList.topDataList : []
+  // 置頂列有兩種：跟一般列同形的，和只有二十來個欄位的廣告卡（沒有 regionid/sectionid）。
+  // 廣告卡判斷不了地區，而且同一間也會出現在 dataList，所以跳過；dataList 缺欄位照樣丟錯。
+  const top = (Array.isArray(rentList.topDataList) ? rentList.topDataList : []).filter(
+    (row) => row && typeof row === 'object' && 'regionid' in row && 'sectionid' in row,
+  )
   const rawTotal = rentList.total
   const total =
     typeof rawTotal === 'number' ? rawTotal

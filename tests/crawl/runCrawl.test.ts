@@ -41,14 +41,14 @@ describe('runCrawl', () => {
     expect(rows).toHaveLength(17) // 台北 10 + 汐止 7，去重後
     for (const r of rows.filter((r) => !r.matched)) expect(r.rejectReason).toBeTruthy()
     const matched = rows.filter((r) => r.matched)
-    expect(matched).toHaveLength(6)
+    expect(matched).toHaveLength(13) // 汐止 6 + 台北 7（沒有租補標記也收）
     for (const r of matched) {
       expect(r.placeId).not.toBeNull()
       expect(r.lat).not.toBeNull()
       expect(r.isRepost).toBe(false)
     }
     expect((await bySource('22500058')).rejectReason).toBe('離汐科站超過 1.2 公里')
-    expect((await bySource('22492742')).rejectReason).toBe('沒有租金補貼標記')
+    expect(await bySource('22492742')).toMatchObject({ matched: true, rejectReason: null }) // 沒有租補標記的台北物件
     expect(await bySource('22482753')).toMatchObject({
       title: '#汐科站獨立套房(已收定暫停帶看)',
       url: 'https://rent.591.com.tw/22482753',
@@ -56,16 +56,16 @@ describe('runCrawl', () => {
 
     // >3 → 合併成 1 則
     expect(res.pushes).toHaveLength(1)
-    expect(res.pushes[0].title).toBe('這小時有 6 間新的')
+    expect(res.pushes[0].title).toBe('這小時有 13 間新的')
     expect(ids(res.pushes)).toEqual(matched.map((r) => r.id))
 
-    // 只有列表階段通過的才抓詳細頁（汐止 7 筆），台北一頁就夠（total 10）
-    expect(f.detailCalls()).toHaveLength(7)
+    // 列表階段通過的都抓詳細頁（汐止 7 筆、台北 10 筆），台北一頁就夠（total 10）
+    expect(f.detailCalls()).toHaveLength(17)
     expect(f.calls).not.toContain(listUrl(taipei, 2))
 
     expect(await db.select().from(priceHistory)).toHaveLength(17)
     const cr = await runRow(res.runId)
-    expect(cr).toMatchObject({ status: 'ok', seen: 17, newCount: 17, matchedCount: 6, pushedCount: 1 })
+    expect(cr).toMatchObject({ status: 'ok', seen: 17, newCount: 17, matchedCount: 13, pushedCount: 1 })
     expect(cr.finishedAt).not.toBeNull()
   })
 
@@ -157,7 +157,7 @@ describe('runCrawl', () => {
     const l = await bySource('22482753')
     expect(l).toMatchObject({ placeId: p.id, isRepost: true, matched: true, rejectReason: null })
     expect(ids(res.pushes)).not.toContain(l.id)
-    expect(ids(res.pushes)).toHaveLength(5)
+    expect(ids(res.pushes)).toHaveLength(12)
     // 下一輪也不會當 held 補推
     await markNotified(db, ids(res.pushes), 'new', TPE_10)
     expect((await realRun(TPE_10, { '22482753': detailHtml(coords) }).run()).pushes).toEqual([])
@@ -321,14 +321,29 @@ describe('runCrawl', () => {
     expect(await runRow(res.runId)).toMatchObject({ seen: 1, newCount: 1, matchedCount: 1, pushedCount: 1 })
   })
 
-  it('untagged Taipei fallback items produce no events and no detail fetches', async () => {
+  it('Taipei listings without the subsidy tag are judged and pushed like any other', async () => {
     const f = fake591({ lists: { 台北: [fixture('list-taipei-p1')] } })
     const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
-    expect(res.pushes).toEqual([])
-    expect(f.detailCalls()).toEqual([])
     const rows = await allListings()
     expect(rows).toHaveLength(10)
-    for (const r of rows) expect(r).toMatchObject({ matched: false, rejectReason: '沒有租金補貼標記' })
+    const matched = rows.filter((r) => r.matched)
+    expect(matched).toHaveLength(7) // 另外 3 間過了列表階段，在詳細階段被擋
+    expect(f.detailCalls()).toHaveLength(10)
+    expect(res.pushes.map((p) => p.title)).toEqual(['這小時有 7 間新的'])
+    for (const r of rows.filter((r) => !r.matched)) expect(r.rejectReason).not.toBe('沒有租金補貼標記')
+  })
+
+  it('a suite is pushed only when it allows cooking', async () => {
+    const suite = (id: string, tags: string[]) => ({ ...row(id, { section: 4, tags, layout: '' }), kind: 2 })
+    const f = fake591({ lists: { 台北套房: [listHtml(2, [suite('800001', ['可開伙']), suite('800002', ['近捷運'])])] } })
+    const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
+    expect(await bySource('800001')).toMatchObject({ matched: true, kind: 'suite' })
+    expect(await bySource('800002')).toMatchObject({ matched: false, rejectReason: '套房不能開伙' })
+    expect(res.pushes).toHaveLength(1)
+    // 下一輪：沒過的那間不會因為「套房沒有格局」每輪重抓詳細頁
+    const again = fake591({ lists: { 台北套房: [listHtml(2, [suite('800001', ['可開伙']), suite('800002', ['近捷運'])])] } })
+    await runCrawl({ db, fetchHtml: again.fetchHtml, now: () => new Date(TPE_10.getTime() + 3600_000) })
+    expect(again.detailCalls()).toEqual([])
   })
 
   it('parse error recorded', async () => {
@@ -346,8 +361,8 @@ describe('runCrawl', () => {
     expect((await runRow(night.runId)).pushedCount).toBe(0)
     const morning = await realRun(TPE_08).run()
     expect(morning.pushes).toHaveLength(1)
-    expect(morning.pushes[0].title).toBe('昨晚有 6 間新的')
-    expect(morning.pushes[0].listingIds).toHaveLength(6)
+    expect(morning.pushes[0].title).toBe('昨晚有 13 間新的')
+    expect(morning.pushes[0].listingIds).toHaveLength(13)
   })
 
   it('held listing that dropped off the list ages out (no subscribers ever)', async () => {

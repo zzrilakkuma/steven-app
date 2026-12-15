@@ -28,6 +28,7 @@ export function row(
     floor_name: o.floor ?? '3F/7F',
     area: o.area ?? 12,
     layoutStr: o.layout ?? '1房1廳',
+    kind: 1,
     address: o.address ?? `汐止區-測試路${id}巷`,
     regionid: section === 27 ? 3 : 1,
     sectionid: section,

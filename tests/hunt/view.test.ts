@@ -5,7 +5,7 @@ const dayStart = new Date('2026-12-15T00:00:00Z')
 const base = {
   id: 1, sourceId: 's1', placeId: 9, title: 't', url: 'u', price: 17200, priceText: '17200', extraFee: null,
   extraFeeText: null, priceContainText: null, floorText: '3F/7F', areaPing: '10.20', layoutText: '1房1廳',
-  address: null, regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
+  address: null, kind: 'whole', regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
   metroName: '南港', metroMeters: 450, lat: null, lng: null, elevator: null, genderRestriction: null,
   matched: true, rejectReason: null, detailFailCount: 0, goneStrikes: 0, outOfCriteria: false, isRepost: false,
   firstSeenAt: dayStart, lastSeenAt: dayStart, matchedAt: dayStart, notifiedAt: null, rematchNotifiedAt: null,
@@ -15,6 +15,12 @@ const v = (o: Partial<ListingRow> = {}, mark: MarkRow | null = null, isRepost = 
   toRowView({ ...base, ...o }, mark, { dayStart, isRepost })
 
 describe('toRowView', () => {
+  it('a suite has no layout on 591, so the row says 獨立套房', () => {
+    const suite = { ...base, kind: 'suite', layoutText: '' } as unknown as ListingRow
+    expect(toRowView(suite, null, { dayStart, isRepost: false }).layoutText).toBe('獨立套房')
+    expect(toRowView(base as unknown as ListingRow, null, { dayStart, isRepost: false }).layoutText).toBe('1房1廳')
+  })
+
   it('formats basics', () => {
     const r = v()
     expect(r.priceText).toBe('17,200')

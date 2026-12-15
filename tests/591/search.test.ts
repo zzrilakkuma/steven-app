@@ -13,8 +13,18 @@ describe('listUrl', () => {
     expect(url.startsWith('https://rent.591.com.tw/list?')).toBe(true)
     for (const part of [
       'region=1', 'section=4,7,11', 'kind=1', 'layout=1,2,3,4', 'price=0_18000',
-      'acreage=10_', 'other=rental-subsidy', 'sort=posttime_desc', 'page=2',
+      'acreage=10_', 'sort=posttime_desc', 'page=2',
     ]) expect(url).toContain(part)
+    expect(url).not.toContain('rental-subsidy')
+  })
+
+  it('每個地區各搜一次整層住家和獨立套房，套房不帶格局', () => {
+    expect(SEARCH_GROUPS.map((g) => `${g.region}/${g.kind}`).sort()).toEqual(['1/1', '1/2', '3/1', '3/2'])
+    const suites = listUrl(SEARCH_GROUPS.find((g) => g.name === '台北套房')!, 1)
+    expect(suites).toContain('kind=2')
+    expect(suites).not.toContain('layout=')
+    expect(suites).toContain('price=0_18000')
+    expect(suites).toContain('acreage=10_')
   })
 
   it('汐止是 region 3、section 27', () => {

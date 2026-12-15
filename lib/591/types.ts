@@ -1,3 +1,5 @@
+export type ListingKind = 'whole' | 'suite' | 'other'
+
 export type ListItem = {
   sourceId: string
   title: string
@@ -10,6 +12,8 @@ export type ListItem = {
   floorText: string
   areaPing: number | null
   layoutText: string
+  /** 591 的 kind：1 整層住家、2 獨立套房；其他（分租、雅房…）都是 other。 */
+  kind: ListingKind
   address: string
   regionId: number
   sectionId: number

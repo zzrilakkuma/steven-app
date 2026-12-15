@@ -34,6 +34,7 @@ Designer: none
 | 2026-12-15 | fix | 「今天」改看符合時間與推播送出時間中較晚的那個（原本只看符合時間）：`docs/superpowers/specs/2026-12-11-steven-app-rental-design.md` 第 192 行；`EXPERIENCE_MAP.md` › Feature Registry › 之前 的「一天從 08:00 算起」不變 | Steven 回報點開新物件推播後小報上看不到那間：保留到後來才推的物件被算進「之前」，夜間整合推播每天都會遇到 | PM in the conversation（回報問題）；unconfirmed（修法） |
 | 2026-12-15 | build | 記帳「這個月」（`/ledger`）與底部導覽做好（找房、記帳兩項）：`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry。agent 自己決定的項目：三個切換（這個月、走勢、固定支出）只剩一個，不放單段切換，等走勢做好再放；月份、結帳狀態與三行總額合成頂端一塊白面，不讓數字壓在圓點上；每組永遠列出（包含空的），每組底下有「加一個」；負債各組標題寫「負債・貸款」等；總額用「比上次 +12,340」，沒變寫「比上次 0」；沒有帳戶時不顯示三行總額；「結好了」放在頁尾、結好後隱藏；除了改金額、拿掉、結好了，「加一個」也附復原；「沒變」不附復原；只在最新的月份拿掉帳戶才封存；底部導覽高 64 加安全區，目前項用 primary；`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月的讀取失敗沒有專用畫面 | 記帳規格第 6、10 節；`DESIGN_DIRECTION.md` 原則 2（數字在純白面）、原則 3（先做再復原）、原則 4（安靜） | spec 2026-12-11；unconfirmed by PM |
 | 2026-12-15 | build | 記帳「走勢」（`/ledger/trend`）、「固定支出」（`/ledger/monthly`）與頂端三段切換做好：`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry、Screens And States。agent 自己決定的項目：過去的月份頂端切換標在「走勢」、左上返回固定連到走勢；折線圖用 primary 線、outline-variant 格線、系統字刻度，橫軸照實際月份、空檔不畫點、超過 24 個點只留最後一個點；「不付了」寫這個月為結束月，照規格寫這個月；因為結束月當月仍計入，所以這個月的總額不變、下個月起才進已結束，列上標「這個月是最後一次」並多一個「還是要付」；改過金額留下的舊金額不算已結束，只在新列小字寫「之前 99」；同組由大到小排；已結束的一組用既有的變淡 token，沒有動作；空狀態句放在白面上；撤銷「加一個」與改金額時會刪掉該動作自己新增的那一列；三個畫面共用 `app/ledger/layout.tsx` 的復原小條與底部導覽 | 記帳規格第 10 節；`DESIGN_DIRECTION.md` 原則 2（數字在純白面）、3（先做再復原）、4（安靜） | spec 2026-12-11；unconfirmed by PM |
+| 2026-12-15 | build | 找房條件放寬：不再要求「租金補貼」標記；獨立套房可開伙的也收，列上格局的位置寫「獨立套房」，設定頁的找房條件跟著改：`PRODUCT_BRIEF.md` › Search Criteria（類型與格局、租補） | 照原條件 591 上只有 3 間符合，Steven 覺得太少 | PM in the conversation（兩項條件）；unconfirmed（列上「獨立套房」的寫法，照原則 5 用 591 的類型名稱） |
 
 ## Open Questions（待確認）
 
@@ -47,6 +48,7 @@ Designer: none
 | 2026-12-15 | 設定與開始用做出來時 agent 自己決定的 5 項還沒確認（見同日 build 紀錄）；另外 App 圖示（白底圓點＋primary 圓裡的白色小屋）要在 iPhone 主畫面上看過 | `EXPERIENCE_MAP.md` › Screens And States › 設定、首次開啟引導；`DESIGN_DIRECTION.md` › Motion › 設定頁開關切換 | PM |
 | 2026-12-15 | 登入改 passkey 時 agent 自己決定的 4 項還沒確認：第一把 passkey 用原本的密碼把關（不是一次性設定碼）、建好後直接登入、登入頁不自動跳出 passkey 視窗要按按鈕、兩頁的文案與錯誤說法 | `EXPERIENCE_MAP.md` › Feature Registry › 設定 passkey；Screens And States › 登入、設定 passkey | PM |
 | 2026-12-15 | 走勢與固定支出做出來時 agent 自己決定的項目還沒確認（見同日 build 紀錄）：過去月份的切換標在走勢、「不付了」這個月仍計入、舊金額只留小字「之前」、已結束的一組變淡到 0.45（對比偏低） | `EXPERIENCE_MAP.md` › Screens And States › 記帳：走勢、某個月的快照、固定支出 | PM |
+| 2026-12-15 | 獨立套房在列上沒有格局，先在格局的位置寫 591 的類型名稱「獨立套房」，沒有另外做標籤 | `lib/hunt/view.ts` › toRowView；`PRODUCT_BRIEF.md` › Search Criteria › 類型與格局 | PM |
 
 ## Resolved Questions（已解決）
 

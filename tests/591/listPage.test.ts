@@ -83,6 +83,18 @@ describe('parseListPage structure checks (synthetic HTML)', () => {
     expect(parseListPage(withList({ total: 0, dataList: [] }))).toEqual({ total: 0, items: [] })
   })
 
+  it('skips the short ad card in topDataList but keeps full-shape top rows', () => {
+    // 2026-12-15 實測：置頂的廣告卡沒有 regionid/sectionid，同一間也在 dataList 裡
+    const ad = { id: 7, price: '9,000', title: '廣告卡', address: '信義區-中坡南路' }
+    const html = withList({ total: 2, topDataList: [ad, row({ id: 5 })], dataList: [row({ id: 7 }), row({ id: 8 })] })
+    expect(parseListPage(html).items.map((i) => i.sourceId)).toEqual(['5', '7', '8'])
+  })
+
+  it('reads kind: 1 whole, 2 suite, anything else other', () => {
+    const html = withList({ total: 3, dataList: [row({ id: 1, kind: 1 }), row({ id: 2, kind: 2 }), row({ id: 3, kind: 3 })] })
+    expect(parseListPage(html).items.map((i) => i.kind)).toEqual(['whole', 'suite', 'other'])
+  })
+
   it('throws naming the row index and field when a row misses its id', () => {
     const html = withList({ total: 2, dataList: [row(), row({ id: undefined })] })
     expect(() => parseListPage(html)).toThrow(/第 1 筆.*id/)

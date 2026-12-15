@@ -5,8 +5,7 @@ const yuan = (n: number) => n.toLocaleString('en-US')
 const km = (m: number) => `${m / 1000} 公里`
 
 export const CRITERIA_ROWS: readonly [label: string, rule: string][] = [
-  ['類型與格局', '整層住家；1房1廳，或 2房以上；1房0廳、套房、雅房、分租不收'],
-  ['租補', '必須有 591「租金補貼」標記'],
+  ['類型與格局', '整層住家：1房1廳，或 2房以上；獨立套房：可開伙才收；1房0廳、雅房、分租不收'],
   ['租金', `租金本身 ≤ ${yuan(PRICE_MAX)} 元/月`],
   ['坪數', `≥ ${AREA_MIN}坪`],
   ['地區', `台北市南港、松山、信義；新北汐止只收汐科站 ${km(XIZHI_RADIUS_M)}內`],

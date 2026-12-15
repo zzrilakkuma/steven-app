@@ -43,6 +43,13 @@
       "when": 1797318886521,
       "tag": "0005_shiny_iron_monger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797325256868,
+      "tag": "0006_flawless_kinsey_walden",
+      "breakpoints": true
     }
   ]
 }

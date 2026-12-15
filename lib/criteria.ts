@@ -44,14 +44,20 @@ function layoutVerdict(text: string): Verdict {
   return no('格局看不出房數')
 }
 
+/** 整層住家看格局；獨立套房沒有格局，改看能不能開伙。 */
+function kindVerdict(item: ListItem): Verdict {
+  if (item.kind === 'whole') return layoutVerdict(item.layoutText)
+  if (item.kind === 'suite') return item.tags.includes('可開伙') ? OK : no('套房不能開伙')
+  return no('不是整層住家或獨立套房')
+}
+
 export function listStage(item: ListItem): Verdict {
-  const layout = layoutVerdict(item.layoutText)
-  if (!layout.ok) return layout
+  const kind = kindVerdict(item)
+  if (!kind.ok) return kind
   if (item.price === null) return no('看不出租金')
   if (item.price > PRICE_MAX) return no('租金超過 18,000')
   if (item.areaPing === null) return no('看不出坪數')
   if (item.areaPing < AREA_MIN) return no('不到 10 坪')
-  if (!item.tags.includes('租金補貼')) return no('沒有租金補貼標記')
   if (!TAIPEI_SECTIONS.includes(item.sectionId) && item.sectionId !== XIZHI_SECTION)
     return no('不在指定地區')
   return OK
