@@ -1,0 +1,1 @@
+ALTER TABLE "listings" ADD COLUMN "gone_strikes" integer DEFAULT 0 NOT NULL;

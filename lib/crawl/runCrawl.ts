@@ -252,7 +252,9 @@ async function crawlGroup(run: Run, group: (typeof SEARCH_GROUPS)[number]) {
   }
 }
 
-/** 收藏 place 的最新一筆刊登若未下架，抓詳細頁；只有 gone=true 才記下架。 */
+const GONE_STRIKES_TO_DELIST = 2
+
+/** 收藏 place 的最新一筆刊登若未下架，抓詳細頁；連續 GONE_STRIKES_TO_DELIST 輪 gone=true 才記下架（維護頁或暫時性錯誤頁可能誤判，寧可漏推）。 */
 async function checkFavorites(run: Run) {
   const { db } = run.deps
   const favs = await db.select({ placeId: listingMarks.placeId }).from(listingMarks).where(eq(listingMarks.status, 'favorite'))
@@ -272,8 +274,16 @@ async function checkFavorites(run: Run) {
       run.notes.push(`收藏 ${latest.sourceId} 下架檢查失敗，略過：${message(e)}`)
       continue
     }
-    if (!gone) continue
-    await db.update(listings).set({ delistedAt: run.now }).where(eq(listings.id, latest.id))
+    if (!gone) {
+      if (latest.goneStrikes > 0) await db.update(listings).set({ goneStrikes: 0 }).where(eq(listings.id, latest.id))
+      continue
+    }
+    const strikes = latest.goneStrikes + 1
+    if (strikes < GONE_STRIKES_TO_DELIST) {
+      await db.update(listings).set({ goneStrikes: strikes }).where(eq(listings.id, latest.id))
+      continue
+    }
+    await db.update(listings).set({ goneStrikes: strikes, delistedAt: run.now }).where(eq(listings.id, latest.id))
     if (!latest.delistedNotifiedAt) run.fresh.push({ kind: 'delisted', listingId: latest.id, summary: summary(latest) })
   }
 }

@@ -179,6 +179,7 @@ describe('runCrawl', () => {
     const fav = await bySource('22482753')
     await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
 
+    await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run() // 第 1 輪只記一次
     const second = await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
     expect(second.status).toBe('ok')
     expect((await bySource('22482753')).delistedAt).not.toBeNull()
@@ -190,6 +191,30 @@ describe('runCrawl', () => {
     const { f, run } = realRun(TPE_10, { '22482753': fixture('detail-gone') })
     expect((await run()).pushes).toEqual([])
     expect(f.detailCalls()).toEqual([]) // 已下架的收藏不再查
+  })
+
+  it('a favorite is marked delisted only after two consecutive gone pages', async () => {
+    const first = await realRun().run()
+    await markNotified(db, ids(first.pushes), 'new', TPE_10)
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    const r1 = await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
+    expect(await bySource('22482753')).toMatchObject({ delistedAt: null, goneStrikes: 1 })
+    expect(r1.pushes).toEqual([])
+    const r2 = await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
+    expect((await bySource('22482753')).delistedAt).not.toBeNull()
+    expect(r2.pushes).toEqual([expect.objectContaining({ title: '收藏的物件下架了', listingIds: [fav.id] })])
+  })
+
+  it('a gone page followed by a normal page resets the strike count', async () => {
+    await realRun().run()
+    const fav = await bySource('22482753')
+    await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
+    await realRun().run()
+    expect((await bySource('22482753')).goneStrikes).toBe(0)
+    await realRun(TPE_10, { '22482753': fixture('detail-gone') }).run()
+    expect(await bySource('22482753')).toMatchObject({ delistedAt: null, goneStrikes: 1 })
   })
 
   it('favorite still listed is not marked delisted', async () => {
@@ -217,6 +242,7 @@ describe('runCrawl', () => {
     await markNotified(db, ids(first.pushes), 'new', TPE_10)
     const fav = await bySource('22482753')
     await db.insert(listingMarks).values({ placeId: fav.placeId!, status: 'favorite' })
+    await realRun(TPE_02, { '22482753': fixture('detail-gone') }).run()
     const night = await realRun(TPE_02, { '22482753': fixture('detail-gone') }).run()
     expect(night.pushes).toEqual([])
     const morning = await realRun(TPE_08).run()
