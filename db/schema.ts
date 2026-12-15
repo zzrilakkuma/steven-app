@@ -53,6 +53,7 @@ export const listings = pgTable(
     genderRestriction: text('gender_restriction'),
     matched: boolean('matched').notNull().default(false),
     rejectReason: text('reject_reason'),
+    detailFailCount: integer('detail_fail_count').notNull().default(0),
     outOfCriteria: boolean('out_of_criteria').notNull().default(false),
     isRepost: boolean('is_repost').notNull().default(false),
     firstSeenAt: ts('first_seen_at').notNull().defaultNow(),

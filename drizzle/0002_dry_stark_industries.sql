@@ -1,0 +1,1 @@
+ALTER TABLE "listings" ADD COLUMN "detail_fail_count" integer DEFAULT 0 NOT NULL;

@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm'
 import { freshTestDb } from '../db/setup'
 import { crawlRuns, listingMarks, listings, places, priceHistory, settings } from '@/db/schema'
 import { listUrl, SEARCH_GROUPS } from '@/lib/591/search'
-import { markNotified, runCrawl } from '@/lib/crawl/runCrawl'
+import { DETAIL_GIVE_UP_AFTER, DETAIL_GIVE_UP_REASON, markNotified, runCrawl } from '@/lib/crawl/runCrawl'
 import type { Db } from '@/db/client'
 import {
   defaultCoords, detailHtml, fake591, fixture, listHtml, REAL_DETAILS, REAL_LISTS, row, TPE_02, TPE_08, TPE_10,
@@ -367,5 +367,53 @@ describe('runCrawl', () => {
     const res = await runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 })
     expect(res.status).toBe('blocked')
     expect((await allListings()).map((l) => l.sourceId)).toEqual(['900001', '900002', '900003', '900004'])
+  })
+  describe('per-listing detail retry cap', () => {
+    const bad = '<html><body>x</body></html>'
+    const crawl = (lists: NonNullable<Parameters<typeof fake591>[0]>['lists'], details: Record<string, string>) => {
+      const f = fake591({ lists, details })
+      return runCrawl({ db, fetchHtml: f.fetchHtml, now: () => TPE_10 }).then((res) => ({ res, f }))
+    }
+
+    it('a listing whose detail page keeps failing does not mark later runs as blocked', async () => {
+      const lists = { 汐止: [listHtml(3, [row('900001'), row('900002'), row('900003')])] }
+      const details = { '900001': bad }
+      for (let n = 1; n <= DETAIL_GIVE_UP_AFTER; n++) {
+        const { res } = await crawl(lists, details)
+        expect(res.status).toBe('ok')
+        expect((await bySource('900001')).detailFailCount).toBe(n)
+      }
+      expect(await bySource('900001')).toMatchObject({
+        matched: false, rejectReason: DETAIL_GIVE_UP_REASON, detailFailCount: DETAIL_GIVE_UP_AFTER,
+      })
+      const { res, f } = await crawl(lists, details)
+      expect(res.status).toBe('ok')
+      expect(f.detailCalls()).not.toContain('https://rent.591.com.tw/900001')
+      expect((await bySource('900001')).detailFailCount).toBe(DETAIL_GIVE_UP_AFTER)
+    })
+
+    it('two brand-new listings failing back to back still stop the run as blocked', async () => {
+      const lists = { 汐止: [listHtml(2, [row('900001'), row('900002')])] }
+      const { res } = await crawl(lists, { '900001': bad, '900002': bad })
+      expect(res.status).toBe('blocked')
+    })
+
+    it('a successful detail fetch resets detail_fail_count to 0', async () => {
+      const lists = { 汐止: [listHtml(1, [row('900001')])] }
+      await crawl(lists, { '900001': bad })
+      expect((await bySource('900001')).detailFailCount).toBe(1)
+      await crawl(lists, {})
+      expect(await bySource('900001')).toMatchObject({ matched: true, detailFailCount: 0 })
+    })
+
+    it('a given-up listing gets one fresh chance after its list data leaves and re-enters the criteria', async () => {
+      const lists = { 汐止: [listHtml(1, [row('900001')])] }
+      for (let n = 0; n < DETAIL_GIVE_UP_AFTER; n++) await crawl(lists, { '900001': bad })
+      await crawl({ 汐止: [listHtml(1, [row('900001', { price: '30,000' })])] }, { '900001': bad })
+      expect((await bySource('900001')).rejectReason).not.toBe(DETAIL_GIVE_UP_REASON)
+      const { f } = await crawl(lists, {})
+      expect(f.detailCalls()).toContain('https://rent.591.com.tw/900001')
+      expect(await bySource('900001')).toMatchObject({ matched: true, detailFailCount: 0 })
+    })
   })
 })

@@ -13,6 +13,8 @@ export type CrawlDeps = { db: Db; fetchHtml: (url: string) => Promise<string>; n
 export type CrawlResult = { status: 'ok' | 'blocked' | 'error' | 'paused'; pushes: PushMessage[]; runId: number }
 
 export const DETAIL_RETRY_REASON = '詳細頁抓不到，下輪重試'
+export const DETAIL_GIVE_UP_REASON = '詳細頁一直抓不到，不再重試'
+export const DETAIL_GIVE_UP_AFTER = 3
 const DEFAULT_MAX_PAGES = 10
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -83,25 +85,31 @@ function rowAsItem(r: ListingRow): ListItem {
   }
 }
 
-type Judged = { ok: false; note: string } | { ok: true; detail: ListingDetail; verdict: Verdict }
+type Judged = { ok: false; note: string; fetchFailed: boolean } | { ok: true; detail: ListingDetail; verdict: Verdict }
 
-/** 抓詳細頁並跑詳細階段。BlockedError 往外丟（整輪停）；其他失敗回 ok:false（本輪記成下輪重試）。 */
-async function judgeDetail(run: Run, item: ListItem): Promise<Judged> {
+/**
+ * 抓詳細頁並跑詳細階段。BlockedError 往外丟（整輪停）；其他失敗回 ok:false（本輪記成下輪重試）。
+ * priorFails 是這間之前已失敗的次數：只有從沒失敗過的（0）才計入本輪被擋判斷，
+ * 免得一間一直壞掉的頁面每小時都把整輪誤判成被擋。
+ */
+async function judgeDetail(run: Run, item: ListItem, priorFails: number): Promise<Judged> {
   let detail: ListingDetail
   try {
     detail = parseDetailPage(await run.deps.fetchHtml(item.url))
   } catch (e) {
     if (e instanceof BlockedError) throw e
     // 詳細頁出驗證碼只會表現成解析失敗：連續或累積失敗太多就視為被擋，整輪停
-    run.detailFailures++
-    run.detailStreak++
-    if (run.detailFailures >= MAX_DETAIL_FAILURES || run.detailStreak >= MAX_DETAIL_STREAK)
-      throw new BlockedError('連續詳細頁解析失敗，疑似被擋')
-    return { ok: false, note: `詳細頁 ${item.sourceId} 抓取或解析失敗：${message(e)}` }
+    if (priorFails === 0) {
+      run.detailFailures++
+      run.detailStreak++
+      if (run.detailFailures >= MAX_DETAIL_FAILURES || run.detailStreak >= MAX_DETAIL_STREAK)
+        throw new BlockedError('連續詳細頁解析失敗，疑似被擋')
+    }
+    return { ok: false, fetchFailed: true, note: `詳細頁 ${item.sourceId} 抓取或解析失敗：${message(e)}` }
   }
-  run.detailStreak = 0
+  if (priorFails === 0) run.detailStreak = 0
   // 列表上還在、詳細頁卻說下架：不確定，下輪再看
-  if (detail.gone) return { ok: false, note: `詳細頁 ${item.sourceId} 顯示下架但仍在列表上` }
+  if (detail.gone) return { ok: false, fetchFailed: false, note: `詳細頁 ${item.sourceId} 顯示下架但仍在列表上` }
   return { ok: true, detail, verdict: detailStage(item, detail) }
 }
 
@@ -127,12 +135,18 @@ async function resolvePlace(tx: Tx, item: ListItem, d: ListingDetail): Promise<{
   return { placeId: p.id, isRepost: false }
 }
 
+/** 抓取失敗累計次數與對應的未符合原因；累積到上限就放棄，不再重試。 */
+function failFields(priorFails: number) {
+  const detailFailCount = priorFails + 1
+  return { detailFailCount, rejectReason: detailFailCount >= DETAIL_GIVE_UP_AFTER ? DETAIL_GIVE_UP_REASON : DETAIL_RETRY_REASON }
+}
+
 const matchFields = (v: Verdict, now: Date) =>
   v.ok ? { matched: true, rejectReason: null, matchedAt: now } : { matched: false, rejectReason: v.reason }
 
 async function processNew(run: Run, item: ListItem, verdict: Verdict) {
   const { db } = run.deps
-  const judged = verdict.ok ? await judgeDetail(run, item) : null
+  const judged = verdict.ok ? await judgeDetail(run, item, 0) : null
   const metro = item.surrounding.kind === 'metro' && item.surrounding.name
     ? { metroName: item.surrounding.name, metroMeters: item.surrounding.meters == null ? null : Math.round(item.surrounding.meters) }
     : {}
@@ -146,7 +160,8 @@ async function processNew(run: Run, item: ListItem, verdict: Verdict) {
     }
     let isRepost = false
     if (!verdict.ok) values = { ...values, matched: false, rejectReason: verdict.reason }
-    else if (!judged!.ok) values = { ...values, matched: false, rejectReason: DETAIL_RETRY_REASON }
+    else if (!judged!.ok)
+      values = { ...values, matched: false, ...(judged!.fetchFailed ? failFields(0) : { rejectReason: DETAIL_RETRY_REASON }) }
     else {
       const place = await resolvePlace(tx, item, judged!.detail)
       isRepost = place.isRepost
@@ -168,11 +183,12 @@ async function processKnown(run: Run, item: ListItem, verdict: Verdict, existing
   const { db } = run.deps
   // rematch 候選：原本不符合、這次列表過，而且上次是「列表階段沒過」或「詳細頁沒抓到」。
   // 詳細階段已判不符合的（太遠、限女…）不每輪重抓詳細頁。
+  // 已放棄的（DETAIL_GIVE_UP_REASON）不是候選，除非列表資料變過（上次列表階段沒過）才再給一次機會、計數歸零。
+  const listChanged = !listStage(rowAsItem(existing)).ok
   const candidate =
-    !existing.matched &&
-    verdict.ok &&
-    (existing.rejectReason === DETAIL_RETRY_REASON || !listStage(rowAsItem(existing)).ok)
-  const judged = candidate ? await judgeDetail(run, item) : null
+    !existing.matched && verdict.ok && (existing.rejectReason === DETAIL_RETRY_REASON || listChanged)
+  const priorFails = listChanged ? 0 : existing.detailFailCount
+  const judged = candidate ? await judgeDetail(run, item, priorFails) : null
 
   const { event, nowMatched } = await db.transaction(async (tx) => {
     let values: Partial<typeof listings.$inferInsert> = listFields(item, run.now)
@@ -180,12 +196,15 @@ async function processKnown(run: Run, item: ListItem, verdict: Verdict, existing
     let nowMatched = false
     if (existing.matched) values.outOfCriteria = !verdict.ok
     else if (!verdict.ok) values.rejectReason = verdict.reason
-    else if (judged && !judged.ok) values.rejectReason = DETAIL_RETRY_REASON
+    else if (judged && !judged.ok) {
+      if (judged.fetchFailed) Object.assign(values, failFields(priorFails))
+      else Object.assign(values, { rejectReason: DETAIL_RETRY_REASON, detailFailCount: priorFails })
+    }
     else if (judged && judged.ok) {
       const place = existing.placeId
         ? { placeId: existing.placeId, isRepost: existing.isRepost }
         : await resolvePlace(tx, item, judged.detail)
-      values = { ...values, ...detailFields(judged.detail, item), ...place, ...matchFields(judged.verdict, run.now) }
+      values = { ...values, ...detailFields(judged.detail, item), ...place, ...matchFields(judged.verdict, run.now), detailFailCount: 0 }
       if (judged.verdict.ok) {
         nowMatched = true
         if (!place.isRepost) {
