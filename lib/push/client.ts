@@ -60,14 +60,29 @@ export async function subscribe(vapidPublicKey: string): Promise<SubscribeResult
   }
 }
 
-/** 關掉這台：瀏覽器退訂，並刪掉資料庫裡這台的訂閱。 */
+/** 關掉這台：先刪掉資料庫裡這台的訂閱，成功了才讓瀏覽器退訂（失敗時兩邊都還在，可以再試）。 */
 export async function unsubscribe(): Promise<boolean> {
   try {
     const sub = await currentSubscription()
     if (!sub) return true
-    const { endpoint } = sub
+    if (!(await unsubscribeAction(sub.endpoint)).ok) return false
     await sub.unsubscribe()
-    return (await unsubscribeAction(endpoint)).ok
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 瀏覽器有訂閱、權限也還在時，把訂閱再送一次給伺服器（upsert，重送無害）。
+ * 伺服器可能因為 404/410 清掉過這一列；重送後推播就恢復。失敗不出聲。
+ */
+export async function resyncSubscription(): Promise<boolean> {
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted') return false
+    const sub = await currentSubscription()
+    if (!sub) return false
+    return (await subscribeAction(sub.toJSON())).ok
   } catch {
     return false
   }

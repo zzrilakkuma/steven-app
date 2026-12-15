@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { currentSubscription, permission, subscribe, unsubscribe } from '@/lib/push/client'
+import { currentSubscription, permission, resyncSubscription, subscribe, unsubscribe } from '@/lib/push/client'
 import styles from '../settings.module.css'
 import Switch from './Switch'
 
@@ -26,7 +26,12 @@ export default function PushToggle({ vapidPublicKey }: { vapidPublicKey: string 
     if (p === 'unsupported' || !vapidPublicKey) return setState('unsupported')
     if (p === 'denied') return setState('denied')
     currentSubscription().then(
-      (sub) => setState(sub && p === 'granted' ? 'on' : 'off'),
+      (sub) => {
+        const on = !!sub && p === 'granted'
+        setState(on ? 'on' : 'off')
+        // 伺服器可能清掉過這台（410）：顯示「開」的同時把訂閱再存一次
+        if (on) void resyncSubscription()
+      },
       () => setState('off'),
     )
   }, [vapidPublicKey])

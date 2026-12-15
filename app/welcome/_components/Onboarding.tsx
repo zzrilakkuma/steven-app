@@ -120,7 +120,7 @@ export default function Onboarding({ vapidPublicKey }: { vapidPublicKey: string 
         <>
           <section className={styles.sheet}>
             <div className={styles.intro}>
-              <p className={styles.lead}>沒關係，之後可以在設定裡打開</p>
+              <p className={styles.lead}>沒關係，之後可以在設定裡打開。</p>
             </div>
           </section>
           <div className={styles.actions}>{toBoard}</div>

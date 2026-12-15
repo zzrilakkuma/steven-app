@@ -40,18 +40,24 @@ self.addEventListener('notificationclick', (event) => {
   const url = sameOriginUrl(event.notification.data && event.notification.data.url)
   event.waitUntil(
     (async () => {
-      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      const win = wins.find((w) => new URL(w.url).origin === self.location.origin)
-      if (win) {
-        await win.focus()
-        try {
-          await win.navigate(url)
+      try {
+        // 只拿受這個 service worker 控制的視窗：未受控的視窗 navigate 會 throw
+        const wins = await self.clients.matchAll({ type: 'window' })
+        const win = wins.find((w) => new URL(w.url).origin === self.location.origin)
+        if (win) {
+          // 先 navigate 再 focus：先 focus 會用掉這次點擊給的開窗權限，navigate 失敗時就開不了新視窗
+          const navigated = await win.navigate(url)
+          await (navigated || win).focus()
           return
-        } catch {
-          // 這個視窗不受 service worker 控制時 navigate 會失敗，改開新的
         }
+      } catch {
+        // navigate 或 focus 失敗：直接開新視窗，不先 focus
       }
-      await self.clients.openWindow(url)
+      try {
+        await self.clients.openWindow(url)
+      } catch {
+        // 開不了就算了：通知已經關掉，不讓一次失敗把 handler 弄壞
+      }
     })(),
   )
 })

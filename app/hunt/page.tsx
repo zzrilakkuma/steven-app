@@ -8,6 +8,7 @@ import { CompareProvider } from './_components/CompareBar'
 import FocusScroll from './_components/FocusScroll'
 import Group from './_components/Group'
 import Masthead from './_components/Masthead'
+import PushResync from './_components/PushResync'
 import TabSwitch from './_components/TabSwitch'
 import { UndoProvider } from './_components/UndoBar'
 import WelcomeGate from './_components/WelcomeGate'
@@ -65,6 +66,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
   return (
     <UndoProvider>
       <WelcomeGate />
+      <PushResync />
       <div className={`${styles.page} ${tab === 'favorites' ? styles.pageWithBar : ''}`}>
         <Masthead
           tab={tab}
