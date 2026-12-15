@@ -33,8 +33,7 @@ const LINES: Line[] = [
     cell: (r) =>
       r.priceText ? (
         <span className={styles.rent}>
-          {r.priceText}
-          <span className={styles.unit}> 元/月</span>
+          {r.priceText} <span className={styles.unit}>元/月</span>
         </span>
       ) : (
         DASH
@@ -47,8 +46,7 @@ const LINES: Line[] = [
       r.totalText ? (
         <>
           <span className={styles.rent}>
-            {r.totalText}
-            <span className={styles.unit}> 元/月</span>
+            {r.totalText} <span className={styles.unit}>元/月</span>
           </span>
           {r.overBudget && (
             <span className={styles.over}>
