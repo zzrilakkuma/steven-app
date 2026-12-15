@@ -1,0 +1,81 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xl);
+  padding-top: var(--md-sys-spacing-2xl);
+}
+
+.title {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-sm);
+}
+
+.field {
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-sys-spacing-md);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: var(--md-sys-typescale-title-medium-size);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+}
+
+.field[aria-invalid='true'] {
+  border-color: var(--md-sys-color-error);
+}
+
+.error {
+  min-height: var(--md-sys-typescale-body-medium-line-height);
+  color: var(--md-sys-color-error);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.button {
+  position: relative;
+  overflow: hidden;
+  min-height: var(--md-comp-touch-target);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: inherit;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 按下回饋：疊一層 on-primary 狀態層，short3 */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--md-sys-color-on-primary);
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+}
+
+.button:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: default;
+}

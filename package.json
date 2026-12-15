@@ -13,7 +13,8 @@
     "db:migrate": "drizzle-kit migrate",
     "font:subset": "tsx scripts/subset-font.ts",
     "seed:dev": "tsx scripts/seed-dev.ts",
-    "shots": "tsx scripts/screenshots.ts"
+    "shots": "tsx scripts/screenshots.ts",
+    "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.20",
