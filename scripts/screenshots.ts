@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { addVirtualAuthenticator, registerPasskey } from './passkeyLogin'
 
 const ENV_LOCAL = path.resolve(__dirname, '../.env.local')
 if (existsSync(ENV_LOCAL)) process.loadEnvFile(ENV_LOCAL)
@@ -32,12 +33,11 @@ async function main() {
   })
   const page = await context.newPage()
 
-  // 登入頁還沒做時直接略過；有了才用 DEV_LOGIN_PASSWORD 登入
-  const loginRes = await page.goto(`${BASE}/login`).catch(() => null)
-  if (loginRes?.status() === 200 && process.env.DEV_LOGIN_PASSWORD) {
-    await page.fill('input[type=password]', process.env.DEV_LOGIN_PASSWORD)
-    await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.keyboard.press('Enter')])
-  }
+  // 用虛擬 passkey 經 /login/setup 登入（需要 DEV_LOGIN_PASSWORD）
+  const password = process.env.DEV_LOGIN_PASSWORD
+  if (!password) throw new Error('DEV_LOGIN_PASSWORD is not set (see .env.example)')
+  await addVirtualAuthenticator(context, page)
+  await registerPasskey(page, BASE, password)
 
   // 預設標記已看過開始用說明（WelcomeGate 才不會轉去 /welcome）；--fresh 保留首次使用的樣子
   if (!fresh) await page.evaluate(() => localStorage.setItem('welcome-done', '1'))
