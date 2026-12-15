@@ -206,6 +206,7 @@
 | 進詳細頁／返回 | continuity | 前進向左滑入，返回向右 | `medium4` / `medium2`, decelerate / accelerate | 淡入淡出 `short4` | unconfirmed |
 | 載入中 | waiting | 300ms 內不顯示；之後顯示與列相同形狀的骨架 | — | 不變 | unconfirmed |
 | 新物件出現 | — | nothing：資料是開 app 時就有的，不做進場動畫 | — | — | confirmed |
+| 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）
 

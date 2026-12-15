@@ -15,3 +15,11 @@ export function dateStamp(now: Date): string {
   const t = new Date(now.getTime() + TZ_OFFSET_MS)
   return `${t.getUTCMonth() + 1}/${t.getUTCDate()}（${WEEKDAYS[t.getUTCDay()]}）${period(taipeiHour(now))}`
 }
+
+/** 設定頁「上次抓 591」：「12/15（二）14:03」，台灣時間。 */
+export function clockStamp(at: Date): string {
+  const t = new Date(at.getTime() + TZ_OFFSET_MS)
+  const hh = String(t.getUTCHours()).padStart(2, '0')
+  const mm = String(t.getUTCMinutes()).padStart(2, '0')
+  return `${t.getUTCMonth() + 1}/${t.getUTCDate()}（${WEEKDAYS[t.getUTCDay()]}）${hh}:${mm}`
+}

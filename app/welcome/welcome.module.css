@@ -1,0 +1,147 @@
+/* 首次引導：一張白面板說明，下面一顆主要按鈕或一個文字按鈕。只用 token。 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xl);
+  padding-top: var(--md-sys-spacing-2xl);
+}
+
+.title {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+/* 說明放在白面板裡，不壓在圓點上；可能兩行，行高 1.6 以上 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.lead {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-comp-note-line-height);
+}
+
+.hint {
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: var(--md-comp-note-line-height);
+}
+
+.steps {
+  list-style: none;
+}
+
+.steps > * + * {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.sheet {
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+}
+
+.sheet > * + * {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-md);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.stepText {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-comp-note-line-height);
+}
+
+/* 手繪感步驟圖：線稍微歪，圓頭 */
+.art {
+  flex: none;
+  width: var(--md-comp-welcome-art-size);
+  height: var(--md-comp-welcome-art-size);
+  fill: none;
+  stroke: var(--md-sys-color-on-surface-variant);
+  stroke-width: var(--md-comp-welcome-art-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xs);
+}
+
+.primary,
+.text {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-sys-spacing-xl);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: inherit;
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: 600;
+}
+
+/* 次要按鈕：白底＋框線，字不落在圓點上（原則 2） */
+.text {
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* 按下回饋：疊一層目前文字色的狀態層，short3 */
+.primary::after,
+.text::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.primary:active::after,
+.text:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled)::after,
+  .text:hover::after {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+
+.primary:focus-visible,
+.text:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: var(--md-comp-focus-ring-width);
+}
+
+.primary:disabled {
+  cursor: default;
+  opacity: var(--md-comp-disabled-opacity);
+}
+

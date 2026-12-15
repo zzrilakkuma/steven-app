@@ -1,0 +1,232 @@
+/* 設定頁：白面板（組的同一種面），列之間 1px 分隔線。只用 token。 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-comp-group-gap);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+  min-height: var(--md-comp-touch-target);
+}
+
+.title {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+.sheet {
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+}
+
+.sheet > * + * {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-sm);
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2xs);
+}
+
+.label {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: var(--md-comp-note-line-height); /* 會折成兩行：中文行高 1.6 以上 */
+}
+
+.value {
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.criteria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.criteriaList {
+  display: grid;
+  grid-template-columns: var(--md-comp-detail-label-width) 1fr;
+  column-gap: var(--md-sys-spacing-sm);
+  row-gap: var(--md-sys-spacing-xs);
+}
+
+.criteriaItem {
+  display: contents;
+}
+
+.criteriaList dt,
+.criteriaList dd {
+  line-height: var(--md-comp-note-line-height);
+}
+
+.criteriaList dt {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 連結列：整列可按，按下回饋 short3 */
+.linkRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+}
+
+.linkRow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.linkRow:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+@media (hover: hover) {
+  .linkRow:hover::after {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+
+.linkRow:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: calc(var(--md-comp-focus-ring-width) * -1);
+}
+
+.chevron {
+  color: var(--md-sys-color-on-surface-variant);
+  transform: scaleX(-1);
+}
+
+/* ── 開關（M3 switch）──────────────────────────────────── */
+
+.switch {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--md-comp-touch-target);
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-sys-spacing-2xs);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.switch[aria-checked='true'] {
+  color: var(--md-sys-color-primary);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.switch:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+@media (hover: hover) {
+  .switch:hover:not(:disabled)::after {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+
+.switch:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: calc(var(--md-comp-focus-ring-width) * -1);
+}
+
+.switch:disabled {
+  cursor: default;
+  opacity: var(--md-comp-disabled-opacity);
+}
+
+.switch:disabled::after {
+  display: none;
+}
+
+.track {
+  position: relative;
+  display: block;
+  width: var(--md-comp-switch-track-width);
+  height: var(--md-comp-switch-track-height);
+  border: var(--md-comp-switch-track-outline-width) solid var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  transition:
+    background-color var(--md-comp-switch-duration) var(--md-comp-switch-easing),
+    border-color var(--md-comp-switch-duration) var(--md-comp-switch-easing);
+}
+
+/* 關：小圓在左；開：大圓在右（M3）。位置用 track 的內框算。 */
+.thumb {
+  --inner-w: calc(var(--md-comp-switch-track-width) - var(--md-comp-switch-track-outline-width) * 2);
+  --inner-h: calc(var(--md-comp-switch-track-height) - var(--md-comp-switch-track-outline-width) * 2);
+  position: absolute;
+  top: 50%;
+  left: calc((var(--inner-h) - var(--md-comp-switch-thumb-size-off)) / 2);
+  width: var(--md-comp-switch-thumb-size-off);
+  height: var(--md-comp-switch-thumb-size-off);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-on-surface-variant);
+  transform: translateY(-50%);
+  transition:
+    left var(--md-comp-switch-duration) var(--md-comp-switch-easing),
+    width var(--md-comp-switch-duration) var(--md-comp-switch-easing),
+    height var(--md-comp-switch-duration) var(--md-comp-switch-easing),
+    background-color var(--md-comp-switch-duration) var(--md-comp-switch-easing);
+}
+
+.switch[aria-checked='true'] .track {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary);
+}
+
+.switch[aria-checked='true'] .thumb {
+  left: calc(var(--inner-w) - (var(--inner-h) + var(--md-comp-switch-thumb-size-on)) / 2);
+  width: var(--md-comp-switch-thumb-size-on);
+  height: var(--md-comp-switch-thumb-size-on);
+  background: var(--md-sys-color-on-primary);
+}

@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest'
-import { dateStamp } from '@/lib/hunt/stamp'
+import { describe, expect, it } from 'vitest'
+import { clockStamp, dateStamp } from '@/lib/hunt/stamp'
 
 // 2026-12-11 是星期五；時間都用 UTC 寫，台灣 = UTC+8
 it.each([
@@ -12,4 +12,11 @@ it.each([
   ['2026-12-12T16:30:00Z', '12/13（日）晚上'], // 00:30
 ])('%s → %s', (iso, text) => {
   expect(dateStamp(new Date(iso))).toBe(text)
+})
+
+describe('clockStamp', () => {
+  it('台灣時間的「12/15（二）14:03」', () => {
+    expect(clockStamp(new Date(Date.UTC(2026, 11, 15, 6, 3)))).toBe('12/15（二）14:03')
+    expect(clockStamp(new Date(Date.UTC(2026, 11, 15, 16, 0)))).toBe('12/16（三）00:00')
+  })
 })

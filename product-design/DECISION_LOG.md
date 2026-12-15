@@ -26,6 +26,7 @@ Designer: none
 | 2026-12-15 | build | 找房小報、之前、收藏做好（今天／之前／收藏切換、收藏與不要附復原、列上打星與備註）：`EXPERIENCE_MAP.md` › Feature Registry、Core Tasks、Screens And States | 計畫 2 Task 6 實作；比較頁留給 Task 7 | plan 2 Task 6 |
 | 2026-12-15 | build | 物件詳細頁與比較頁做好，收藏分頁加勾選：`EXPERIENCE_MAP.md` › Core Tasks（2、3 的 Result）、Feature Registry、Screens And States › 物件詳細頁、比較。agent 自己決定的項目：比較頁欄頭放照片＋兩行標題（連到詳細頁）；比較列只在勾 2–3 間時出現，進場 `short4` decelerate、離場 `short3` accelerate（同復原小條）；勾滿 3 間後其餘勾選框變淡停用，沒有提示文字；詳細頁與比較頁不做換頁動畫（`DESIGN_DIRECTION.md` › Motion 的「進詳細頁／返回」仍是 unconfirmed 草稿）；比較頁「可開伙」未標示寫「沒標示」、電梯寫「不明」；詳細頁電梯只在頂樓加蓋顯示；收藏／不要的 server action 改為 revalidate `/hunt` 整個 layout，詳細頁與比較頁才會看到新的 mark | 計畫 2 Task 7 實作；上述項目文件沒寫到，先照原則 4（安靜）與 5（照 591）決定 | plan 2 Task 7；unconfirmed by PM |
 | 2026-12-15 | build | 詳細頁與比較頁複查後調整：勾選存在網址 `?pick=`（返回與重新整理保留，無效的靜靜丟掉）、比較列與復原小條同時出現時上下疊放、比較頁欄頭加「已下架」、「元/月」放得下就與數字同行：`EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較 | 復原小條會蓋住比較列 5 秒；從比較頁返回勾選會消失；比較時看不出已下架（plan 2 Task 7 review） | plan 2 Task 7 review；unconfirmed by PM |
+| 2026-12-15 | build | 設定與首次開啟引導（開始用）做好，登入標為已做：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 設定、首次開啟引導；開關動效寫在 `DESIGN_DIRECTION.md` › Motion。agent 自己決定的項目：說明句與按鈕放在白面板上、次要按鈕「先不用，直接看」用白底框線、引導每個狀態都能離開、開關存的時候不變淡、App 圖示的圓點照背景斜向格子排 | 計畫 2 Task 8 實作；說明句壓在圓點上不好讀，照原則 2（可愛在旁邊，數字在中間） | plan 2 Task 8；unconfirmed by PM |
 
 ## Open Questions（待確認）
 
@@ -36,6 +37,7 @@ Designer: none
 | 2026-12-11 | 記帳先照草稿：頂端「這個月／走勢／固定支出」切換；走勢與固定支出的 tier；四個畫面的空、載入、錯誤狀態 | EXPERIENCE_MAP.md › Feature Registry（記帳：走勢、固定支出）、Screens And States（記帳 4 個畫面） | PM |
 | 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫；另外，之前分頁的組標題仍顯示今天的 N 間新的 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
 | 2026-12-15 | 詳細頁與比較頁做出來時 agent 自己決定的 5 項還沒確認：比較欄頭放照片＋標題、比較列進出場動效、勾滿 3 間後其餘停用且無提示、詳細頁與比較頁不做換頁動畫、「沒標示」「不明」的寫法 | `EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較；`DESIGN_DIRECTION.md` › Motion | PM |
+| 2026-12-15 | 設定與開始用做出來時 agent 自己決定的 5 項還沒確認（見同日 build 紀錄）；另外 App 圖示（白底圓點＋primary 圓裡的白色小屋）要在 iPhone 主畫面上看過 | `EXPERIENCE_MAP.md` › Screens And States › 設定、首次開啟引導；`DESIGN_DIRECTION.md` › Motion › 設定頁開關切換 | PM |
 
 ## Resolved Questions（已解決）
 

@@ -130,4 +130,18 @@
   --md-comp-compare-cell-padding-horizontal: var(--md-sys-spacing-xs);
   --md-comp-compare-label-padding-horizontal: var(--md-sys-spacing-2xs);
   --md-comp-compare-photo-ratio: 1;
+
+  /* 開關（設定頁）：M3 switch 尺寸；外框用 on-surface-variant（沒有 outline 角色） */
+  --md-comp-switch-track-width: 52px;
+  --md-comp-switch-track-height: 32px;
+  --md-comp-switch-track-outline-width: 2px;
+  --md-comp-switch-thumb-size-off: 16px;
+  --md-comp-switch-thumb-size-on: 24px;
+  --md-comp-switch-duration: var(--md-sys-motion-duration-short3);
+  --md-comp-switch-easing: var(--md-sys-motion-easing-standard);
+  --md-comp-disabled-opacity: 0.38;
+
+  /* 首次引導 */
+  --md-comp-welcome-art-size: 64px;
+  --md-comp-welcome-art-stroke-width: 2.2;
 }

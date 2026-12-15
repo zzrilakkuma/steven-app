@@ -39,7 +39,7 @@ async function main() {
     await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.keyboard.press('Enter')])
   }
 
-  // /welcome 還沒做，預設先標記已看過；--fresh 保留首次使用的樣子
+  // 預設標記已看過開始用說明（WelcomeGate 才不會轉去 /welcome）；--fresh 保留首次使用的樣子
   if (!fresh) await page.evaluate(() => localStorage.setItem('welcome-done', '1'))
 
   for (const p of targets) {

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "crawl": "tsx scripts/crawl.ts",
+    "test-push": "tsx scripts/test-push.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "font:subset": "tsx scripts/subset-font.ts",
