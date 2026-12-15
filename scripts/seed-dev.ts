@@ -3,7 +3,8 @@
 // 絕不讀 DATABASE_URL 來寫入。資料全是虛構的，不含真人姓名或電話。
 import { freshTestDb } from '../tests/db/setup'
 import { huntDayStart } from '@/lib/time'
-import { crawlRuns, listingMarks, listings, places, priceHistory } from '@/db/schema'
+import type { Db } from '@/db/client'
+import { crawlRuns, ledgerAccounts, ledgerBalances, ledgerSnapshots, listingMarks, listings, places, priceHistory } from '@/db/schema'
 
 const HOUR = 3600_000
 const DAY = 24 * HOUR
@@ -41,6 +42,48 @@ const SEEDS: Seed[] = [
   { sourceId: 'seed-3001', title: '南港軟體園區旁套房', price: 14500, floorText: '6F/14F', areaPing: '10.8', layoutText: '1房1廳1衛', address: '南港區經貿二路', sectionId: 11, posterText: '屋主', posterRole: 'owner', metroName: '南港軟體園區站', metroMeters: 350, elevator: true, tags: ['近捷運'], daysAgo: 1, delisted: true, mark: { status: 'favorite', stars: 5, note: '這間最喜歡，已下架' } },
   { sourceId: 'seed-3002', title: '南港老公寓整理過', price: 12000, floorText: '2F/5F', areaPing: '10.5', layoutText: '1房1廳1衛', address: '南港區研究院路', sectionId: 11, posterText: '仲介陳先生', posterRole: 'agent', metroName: '昆陽站', metroMeters: 900, elevator: false, tags: [], daysAgo: 3, mark: { status: 'dismissed' } },
 ]
+
+// 記帳假資料：名稱、金額全是虛構的。三個月（2026/08、10、11），九月跳過；一個封存的帳戶（舊證券戶，十一月沒有了）；
+// 十月、十一月淨值是負的；一個零餘額（零用金）；一個很長的帳戶名稱。十二月沒有資料，「這個月」會從十一月預填。
+// 加 --ledger-empty 就不寫記帳資料，用來看「還沒有帳戶」的畫面。
+type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean }
+const LEDGER_MONTHS = ['2026-08-01', '2026-10-01', '2026-11-01'] as const
+const LEDGER_ACCOUNTS: SeedAccount[] = [
+  { side: 'asset', category: '現金', name: '錢包', amounts: [2900, 3100, 3200] },
+  { side: 'asset', category: '現金', name: '甲銀行活存', amounts: [118000, 131000, 126400] },
+  { side: 'asset', category: '現金', name: '乙銀行薪轉戶', amounts: [64000, 52000, 58900] },
+  { side: 'asset', category: '現金', name: '零用金', amounts: [500, 0, 0] },
+  { side: 'asset', category: '現金', name: '丙銀行外幣綜合存款帳戶（美元與日圓合併計算，不含定存）', amounts: [7600, 8000, 8150] },
+  { side: 'asset', category: '投資', name: '乙證券帳戶', amounts: [190000, 205000, 214000] },
+  { side: 'asset', category: '投資', name: '退休基金', amounts: [150000, 160000, 168500] },
+  { side: 'asset', category: '投資', name: '舊證券戶', amounts: [310000, 40000, null], archived: true },
+  { side: 'asset', category: '應收帳款', name: '借朋友', amounts: [20000, 20000, 20000] },
+  { side: 'asset', category: '加密貨幣', name: '錢包乙', amounts: [28000, 31000, 35780] },
+  { side: 'asset', category: '其他', name: '預付交通卡', amounts: [null, 450, 600] },
+  { side: 'liability', category: '貸款', name: '甲信貸（原貸 600,000）', amounts: [400000, 392000, 380000] },
+  { side: 'liability', category: '貸款', name: '乙信貸', amounts: [null, 430000, 420000] },
+  { side: 'liability', category: '分期', name: '手機分期', amounts: [24000, 21300, 18600] },
+  { side: 'liability', category: '借款', name: '跟家人借', amounts: [90000, 85000, 80000] },
+]
+
+async function seedLedger(db: Db) {
+  const accounts = await db
+    .insert(ledgerAccounts)
+    .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
+    .returning({ id: ledgerAccounts.id })
+  const snapshots = await db
+    .insert(ledgerSnapshots)
+    .values(LEDGER_MONTHS.map((month) => ({ month, closedAt: new Date(`${month.slice(0, 8)}28T10:00:00Z`) })))
+    .returning({ id: ledgerSnapshots.id, month: ledgerSnapshots.month })
+  const rows = LEDGER_MONTHS.flatMap((month, m) => {
+    const snapshotId = snapshots.find((s) => s.month === month)!.id
+    return LEDGER_ACCOUNTS.flatMap((a, i) => {
+      const amount = a.amounts[m]
+      return amount === null ? [] : [{ snapshotId, accountId: accounts[i].id, amount, confirmedAt: new Date(`${month.slice(0, 8)}27T10:00:00Z`) }]
+    })
+  })
+  await db.insert(ledgerBalances).values(rows)
+}
 
 async function main() {
   const { db, close } = await freshTestDb()
@@ -104,8 +147,11 @@ async function main() {
     { startedAt: new Date(now - HOUR), finishedAt: new Date(now - HOUR + 15_000), status: 'error', seen: 0, error: '591 連線逾時（假資料）' },
   ])
 
+  const ledgerEmpty = process.argv.includes('--ledger-empty')
+  if (!ledgerEmpty) await seedLedger(db)
+
   await close()
-  console.log(`seeded ${SEEDS.length} listings into DATABASE_URL_TEST`)
+  console.log(`seeded ${SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)
 }
 
 main().catch((e) => {
