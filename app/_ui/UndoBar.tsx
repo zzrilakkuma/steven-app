@@ -1,19 +1,19 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react'
-import { undoAction } from '../actions'
 import { attempt } from './attempt'
-import type { Mark } from '@/lib/hunt/marks'
-import styles from '../hunt.module.css'
+import styles from './undoBar.module.css'
 
 const SHOW_MS = 5000 // 原則 3：復原小條顯示 5 秒
 export const SAVE_FAILED = '沒存到，再試一次'
 
-type Bar = { id: number; message: string; undo: { placeId: number; prev: Mark } | null }
+/** 復原就是再呼叫一次 Server Action；呼叫端把它包成這個函式。 */
+type UndoRun = () => Promise<{ ok: boolean }>
+type Bar = { id: number; message: string; undo: UndoRun | null }
 type UndoApi = {
-  /** 按不要或取消收藏之後：顯示訊息＋「復原」。 */
-  offer: (message: string, placeId: number, prev: Mark) => void
-  /** 收藏／不要沒存到：只顯示訊息。 */
+  /** 動作成功之後：顯示訊息＋「復原」。 */
+  offer: (message: string, undo: UndoRun) => void
+  /** 動作沒存到：只顯示訊息。 */
   fail: () => void
 }
 
@@ -39,7 +39,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
 
   const api = useMemo<UndoApi>(
     () => ({
-      offer: (message, placeId, prev) => show(message, { placeId, prev }),
+      offer: (message, undo) => show(message, undo),
       fail: () => show(SAVE_FAILED, null),
     }),
     [show],
@@ -52,12 +52,12 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   }, [bar])
 
   function undo() {
-    const u = bar?.undo
-    if (!u) return
+    const run = bar?.undo
+    if (!run) return
     setOpen(false)
     startTransition(async () => {
-      const res = await attempt(() => undoAction(u.placeId, u.prev))
-      if (!res.ok) show(SAVE_FAILED, u)
+      const res = await attempt(run)
+      if (!res.ok) show(SAVE_FAILED, run)
     })
   }
 
@@ -70,7 +70,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           {bar?.undo && (
             <button
               type="button"
-              className={`${styles.textButton} ${styles.press}`}
+              className={styles.undoAction}
               onClick={undo}
               disabled={pending || !open}
               tabIndex={open ? 0 : -1}

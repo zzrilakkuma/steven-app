@@ -8,7 +8,7 @@ import DetailActions from '../../_components/DetailActions'
 import { InfoIcon } from '../../_components/icons'
 import MarkPanel from '../../_components/MarkPanel'
 import PhotoStrip from '../../_components/PhotoStrip'
-import { UndoProvider } from '../../_components/UndoBar'
+import { UndoProvider } from '../../../_ui/UndoBar'
 import hunt from '../../hunt.module.css'
 import styles from './detail.module.css'
 

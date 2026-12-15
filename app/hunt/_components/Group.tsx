@@ -1,14 +1,16 @@
 'use client'
 
 import { useOptimistic, useRef, useTransition } from 'react'
+import GroupShell from '../../_ui/Group'
+import { attempt } from '../../_ui/attempt'
+import { useUndo } from '../../_ui/UndoBar'
 import type { HuntGroup } from '@/lib/hunt/board'
 import type { ListingRowView, MarkStatus } from '@/lib/hunt/view'
+import { undoAction } from '../actions'
 import styles from '../hunt.module.css'
-import { attempt } from './attempt'
 import { callMark, NEXT_STATUS, UNDO_MESSAGE, type MarkKind } from './mark'
 import Row from './Row'
 import { useCompareSelect } from './CompareBar'
-import { useUndo } from './UndoBar'
 
 function countText(g: HuntGroup): string {
   return g.favoriteCount > 0 ? `${g.newCount} 間新的・${g.favoriteCount} 間收藏` : `${g.newCount} 間新的`
@@ -34,17 +36,12 @@ export default function Group({ group }: { group: HuntGroup }) {
       const res = await attempt(() => callMark(kind, row))
       if (!res.ok) return undo.fail() // transition 結束後 useOptimistic 自動還原
       const message = UNDO_MESSAGE[kind]
-      if (message) undo.offer(message, row.placeId, res.prev)
+      if (message) undo.offer(message, () => attempt(() => undoAction(row.placeId, res.prev)))
     })
   }
 
-  const headingId = `group-${group.sectionId}`
   return (
-    <section className={styles.group} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.groupHead}>
-        {group.name}
-        <span className={styles.groupCount}>{countText(group)}</span>
-      </h2>
+    <GroupShell id={`group-${group.sectionId}`} title={group.name} count={countText(group)}>
       {rows.length > 0 && (
         <ul className={styles.rows}>
           {stable.map((r) => (
@@ -65,6 +62,6 @@ export default function Group({ group }: { group: HuntGroup }) {
           ))}
         </ul>
       )}
-    </section>
+    </GroupShell>
   )
 }

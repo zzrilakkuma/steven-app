@@ -3,11 +3,12 @@
 import { useOptimistic, useTransition } from 'react'
 import type { MarkStatus } from '@/lib/hunt/view'
 import styles from '../hunt.module.css'
-import { attempt } from './attempt'
+import { attempt } from '../../_ui/attempt'
+import { useUndo } from '../../_ui/UndoBar'
+import { undoAction } from '../actions'
 import detail from '../l/[id]/detail.module.css'
 import { HeartIcon } from './icons'
 import { callMark, NEXT_STATUS, UNDO_MESSAGE, type MarkKind } from './mark'
-import { useUndo } from './UndoBar'
 
 type Props = { placeId: number; status: MarkStatus; stars: number | null; note: string | null }
 
@@ -25,7 +26,7 @@ export default function DetailActions({ placeId, status, stars, note }: Props) {
       const res = await attempt(() => callMark(kind, { placeId, stars, note }))
       if (!res.ok) return undo.fail()
       const message = UNDO_MESSAGE[kind]
-      if (message) undo.offer(message, placeId, res.prev)
+      if (message) undo.offer(message, () => attempt(() => undoAction(placeId, res.prev)))
     })
   }
 

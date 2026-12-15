@@ -4,9 +4,9 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react
 import { NOTE_MAX } from '@/lib/hunt/limits'
 import { noteAction, starsAction } from '../actions'
 import styles from '../hunt.module.css'
-import { attempt } from './attempt'
+import { attempt } from '../../_ui/attempt'
+import { SAVE_FAILED } from '../../_ui/UndoBar'
 import { StarIcon } from './icons'
-import { SAVE_FAILED } from './UndoBar'
 
 const STARS = [1, 2, 3, 4, 5] as const
 

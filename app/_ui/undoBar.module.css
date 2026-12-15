@@ -1,0 +1,72 @@
+/* UndoBar：inverse-surface 小條，進場 short4，離場 short3。找房與記帳共用。 */
+
+.undoWrap {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--md-comp-screen-padding-horizontal) max(var(--md-sys-spacing-md), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* 比較列開著時，復原小條疊在它上面，兩個都點得到（data-compare-open 由找房的比較列帶上） */
+:global(body):has([data-compare-open]) .undoWrap {
+  bottom: var(--md-comp-undo-lift);
+}
+
+/* 有底部導覽的畫面：小條坐在導覽上面。導覽已經吃掉安全區，小條只留一般內距。 */
+:global(body):has([data-bottom-nav]) .undoWrap {
+  bottom: var(--md-comp-bottom-nav-offset);
+  padding-bottom: var(--md-sys-spacing-xs);
+}
+
+:global(body):has([data-bottom-nav]):has([data-compare-open]) .undoWrap {
+  bottom: calc(var(--md-comp-bottom-nav-offset) + var(--md-comp-undo-lift));
+}
+
+.undoBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  width: 100%;
+  max-width: calc(var(--md-comp-screen-max-width) - var(--md-comp-screen-padding-horizontal) * 2);
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-sys-spacing-md) var(--md-sys-spacing-2xs);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(100% + var(--md-sys-spacing-md)));
+  transition: transform var(--md-comp-undo-exit-duration) var(--md-comp-undo-exit-easing),
+    opacity var(--md-comp-undo-exit-duration) var(--md-comp-undo-exit-easing),
+    visibility 0s linear var(--md-comp-undo-exit-duration);
+}
+
+.undoBar[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: transform var(--md-comp-undo-enter-duration) var(--md-comp-undo-enter-easing),
+    opacity var(--md-comp-undo-enter-duration) var(--md-comp-undo-enter-easing),
+    visibility 0s;
+}
+
+.undoAction {
+  composes: textButton press from './controls.module.css';
+}
+
+.undoBar .undoAction {
+  color: var(--md-sys-color-inverse-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .undoBar,
+  .undoBar[data-open] {
+    transition: none;
+  }
+}

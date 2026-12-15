@@ -1,0 +1,75 @@
+/* 兩個功能共用的控制項：按下回饋、圖示按鈕、文字按鈕。
+   找房與記帳的畫面用 composes 帶進自己的 module；樣式只在這裡寫一次。 */
+
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--md-comp-touch-target);
+  height: var(--md-comp-touch-target);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 按下回饋（所有按鈕共用）：疊一層 currentColor 狀態層，short3 ── */
+
+.press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+  pointer-events: none;
+}
+
+.press:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+@media (hover: hover) {
+  .press:hover::after {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+
+.press:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+  outline-offset: calc(var(--md-comp-focus-ring-width) * -1);
+}
+
+.icon {
+  width: var(--md-comp-icon-size);
+  height: var(--md-comp-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--md-comp-icon-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.textButton {
+  position: relative;
+  min-width: var(--md-comp-touch-target);
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-sys-spacing-sm);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}

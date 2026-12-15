@@ -54,50 +54,19 @@
 }
 
 .iconButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--md-comp-touch-target);
-  height: var(--md-comp-touch-target);
-  border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
+  composes: iconButton from '../_ui/controls.module.css';
 }
 
 .settings {
   margin-inline-start: auto;
 }
 
-/* ── 按下回饋（所有按鈕共用）：疊一層 currentColor 狀態層，short3 ── */
+/* ── 按下回饋（所有按鈕共用）：樣式在 app/_ui/controls.module.css ── */
 
-.press::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: currentColor;
-  opacity: 0;
-  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
-  pointer-events: none;
+.press {
+  composes: press from '../_ui/controls.module.css';
 }
 
-.press:active::after {
-  opacity: var(--md-sys-state-pressed-opacity);
-}
-
-@media (hover: hover) {
-  .press:hover::after {
-    opacity: var(--md-sys-state-hover-opacity);
-  }
-}
-
-.press:focus-visible,
 .tabLink:focus-visible,
 .rowLink:focus-visible {
   outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
@@ -105,13 +74,7 @@
 }
 
 .icon {
-  width: var(--md-comp-icon-size);
-  height: var(--md-comp-icon-size);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--md-comp-icon-stroke-width);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  composes: icon from '../_ui/controls.module.css';
 }
 
 .iconSmall {
@@ -158,36 +121,19 @@
 /* ── Group ────────────────────────────────────────────── */
 
 .group {
-  background: var(--md-sys-color-surface);
-  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-  overflow: hidden;
+  composes: group from '../_ui/group.module.css';
 }
 
 .groupHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--md-sys-spacing-xs);
-  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  font-weight: 600;
+  composes: groupHead from '../_ui/group.module.css';
 }
 
 .groupCount {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-medium-size);
-  line-height: var(--md-sys-typescale-label-medium-line-height);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  composes: groupCount from '../_ui/group.module.css';
 }
 
 .rows {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
+  composes: rows from '../_ui/group.module.css';
 }
 
 /* 不要的沉到組底（不搬 DOM，見 Group.tsx） */
@@ -368,21 +314,7 @@
 }
 
 .textButton {
-  position: relative;
-  min-width: var(--md-comp-touch-target);
-  min-height: var(--md-comp-touch-target);
-  padding-inline: var(--md-sys-spacing-sm);
-  border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: transparent;
-  color: var(--md-sys-color-primary);
-  font: inherit;
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line-height);
-  font-weight: 600;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
+  composes: textButton from '../_ui/controls.module.css';
 }
 
 /* ── MarkPanel：收藏後原地展開（medium2 decelerate），收合較短（short4 accelerate） ── */
@@ -475,58 +407,6 @@
   gap: var(--md-sys-spacing-xs);
 }
 
-/* ── UndoBar：inverse-surface 小條，進場 short4，離場 short3 ── */
-
-.undoWrap {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  padding: 0 var(--md-comp-screen-padding-horizontal) max(var(--md-sys-spacing-md), env(safe-area-inset-bottom));
-  pointer-events: none;
-}
-
-/* 比較列開著時，復原小條疊在它上面，兩個都點得到 */
-:global(body):has([data-compare-open]) .undoWrap {
-  bottom: var(--md-comp-undo-lift);
-}
-
-.undoBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--md-sys-spacing-xs);
-  width: 100%;
-  max-width: calc(var(--md-comp-screen-max-width) - var(--md-comp-screen-padding-horizontal) * 2);
-  min-height: var(--md-comp-touch-target);
-  padding-inline: var(--md-sys-spacing-md) var(--md-sys-spacing-2xs);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-inverse-surface);
-  color: var(--md-sys-color-inverse-on-surface);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(calc(100% + var(--md-sys-spacing-md)));
-  transition: transform var(--md-comp-undo-exit-duration) var(--md-comp-undo-exit-easing),
-    opacity var(--md-comp-undo-exit-duration) var(--md-comp-undo-exit-easing),
-    visibility 0s linear var(--md-comp-undo-exit-duration);
-}
-
-.undoBar[data-open] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  pointer-events: auto;
-  transition: transform var(--md-comp-undo-enter-duration) var(--md-comp-undo-enter-easing),
-    opacity var(--md-comp-undo-enter-duration) var(--md-comp-undo-enter-easing),
-    visibility 0s;
-}
-
-.undoBar .textButton {
-  color: var(--md-sys-color-inverse-primary);
-}
-
 /* ── 載入骨架：與列同形，300ms 內不出現（CSS animation-delay，不用 JS） ── */
 
 .skeleton {
@@ -572,9 +452,7 @@
   .row,
   .rowLink,
   .expand,
-  .expand[data-open],
-  .undoBar,
-  .undoBar[data-open] {
+  .expand[data-open] {
     transition: none;
   }
 }

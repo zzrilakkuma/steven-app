@@ -12,7 +12,7 @@ import Group from './_components/Group'
 import Masthead from './_components/Masthead'
 import PushResync from './_components/PushResync'
 import TabSwitch from './_components/TabSwitch'
-import { UndoProvider } from './_components/UndoBar'
+import { UndoProvider } from '../_ui/UndoBar'
 import WelcomeGate from './_components/WelcomeGate'
 import styles from './hunt.module.css'
 
