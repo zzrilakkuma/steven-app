@@ -29,6 +29,13 @@
       "when": 1797307503032,
       "tag": "0003_wet_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797317958803,
+      "tag": "0004_naive_frightful_four",
+      "breakpoints": true
     }
   ]
 }

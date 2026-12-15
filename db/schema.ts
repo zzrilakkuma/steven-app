@@ -112,6 +112,18 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
   failedCount: integer('failed_count').notNull().default(0),
 })
 
+export const passkeys = pgTable('passkeys', {
+  id: serial('id').primaryKey(),
+  credentialId: text('credential_id').notNull().unique(),
+  publicKey: text('public_key').notNull(),
+  counter: integer('counter').notNull().default(0),
+  transports: text('transports').array(),
+  rpId: text('rp_id').notNull(),
+  deviceName: text('device_name'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  lastUsedAt: ts('last_used_at'),
+})
+
 export const crawlRuns = pgTable(
   'crawl_runs',
   {
