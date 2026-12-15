@@ -75,7 +75,11 @@ export default function Row({ row, onMark }: { row: ListingRowView; onMark: (kin
           <HeartIcon className={styles.heart} />
         </button>
         {dismissed ? (
-          <button type="button" className={`${styles.textButton} ${styles.press}`} onClick={() => onMark('restore')}>
+          <button
+            type="button"
+            className={`${styles.textButton} ${styles.rowTextButton} ${styles.press}`}
+            onClick={() => onMark('restore')}
+          >
             復原
           </button>
         ) : (

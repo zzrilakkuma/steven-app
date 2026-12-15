@@ -86,6 +86,10 @@
   --md-comp-row-gap: var(--md-sys-spacing-xs);
   --md-comp-row-photo-size: 56px;
   --md-comp-row-actions-width: calc(var(--md-comp-touch-target) * 2);
+  /* 列上的文字按鈕（復原）：2 字 14px + 左右 4 = 36，撐到最小 48，放得進一顆按鈕的寬度 */
+  --md-comp-row-action-text-padding: var(--md-sys-spacing-2xs);
+  /* 第一行盒子高度：從列的上內距一路到 48 高按鈕的底邊（按鈕對齊租金行中線） */
+  --md-comp-row-line1-min-height: calc((var(--md-comp-touch-target) + var(--md-sys-typescale-title-medium-line-height)) / 2);
   --md-comp-row-dismissed-opacity: 0.45;
   --md-comp-row-dismiss-duration: var(--md-sys-motion-duration-medium2);
   --md-comp-row-dismiss-easing: var(--md-sys-motion-easing-standard);

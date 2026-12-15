@@ -47,6 +47,7 @@ export async function setNote(db: Db, placeId: number, note: string, now: Date):
   return write(db, placeId, { note: trimmed === '' ? null : trimmed }, now)
 }
 
-export async function restoreMark(db: Db, placeId: number, mark: Mark, now: Date): Promise<void> {
-  await write(db, placeId, { status: mark.status, stars: mark.stars, note: mark.note }, now)
+/** 一次交易把三個欄位都放回去；回傳還原前的 mark。 */
+export function restoreMark(db: Db, placeId: number, mark: Mark, now: Date): Promise<Mark> {
+  return write(db, placeId, { status: mark.status, stars: mark.stars, note: mark.note }, now)
 }

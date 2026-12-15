@@ -32,7 +32,7 @@ Designer: none
 | 2026-12-11 | 比較頁沒展示的部分先照草稿：寬螢幕 480px 置中、surface-container 用途、error 用途、浮層表面、拖曳狀態、無招牌動效、不要／復原小條／進詳細頁／載入的動效；iOS 上的系統字；粉圓正式版的切子集載入 | DESIGN_DIRECTION.md › Density Profile、System Color Roles、Surface And Elevation、State Layers、Motion、Typescale（9 項） | PM |
 | 2026-12-11 | 各畫面的空、載入、錯誤狀態先照草稿 | EXPERIENCE_MAP.md › Screens And States（7 個畫面） | PM |
 | 2026-12-11 | 記帳先照草稿：頂端「這個月／走勢／固定支出」切換；走勢與固定支出的 tier；四個畫面的空、載入、錯誤狀態 | EXPERIENCE_MAP.md › Feature Registry（記帳：走勢、固定支出）、Screens And States（記帳 4 個畫面） | PM |
-| 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
+| 2026-12-15 | 找房小報做出來時 agent 自己決定的 7 項還沒確認：切換列放最上面與設定同一列、日期章只在「今天」、抓取失敗那行三個分頁都顯示、「仲介」標籤在第二行已寫時不重複、收藏／不要沒存到時用底部小條說「沒存到，再試一次」、復原小條在存好之後才出現、按不要時列只變淡而沉到組底不做位移動畫；另外，之前分頁的組標題仍顯示今天的 N 間新的 | `EXPERIENCE_MAP.md` › Screens And States › 找房小報；`DESIGN_DIRECTION.md` › Motion › 按不要 | PM |
 
 ## Resolved Questions（已解決）
 

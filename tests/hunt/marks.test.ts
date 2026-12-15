@@ -99,7 +99,7 @@ describe('marks', () => {
     await setStars(ctx.db, p, 4, NOW)
     await setNote(ctx.db, p, '有電梯', NOW)
     const prev = await setStatus(ctx.db, p, 'dismissed', NOW)
-    await restoreMark(ctx.db, p, prev, LATER)
+    expect(await restoreMark(ctx.db, p, prev, LATER)).toEqual({ status: 'dismissed', stars: 4, note: '有電梯' })
     const m = await markOf(p)
     expect({ status: m.status, stars: m.stars, note: m.note }).toEqual({ status: 'favorite', stars: 4, note: '有電梯' })
     expect(m.updatedAt).toEqual(LATER)
@@ -107,7 +107,7 @@ describe('marks', () => {
 
   it('restoreMark to an empty mark on a place with no row', async () => {
     const p = await place()
-    await restoreMark(ctx.db, p, { status: 'none', stars: null, note: null }, NOW)
+    expect(await restoreMark(ctx.db, p, { status: 'none', stars: null, note: null }, NOW)).toEqual(EMPTY)
     expect((await markOf(p)).status).toBe('none')
   })
 })

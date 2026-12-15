@@ -216,7 +216,6 @@
 
 .row[data-status='dismissed'] .favorite {
   opacity: var(--md-comp-row-dismissed-opacity);
-  transition: opacity var(--md-comp-row-dismiss-duration) var(--md-comp-row-dismiss-easing);
 }
 
 .row[data-focused] {
@@ -254,6 +253,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--md-comp-row-gap);
+  /* 第一行的盒子往下延伸到按鈕的底邊：第二行從按鈕下面開始，點擊範圍不重疊 */
+  min-height: var(--md-comp-row-line1-min-height);
   padding-inline-end: calc(var(--md-comp-row-actions-width) - var(--md-comp-group-padding-horizontal));
 }
 
@@ -335,8 +336,18 @@
   display: flex;
 }
 
+.favorite {
+  /* 變淡與復原都走同一條過場 */
+  transition: opacity var(--md-comp-row-dismiss-duration) var(--md-comp-row-dismiss-easing);
+}
+
 .favorite[aria-pressed='true'] {
   color: var(--md-sys-color-primary);
+}
+
+/* 列上的「復原」：放進保留給兩顆按鈕的寬度裡 */
+.actions .rowTextButton {
+  padding-inline: var(--md-comp-row-action-text-padding);
 }
 
 .heart {

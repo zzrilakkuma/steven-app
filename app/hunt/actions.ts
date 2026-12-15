@@ -52,12 +52,7 @@ export async function undoAction(placeId: number, prev: Mark): Promise<MarkResul
   await requireSession()
   if (!isMark(prev)) return { ok: false }
   const mark: Mark = { status: prev.status, stars: prev.stars, note: prev.note }
-  return run(placeId, async (db, id, now) => {
-    // restoreMark 不回傳舊值；先讀一次讓呼叫端拿到還原前的 mark
-    const before = await setStatus(db, id, mark.status, now)
-    await restoreMark(db, id, mark, now)
-    return before
-  })
+  return run(placeId, (db, id, now) => restoreMark(db, id, mark, now))
 }
 
 export async function starsAction(placeId: number, stars: number | null): Promise<MarkResult> {
