@@ -25,6 +25,7 @@ Designer: none
 | 2026-12-15 | build | 找房小報的錯誤狀態改成「上次抓 591 失敗，下個整點會再試」（on-surface-variant，不用 error 紅），拿掉「＋重試」：`EXPERIENCE_MAP.md` › Screens And States › 找房小報 | app 端重試要帶 GitHub token 去觸發抓取，為一個按鈕不划算；每小時本來就會再抓（計畫 2 Task 6 brief） | controller ruling (plan 2 Task 6)；unconfirmed by PM |
 | 2026-12-15 | build | 找房小報、之前、收藏做好（今天／之前／收藏切換、收藏與不要附復原、列上打星與備註）：`EXPERIENCE_MAP.md` › Feature Registry、Core Tasks、Screens And States | 計畫 2 Task 6 實作；比較頁留給 Task 7 | plan 2 Task 6 |
 | 2026-12-15 | build | 物件詳細頁與比較頁做好，收藏分頁加勾選：`EXPERIENCE_MAP.md` › Core Tasks（2、3 的 Result）、Feature Registry、Screens And States › 物件詳細頁、比較。agent 自己決定的項目：比較頁欄頭放照片＋兩行標題（連到詳細頁）；比較列只在勾 2–3 間時出現，進場 `short4` decelerate、離場 `short3` accelerate（同復原小條）；勾滿 3 間後其餘勾選框變淡停用，沒有提示文字；詳細頁與比較頁不做換頁動畫（`DESIGN_DIRECTION.md` › Motion 的「進詳細頁／返回」仍是 unconfirmed 草稿）；比較頁「可開伙」未標示寫「沒標示」、電梯寫「不明」；詳細頁電梯只在頂樓加蓋顯示；收藏／不要的 server action 改為 revalidate `/hunt` 整個 layout，詳細頁與比較頁才會看到新的 mark | 計畫 2 Task 7 實作；上述項目文件沒寫到，先照原則 4（安靜）與 5（照 591）決定 | plan 2 Task 7；unconfirmed by PM |
+| 2026-12-15 | build | 詳細頁與比較頁複查後調整：勾選存在網址 `?pick=`（返回與重新整理保留，無效的靜靜丟掉）、比較列與復原小條同時出現時上下疊放、比較頁欄頭加「已下架」、「元/月」放得下就與數字同行：`EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較 | 復原小條會蓋住比較列 5 秒；從比較頁返回勾選會消失；比較時看不出已下架（plan 2 Task 7 review） | plan 2 Task 7 review；unconfirmed by PM |
 
 ## Open Questions（待確認）
 

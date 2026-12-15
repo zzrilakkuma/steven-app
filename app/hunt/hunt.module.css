@@ -488,6 +488,11 @@
   pointer-events: none;
 }
 
+/* 比較列開著時，復原小條疊在它上面，兩個都點得到 */
+:global(body):has([data-compare-open]) .undoWrap {
+  bottom: var(--md-comp-undo-lift);
+}
+
 .undoBar {
   display: flex;
   align-items: center;

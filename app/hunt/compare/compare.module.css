@@ -100,7 +100,7 @@
 }
 
 .unit {
-  display: block; /* 窄欄裡「元/月」固定另起一行，不被拆成「元/」「月」 */
+  display: inline-block; /* 放得下就跟數字同一行；放不下整組「元/月」換行，不拆開 */
   white-space: nowrap;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-medium-size);
@@ -120,4 +120,8 @@
   display: block;
   line-height: var(--md-comp-note-line-height);
   white-space: pre-wrap;
+}
+
+.delisted {
+  align-self: flex-start;
 }

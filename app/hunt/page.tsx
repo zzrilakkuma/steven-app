@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getBoard, locateListing } from '@/lib/hunt/board'
+import { COMPARE_MAX } from '@/lib/hunt/limits'
 import { dateStamp } from '@/lib/hunt/stamp'
 import type { HuntTab } from '@/lib/hunt/view'
 import { getDb } from '@/lib/server/db'
@@ -20,7 +21,7 @@ const EMPTY_TEXT: Record<Exclude<HuntTab, 'today'>, string> = {
   favorites: '還沒有收藏，在小報上按收藏',
 }
 
-type Search = { tab?: string | string[]; focus?: string | string[] }
+type Search = { tab?: string | string[]; focus?: string | string[]; pick?: string | string[] }
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 
 function hrefFor(tab: HuntTab, focus: number): string {
@@ -28,6 +29,13 @@ function hrefFor(tab: HuntTab, focus: number): string {
   if (tab !== 'today') q.set('tab', tab)
   q.set('focus', String(focus))
   return `/hunt?${q}`
+}
+
+/** 網址 ?pick=a,b,c：不是數字、不在收藏裡、重複的都靜靜丟掉，最多 3 個。 */
+function initialPick(raw: string | undefined, favoriteIds: number[]): number[] {
+  if (!raw) return []
+  const ids = raw.split(',').filter((p) => /^\d{1,9}$/.test(p)).map(Number)
+  return [...new Set(ids)].filter((id) => favoriteIds.includes(id)).slice(0, COMPARE_MAX)
 }
 
 export default async function HuntPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -52,6 +60,8 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
   // 今天：四組都留著，0 間也寫；之前、收藏：空組不顯示
   const groups = tab === 'today' ? board.groups : board.groups.filter((g) => g.rows.length > 0)
 
+  const favoriteIds = groups.flatMap((g) => g.rows.map((r) => r.placeId))
+
   return (
     <UndoProvider>
       <WelcomeGate />
@@ -67,7 +77,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
           <p className={`brand ${styles.empty}`}>{EMPTY_TEXT[tab]}</p>
         ) : tab === 'favorites' ? (
           // 收藏分頁：每列有勾選框，勾 2–3 間後底部出現「比較」
-          <CompareProvider placeIds={groups.flatMap((g) => g.rows.map((r) => r.placeId))}>
+          <CompareProvider placeIds={favoriteIds} initial={initialPick(first(sp.pick), favoriteIds)}>
             {groups.map((g) => (
               <Group key={g.sectionId} group={g} />
             ))}

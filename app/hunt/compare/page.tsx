@@ -108,6 +108,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                       <span className={styles.photo} aria-hidden="true" />
                     )}
                     <span className={styles.title}>{r.title}</span>
+                    {r.tags.includes('已下架') && <span className={`${hunt.tag} ${hunt.tagDelisted} ${styles.delisted}`}>已下架</span>}
                   </Link>
                 </th>
               ))}

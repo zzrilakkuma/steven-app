@@ -115,6 +115,7 @@
   --md-comp-compare-bar-enter-easing: var(--md-comp-undo-enter-easing);
   --md-comp-compare-bar-exit-duration: var(--md-comp-undo-exit-duration);
   --md-comp-compare-bar-exit-easing: var(--md-comp-undo-exit-easing);
+  --md-comp-undo-lift: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-xs)); /* 比較列開著時復原小條上移的量 */
   --md-comp-compare-bar-clearance: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md) * 2); /* 頁尾留給比較列 */
 
   /* 詳細頁 */
