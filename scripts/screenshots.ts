@@ -39,7 +39,8 @@ async function open(page: Page, p: string) {
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important }' })
 }
 
-// 記帳的畫面狀態：全部沿用上月、一列展開、加一個、改完金額（復原小條）、頁尾、結好了（復原小條）、過去的月份（結好了、淨值為負）、還沒有帳戶
+// 記帳的畫面狀態：這個月（全部沿用上月、一列展開、加一個、改完金額、頁尾、結好了）、走勢（一般、只有一個點、空）、
+// 過去的月份（結好了、淨值為負、有返回）、固定支出（一般、展開、改金額、不付了、頁尾、空）、還沒有帳戶
 async function ledgerStates(page: Page) {
   seed()
   await open(page, '/ledger')
@@ -80,12 +81,61 @@ async function ledgerStates(page: Page) {
   await page.waitForTimeout(450)
   await shoot(page, 'ledger_closed')
 
-  await open(page, '/ledger?month=2026-10')
-  await shoot(page, 'ledger_past_negative')
+  // 走勢：十三個月、有空檔、淨值正負都有；點一個月進那個月（左上有返回），再返回走勢
+  await open(page, '/ledger/trend')
+  await shoot(page, 'ledger_trend')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(300)
+  await shoot(page, 'ledger_trend_bottom')
+  await page.getByRole('link', { name: /^2026\/10/ }).click()
+  await page.getByRole('heading', { name: '2026/10' }).waitFor()
+  await shoot(page, 'ledger_past_negative') // 過去的月份：左上返回、切換標在「走勢」、淨值為負
+  await page.getByRole('link', { name: '返回走勢' }).click()
+  await page.waitForURL(/\/ledger\/trend$/)
+  // 底部導覽進來的當月沒有返回
+  await page.getByRole('link', { name: '這個月' }).click()
+  await page.waitForURL(/\/ledger$/)
+  await page.waitForLoadState('networkidle')
+  if (await page.getByRole('link', { name: '返回走勢' }).count()) throw new Error('當月不該有返回走勢')
+
+  // 固定支出：一般、一列展開、改金額（之前的金額留在小字）、不付了
+  await open(page, '/ledger/monthly')
+  await shoot(page, 'ledger_monthly')
+  const stream = page.locator('li', { has: page.getByRole('button', { name: /^影音串流/ }) })
+  await stream.getByRole('button', { name: /^影音串流/ }).click()
+  await page.waitForTimeout(450)
+  await shoot(page, 'ledger_monthly_expanded')
+  await stream.getByLabel('每月金額').fill('135')
+  await stream.getByLabel('扣款帳戶').focus() // 離開金額框就存
+  await page.getByRole('status').getByText('已改金額').waitFor()
+  await page.waitForTimeout(450)
+  await shoot(page, 'ledger_monthly_saved')
+  await page.waitForTimeout(5600)
+  await stream.getByRole('button', { name: '不付了' }).click()
+  await page.getByRole('status').getByText('已設成不付了').waitFor()
+  await page.waitForTimeout(450)
+  await shoot(page, 'ledger_monthly_stopped')
+  await page.getByRole('button', { name: '復原' }).click()
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(300)
+  await shoot(page, 'ledger_monthly_bottom') // 頁尾：已結束的一組（變淡）
+
+  seed('--ledger-long') // 50 個點：圖要讀得出來
+  await open(page, '/ledger/trend')
+  await shoot(page, 'ledger_trend_50')
+
+  seed('--ledger-one')
+  await open(page, '/ledger/trend')
+  await shoot(page, 'ledger_trend_one')
 
   seed('--ledger-empty')
   await open(page, '/ledger')
   await shoot(page, 'ledger_empty')
+  await open(page, '/ledger/trend')
+  await shoot(page, 'ledger_trend_empty')
+  await open(page, '/ledger/monthly')
+  await shoot(page, 'ledger_monthly_empty')
 
   seed() // 留一份完整的假資料給之後看畫面
 }

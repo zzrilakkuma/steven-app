@@ -2,9 +2,9 @@
 // 只寫 DATABASE_URL_TEST：freshTestDb 內建防呆（名稱要含 test、不可等於 DATABASE_URL），
 // 絕不讀 DATABASE_URL 來寫入。資料全是虛構的，不含真人姓名或電話。
 import { freshTestDb } from '../tests/db/setup'
-import { huntDayStart } from '@/lib/time'
+import { huntDayStart, taipeiMonth } from '@/lib/time'
 import type { Db } from '@/db/client'
-import { crawlRuns, ledgerAccounts, ledgerBalances, ledgerSnapshots, listingMarks, listings, places, priceHistory } from '@/db/schema'
+import { crawlRuns, ledgerAccounts, ledgerBalances, ledgerRecurring, ledgerSnapshots, listingMarks, listings, places, priceHistory } from '@/db/schema'
 
 const HOUR = 3600_000
 const DAY = 24 * HOUR
@@ -43,11 +43,35 @@ const SEEDS: Seed[] = [
   { sourceId: 'seed-3002', title: '南港老公寓整理過', price: 12000, floorText: '2F/5F', areaPing: '10.5', layoutText: '1房1廳1衛', address: '南港區研究院路', sectionId: 11, posterText: '仲介陳先生', posterRole: 'agent', metroName: '昆陽站', metroMeters: 900, elevator: false, tags: [], daysAgo: 3, mark: { status: 'dismissed' } },
 ]
 
-// 記帳假資料：名稱、金額全是虛構的。三個月（2026/08、10、11），九月跳過；一個封存的帳戶（舊證券戶，十一月沒有了）；
-// 十月、十一月淨值是負的；一個零餘額（零用金）；一個很長的帳戶名稱。十二月沒有資料，「這個月」會從十一月預填。
-// 加 --ledger-empty 就不寫記帳資料，用來看「還沒有帳戶」的畫面。
+// 記帳假資料：名稱、金額全是虛構的。
+// 走勢：十三個月、四個月的空檔（2026/04–07）加九月跳過；淨值從負的慢慢升到正的（2025/11 起），八月高點之後又掉回負的（十月、十一月）。
+// 帳戶：一個封存的帳戶（舊證券戶，十一月沒有了）、一個零餘額（零用金）、一個很長的帳戶名稱。十二月沒有資料，「這個月」會從十一月預填。
+// 2026/08、10、11 是手寫的金額；更早的月份由八月的金額按固定比例推出（older()），只為了讓走勢有形狀。
+// 加 --ledger-empty 就不寫記帳資料，用來看「還沒有帳戶」的畫面；加 --ledger-one 只留最後一個月，用來看走勢只有一個點；
+// 加 --ledger-long 把更早的月份換成 47 個（共 50 個月、四個空檔、淨值上下起伏），用來看走勢圖在 50 個點的樣子。
 type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean }
-const LEDGER_MONTHS = ['2026-08-01', '2026-10-01', '2026-11-01'] as const
+const OLDER_FEW = [
+  { month: '2025-06-01', asset: 0.45, liability: 1.45 },
+  { month: '2025-07-01', asset: 0.5, liability: 1.4 },
+  { month: '2025-08-01', asset: 0.55, liability: 1.35 },
+  { month: '2025-09-01', asset: 0.6, liability: 1.3 },
+  { month: '2025-10-01', asset: 0.7, liability: 1.25 },
+  { month: '2025-11-01', asset: 0.75, liability: 1.2 },
+  { month: '2025-12-01', asset: 0.8, liability: 1.15 },
+  { month: '2026-01-01', asset: 0.85, liability: 1.1 },
+  { month: '2026-02-01', asset: 0.9, liability: 1.07 },
+  { month: '2026-03-01', asset: 0.95, liability: 1.03 },
+] as const
+// 50 個月：2022/05–2026/07 裡每第 13 個月跳過（4 個空檔），形狀是慢慢變好加上起伏；淨值會在零附近來回
+const OLDER_MANY = Array.from({ length: 51 }, (_, i) => i)
+  .filter((i) => i % 13 !== 7)
+  .map((i) => ({
+    month: shiftMonth('2022-05-01', i),
+    asset: 0.5 + i / 70 + 0.25 * Math.sin(i / 5),
+    liability: 1.3 - i / 120,
+  }))
+const HAND_MONTHS = ['2026-08-01', '2026-10-01', '2026-11-01']
+type Older = readonly { month: string; asset: number; liability: number }[]
 const LEDGER_ACCOUNTS: SeedAccount[] = [
   { side: 'asset', category: '現金', name: '錢包', amounts: [2900, 3100, 3200] },
   { side: 'asset', category: '現金', name: '甲銀行活存', amounts: [118000, 131000, 126400] },
@@ -66,23 +90,83 @@ const LEDGER_ACCOUNTS: SeedAccount[] = [
   { side: 'liability', category: '借款', name: '跟家人借', amounts: [90000, 85000, 80000] },
 ]
 
-async function seedLedger(db: Db) {
+/** 某個帳戶在第 i 個月的金額：八月以前由八月的金額乘上固定比例（取到百位）；八月沒有的帳戶更早也沒有。 */
+function amountAt(a: SeedAccount, i: number, older: Older): number | null {
+  if (i >= older.length) return a.amounts[i - older.length]
+  const aug = a.amounts[0]
+  if (aug === null) return null
+  const f = older[i][a.side]
+  return Math.round((aug * f) / 100) * 100
+}
+
+/** 'YYYY-MM-01' 往前（負）或往後（正）幾個月 */
+function shiftMonth(month: string, n: number): string {
+  const idx = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + n
+  return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}-01`
+}
+
+async function seedLedger(db: Db, onlyLast: boolean, long: boolean) {
+  const older: Older = long ? OLDER_MANY : OLDER_FEW
+  const allMonths = [...older.map((o) => o.month), ...HAND_MONTHS]
+  const months = onlyLast ? allMonths.slice(-1) : allMonths
+  const offset = allMonths.length - months.length
   const accounts = await db
     .insert(ledgerAccounts)
     .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
     .returning({ id: ledgerAccounts.id })
   const snapshots = await db
     .insert(ledgerSnapshots)
-    .values(LEDGER_MONTHS.map((month) => ({ month, closedAt: new Date(`${month.slice(0, 8)}28T10:00:00Z`) })))
+    .values(months.map((month) => ({ month, closedAt: new Date(`${month.slice(0, 8)}28T10:00:00Z`) })))
     .returning({ id: ledgerSnapshots.id, month: ledgerSnapshots.month })
-  const rows = LEDGER_MONTHS.flatMap((month, m) => {
+  const rows = months.flatMap((month, m) => {
     const snapshotId = snapshots.find((s) => s.month === month)!.id
     return LEDGER_ACCOUNTS.flatMap((a, i) => {
-      const amount = a.amounts[m]
+      const amount = amountAt(a, m + offset, older)
       return amount === null ? [] : [{ snapshotId, accountId: accounts[i].id, amount, confirmedAt: new Date(`${month.slice(0, 8)}27T10:00:00Z`) }]
     })
   })
   await db.insert(ledgerBalances).values(rows)
+  await seedRecurring(db, accounts.map((a) => a.id))
+}
+
+// 固定支出假資料，月份都相對於「現在」（台灣時間的當月），不管哪天跑，畫面上都有現行、剛開始、改過金額、已結束的列。
+// 六個類別都有；一個很長的名稱；一列影音串流的金額改過一次（舊的 99 到 M-4，新的 120 從 M-3）；一列這個月才開始；
+// 兩列連到貸款帳戶；一列到 M+6 結束；兩列已結束。
+async function seedRecurring(db: Db, accountIds: number[]) {
+  const M = taipeiMonth(new Date())
+  const loanA = accountIds[LEDGER_ACCOUNTS.findIndex((a) => a.name === '甲信貸（原貸 600,000）')]
+  const loanB = accountIds[LEDGER_ACCOUNTS.findIndex((a) => a.name === '乙信貸')]
+  const phone = accountIds[LEDGER_ACCOUNTS.findIndex((a) => a.name === '手機分期')]
+  type R = { name: string; category: string; amount: number; payFrom: string | null; accountId?: number; start: number; end?: number }
+  const rows: R[] = [
+    { name: '影音串流', category: '訂閱', amount: 99, payFrom: '乙銀行信用卡', start: -14, end: -4 },
+    { name: '影音串流', category: '訂閱', amount: 120, payFrom: '乙銀行信用卡', start: -3 },
+    { name: '音樂串流', category: '訂閱', amount: 149, payFrom: '乙銀行信用卡', start: -20 },
+    { name: '雲端空間', category: '訂閱', amount: 90, payFrom: '甲銀行活存', start: 0 },
+    { name: '年度會員制線上雜誌與電子書閱讀平台（含附贈的週刊電子版與音訊專欄）', category: '訂閱', amount: 250, payFrom: '乙銀行信用卡', start: -8 },
+    { name: '兒童基金會', category: '公益', amount: 500, payFrom: '甲銀行活存', start: -30 },
+    { name: '動物保護協會', category: '公益', amount: 300, payFrom: '甲銀行活存', start: -12 },
+    { name: '醫療險', category: '保險', amount: 2480, payFrom: '乙銀行薪轉戶', start: -26 },
+    { name: '壽險', category: '保險', amount: 1950, payFrom: '乙銀行薪轉戶', start: -26 },
+    { name: '網域與主機', category: '生產要素', amount: 380, payFrom: '乙銀行信用卡', start: -18 },
+    { name: '語言課程', category: '學習', amount: 1200, payFrom: null, start: -5 },
+    { name: '甲信貸（原貸 600,000）', category: '貸款還款', amount: 8000, payFrom: '甲銀行活存', accountId: loanA, start: -22 },
+    { name: '乙信貸', category: '貸款還款', amount: 7500, payFrom: '乙銀行薪轉戶', accountId: loanB, start: -9 },
+    { name: '手機分期', category: '貸款還款', amount: 2300, payFrom: '乙銀行信用卡', accountId: phone, start: -15, end: 6 },
+    { name: '健身房', category: '學習', amount: 1800, payFrom: '乙銀行信用卡', start: -24, end: -5 },
+    { name: '紙本報紙', category: '訂閱', amount: 420, payFrom: '甲銀行活存', start: -40, end: -9 },
+  ]
+  await db.insert(ledgerRecurring).values(
+    rows.map((r) => ({
+      name: r.name,
+      category: r.category,
+      amount: r.amount,
+      payFrom: r.payFrom,
+      accountId: r.accountId ?? null,
+      startMonth: shiftMonth(M, r.start),
+      endMonth: r.end === undefined ? null : shiftMonth(M, r.end),
+    })),
+  )
 }
 
 async function main() {
@@ -148,7 +232,7 @@ async function main() {
   ])
 
   const ledgerEmpty = process.argv.includes('--ledger-empty')
-  if (!ledgerEmpty) await seedLedger(db)
+  if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'))
 
   await close()
   console.log(`seeded ${SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)
