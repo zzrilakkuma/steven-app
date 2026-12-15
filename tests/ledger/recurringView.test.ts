@@ -32,7 +32,7 @@ describe('buildRecurringView', () => {
     ]
     const v = buildRecurringView(rows, M)
     expect(v.total).toBe(11)
-    expect(v.groups[0].rows.map((r) => r.name)).toEqual(['a', 'b'])
+    expect(v.groups[0].rows.map((r) => r.name)).toEqual(['b', 'a']) // biggest payment first
     expect(v.ended.map((r) => r.name)).toEqual(['d'])
   })
 
@@ -48,6 +48,11 @@ describe('buildRecurringView', () => {
     expect(v.total).toBe(40)
     expect(v.groups[0].rows[0].endsThisMonth).toBe(true)
     expect(v.ended).toEqual([])
+  })
+
+  it('does not mark a row that ends in a later month', () => {
+    const v = buildRecurringView([row({ amount: 40, endMonth: '2027-03-01' })], M)
+    expect(v.groups[0].rows[0]).toMatchObject({ endsThisMonth: false, endMonth: '2027-03-01' })
   })
 
   it('keeps the old amount of a changed row as history, not as an ended item', () => {

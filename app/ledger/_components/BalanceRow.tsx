@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import controls from '../../_ui/controls.module.css'
-import expand from '../../_ui/expand.module.css'
 import { formatAmount, parseAmount } from '@/lib/ledger/format'
 import { NOTE_MAX } from '@/lib/ledger/limits'
 import type { MonthRow } from '@/lib/ledger/monthView'
 import styles from '../ledger.module.css'
+import ExpandRow from './ExpandRow'
 
 /** 每個動作回報有沒有存到；失敗時列自己決定怎麼說，輸入框的字不動。 */
 export type RowOps = {
@@ -54,81 +54,69 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops }: Pro
   const sub = [row.state === 'carried' ? '沿用上月' : null, row.note].filter(Boolean).join('・')
 
   return (
-    <li className={styles.row} data-open={open ? '' : undefined}>
-      <button
-        type="button"
-        className={`${styles.rowButton} ${controls.press}`}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={onToggle}
-      >
-        <span className={styles.rowMain}>
-          <span className={styles.name}>{row.name}</span>
-          {sub && <span className={styles.sub}>{sub}</span>}
-        </span>
-        <span className={`${styles.amount} num`}>{formatAmount(row.amount)}</span>
-      </button>
-
-      <div id={panelId} className={`${expand.expand}`} data-open={open ? '' : undefined} inert={!open}>
-        <div className={expand.expandClip}>
-          <div ref={panel} className={styles.panel}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>這個月的金額</span>
-              <input
-                className={`${styles.input} ${styles.inputAmount} num`}
-                inputMode="numeric"
-                autoComplete="off"
-                value={amountText}
-                aria-invalid={badAmount || undefined}
-                onChange={(e) => setAmountText(e.target.value)}
-                onBlur={() => commit()}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              />
-            </label>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>備註</span>
-              <input
-                className={styles.input}
-                value={noteText}
-                maxLength={NOTE_MAX}
-                placeholder="可不填"
-                autoComplete="off"
-                onChange={(e) => setNoteText(e.target.value)}
-                onBlur={() => commit()}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              />
-            </label>
-            {badAmount && (
-              <p className={styles.hint} role="alert">
-                金額要寫整數，例如 12000
-              </p>
-            )}
-            {failed && (
-              <div className={styles.saveError} role="alert">
-                <span className={styles.hint}>這筆沒存到</span>
-                <button type="button" className={`${controls.textButton} ${controls.press}`} onClick={() => commit(true)}>
-                  重試
-                </button>
-              </div>
-            )}
-            <div className={styles.panelActions}>
-              <button type="button" className={`${controls.textButton} ${controls.press}`} onClick={unchanged}>
-                沒變
-              </button>
-              <button
-                type="button"
-                className={`${controls.textButton} ${controls.press} ${styles.quiet}`}
-                onClick={() => {
-                  onCollapse()
-                  void ops.remove(row.accountId)
-                }}
-              >
-                這個月沒有了
-              </button>
-            </div>
-          </div>
+    <ExpandRow
+      panelId={panelId}
+      open={open}
+      onToggle={onToggle}
+      name={row.name}
+      sub={sub}
+      amount={formatAmount(row.amount)}
+      panelRef={panel}
+    >
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>這個月的金額</span>
+        <input
+          className={`${styles.input} ${styles.inputAmount} num`}
+          inputMode="numeric"
+          autoComplete="off"
+          value={amountText}
+          aria-invalid={badAmount || undefined}
+          onChange={(e) => setAmountText(e.target.value)}
+          onBlur={() => commit()}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      </label>
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>備註</span>
+        <input
+          className={styles.input}
+          value={noteText}
+          maxLength={NOTE_MAX}
+          placeholder="可不填"
+          autoComplete="off"
+          onChange={(e) => setNoteText(e.target.value)}
+          onBlur={() => commit()}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      </label>
+      {badAmount && (
+        <p className={styles.hint} role="alert">
+          金額要寫整數，例如 12000
+        </p>
+      )}
+      {failed && (
+        <div className={styles.saveError} role="alert">
+          <span className={styles.hint}>這筆沒存到</span>
+          <button type="button" className={`${controls.textButton} ${controls.press}`} onClick={() => commit(true)}>
+            重試
+          </button>
         </div>
+      )}
+      <div className={styles.panelActions}>
+        <button type="button" className={`${controls.textButton} ${controls.press}`} onClick={unchanged}>
+          沒變
+        </button>
+        <button
+          type="button"
+          className={`${controls.textButton} ${controls.press} ${styles.quiet}`}
+          onClick={() => {
+            onCollapse()
+            void ops.remove(row.accountId)
+          }}
+        >
+          這個月沒有了
+        </button>
       </div>
-    </li>
+    </ExpandRow>
   )
 }

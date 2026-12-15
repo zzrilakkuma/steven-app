@@ -12,13 +12,16 @@ type Props = {
   onToggle: () => void
   /** 同一邊（資產或負債）已經有的名稱：同名的不能再加。 */
   takenNames: string[]
-  onAdd: (name: string, amount: number) => Promise<boolean>
+  /** 第三個欄位（固定支出的「扣款帳戶」）；沒給就只有名稱和金額。 */
+  extra?: { label: string; listId?: string }
+  onAdd: (name: string, amount: number, extra: string) => Promise<boolean>
 }
 
-/** 每組底下的「加一個」：名稱和金額，類別就是所在的這一組。 */
-export default function AddAccount({ open, onToggle, takenNames, onAdd }: Props) {
+/** 每組底下的「加一個」：名稱和金額（可再加一個欄位），類別就是所在的這一組。 */
+export default function AddAccount({ open, onToggle, takenNames, extra, onAdd }: Props) {
   const [name, setName] = useState('')
   const [amountText, setAmountText] = useState('')
+  const [extraText, setExtraText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -31,11 +34,12 @@ export default function AddAccount({ open, onToggle, takenNames, onAdd }: Props)
     if (amount === null) return setError('金額要寫整數，例如 12000')
     setError(null)
     setSaving(true)
-    const ok = await onAdd(trimmed, amount)
+    const ok = await onAdd(trimmed, amount, extraText.trim())
     setSaving(false)
     if (ok) {
       setName('')
       setAmountText('')
+      setExtraText('')
     } else {
       setError('這筆沒存到')
     }
@@ -74,6 +78,20 @@ export default function AddAccount({ open, onToggle, takenNames, onAdd }: Props)
                 onChange={(e) => setAmountText(e.target.value)}
               />
             </label>
+            {extra && (
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>{extra.label}</span>
+                <input
+                  className={styles.input}
+                  value={extraText}
+                  maxLength={NAME_MAX}
+                  list={extra.listId}
+                  placeholder="可不填"
+                  autoComplete="off"
+                  onChange={(e) => setExtraText(e.target.value)}
+                />
+              </label>
+            )}
             {error && (
               <p className={styles.hint} role="alert">
                 {error}

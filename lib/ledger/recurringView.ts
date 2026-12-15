@@ -18,7 +18,7 @@ export type RecurringRow = {
   endMonth: string | null
 }
 
-/** An active row also says what it cost before its last change, and whether it stops after this month. */
+/** An active row also says what it cost before its last change, and whether this month is its last. */
 export type ActiveRow = RecurringRow & { previousAmount: number | null; endsThisMonth: boolean }
 export type RecurringGroup = { category: string; subtotal: number; rows: ActiveRow[] }
 
@@ -42,6 +42,8 @@ export function monthBefore(month: string): string {
 
 const isActive = (r: RecurringRow, month: string) => r.startMonth <= month && (r.endMonth === null || r.endMonth >= month)
 const byName = (a: RecurringRow, b: RecurringRow) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id)
+// Names are mostly Chinese, where code point order means nothing, so an active group lists the biggest payment first.
+const byAmount = (a: RecurringRow, b: RecurringRow) => b.amount - a.amount || byName(a, b)
 
 export function buildRecurringView(rows: RecurringRow[], month: string): RecurringView {
   const active = rows.filter((r) => isActive(r, month))
@@ -58,8 +60,8 @@ export function buildRecurringView(rows: RecurringRow[], month: string): Recurri
   const groups = categories.map((category) => {
     const inGroup = active
       .filter((r) => r.category === category)
-      .sort(byName)
-      .map((r) => ({ ...r, previousAmount: previousAmount(r), endsThisMonth: r.endMonth !== null }))
+      .sort(byAmount)
+      .map((r) => ({ ...r, previousAmount: previousAmount(r), endsThisMonth: r.endMonth === month }))
     return { category, subtotal: inGroup.reduce((sum, r) => sum + r.amount, 0), rows: inGroup }
   })
 

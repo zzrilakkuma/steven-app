@@ -270,3 +270,131 @@
   gap: var(--md-sys-spacing-sm);
   padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
 }
+
+/* ── 頂端切換（三個畫面共用）：有返回時，返回在切換左邊 ── */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+}
+
+/* 返回放在圓點上：給它跟切換一樣的白面和框線，箭頭才不會壓在圓點上 */
+.backButton {
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.loadError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+/* ── 走勢：圖和月份清單 ── */
+
+/* 圖的字用系統字、tabular-nums；線用 primary，格線用 outline-variant，不放動畫 */
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chartGrid {
+  stroke: var(--md-sys-color-outline-variant);
+  stroke-width: var(--md-comp-divider-width);
+}
+
+.chartText {
+  fill: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+}
+
+.chartLine {
+  fill: none;
+  stroke: var(--md-sys-color-primary);
+  stroke-width: var(--md-comp-icon-stroke-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chartDot {
+  fill: var(--md-sys-color-primary);
+}
+
+.monthHead,
+.monthLink {
+  display: grid;
+  grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--md-sys-spacing-xs);
+  padding-inline: var(--md-comp-group-padding-horizontal);
+}
+
+.monthHead {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  padding-bottom: var(--md-sys-spacing-2xs);
+}
+
+.monthHead span:not(:first-child) {
+  text-align: end;
+}
+
+.monthLink {
+  position: relative;
+  min-height: var(--md-comp-touch-target);
+  overflow: hidden;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.monthFigure {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.monthNet {
+  font-weight: 600;
+}
+
+.boneChart {
+  width: 100%;
+  height: calc(var(--md-comp-touch-target) * 3);
+}
+
+/* ── 固定支出：已結束的一組，變淡，沒有動作 ── */
+
+.ended {
+  opacity: var(--md-comp-row-dismissed-opacity);
+}
+
+.endedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-sm);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+  min-height: var(--md-comp-touch-target);
+}
+
+/* 空狀態句放在白面上（圓點不壓在字下面）：走勢和固定支出用 */
+.emptyPanel {
+  composes: empty;
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+}
