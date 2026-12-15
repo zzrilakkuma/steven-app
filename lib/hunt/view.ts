@@ -46,9 +46,17 @@ function whereText(l: ListingRow): string | null {
   return null
 }
 
+/** 這間「到 Steven 手上」的時間：符合的時間，或推播送出的時間，取較晚的。
+ *  夜間符合的物件 08:00 才整合推播，要算在推播那個找房日，點開通知才看得到。 */
+export function arrivedAt(l: Pick<ListingRow, 'matchedAt' | 'notifiedAt'>): Date | null {
+  if (!l.matchedAt) return null
+  return l.notifiedAt && l.notifiedAt > l.matchedAt ? l.notifiedAt : l.matchedAt
+}
+
 function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
   const tags: RowTag[] = []
-  if (l.matchedAt && l.matchedAt >= dayStart && !isRepost) tags.push('新')
+  const arrived = arrivedAt(l)
+  if (arrived && arrived >= dayStart && !isRepost) tags.push('新')
   if (l.rematchNotifiedAt && l.rematchNotifiedAt >= dayStart) tags.push('降價後符合')
   if (isRepost) tags.push('重新刊登')
   if (l.delistedAt) tags.push('已下架')

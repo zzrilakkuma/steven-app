@@ -3,7 +3,7 @@ import type { Db } from '@/db/client'
 import { crawlRuns, listingMarks, listings, priceHistory } from '@/db/schema'
 import { huntDayStart } from '@/lib/time'
 import { SECTION_NAMES } from '@/lib/591/search'
-import { toRowView, type HuntTab, type ListingRow, type ListingRowView, type MarkRow } from './view'
+import { arrivedAt, toRowView, type HuntTab, type ListingRow, type ListingRowView, type MarkRow } from './view'
 
 export const GROUP_ORDER = [11, 4, 27, 7] as const // 南港、松山、汐止、信義（設計概念的順序）
 export type HuntGroup = {
@@ -49,14 +49,14 @@ async function latestPerPlace(db: Db, placeIds?: number[]): Promise<Candidate[]>
   return out
 }
 
-/** 分頁是集合：同一個 place 可以同時在今天與收藏。今天只看日期。 */
+/** 分頁是集合：同一個 place 可以同時在今天與收藏。今天只看到手的時間（arrivedAt）。 */
 function inTab(c: Candidate, tab: HuntTab, dayStart: Date): boolean {
   const status = c.mark?.status ?? 'none'
-  const matchedAt = c.listing.matchedAt
+  const arrived = arrivedAt(c.listing)
   if (tab === 'favorites') return status === 'favorite'
-  if (!matchedAt) return false
-  if (tab === 'today') return matchedAt >= dayStart
-  if (matchedAt >= dayStart) return false
+  if (!arrived) return false
+  if (tab === 'today') return arrived >= dayStart
+  if (arrived >= dayStart) return false
   return status === 'none' || (status === 'dismissed' && c.mark !== null && c.mark.updatedAt >= dayStart)
 }
 
@@ -80,7 +80,7 @@ export async function getBoard(db: Db, tab: HuntTab, now: Date): Promise<HuntBoa
         const da = a.mark?.status === 'dismissed' ? 1 : 0
         const db_ = b.mark?.status === 'dismissed' ? 1 : 0
         if (da !== db_) return da - db_
-        return (b.listing.matchedAt?.getTime() ?? 0) - (a.listing.matchedAt?.getTime() ?? 0)
+        return (arrivedAt(b.listing)?.getTime() ?? 0) - (arrivedAt(a.listing)?.getTime() ?? 0)
       })
       .map((c) => view(c, dayStart))
     return { sectionId, name: (SECTION_NAMES[sectionId] ?? '').replace(/區$/, ''), newCount, favoriteCount, rows }

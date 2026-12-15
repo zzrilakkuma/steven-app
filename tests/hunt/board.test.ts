@@ -47,6 +47,26 @@ describe('getBoard', () => {
     expect(today.newToday).toBe(1)
   })
 
+  it('a listing held overnight shows in today once its push went out', async () => {
+    // 凌晨 02:00 符合、08:07 才整合推播：點開推播時要在「今天」，不能掉到「之前」
+    const night = new Date('2026-12-14T18:00:00Z')
+    const pushedAt = new Date('2026-12-15T00:07:00Z')
+    const now = new Date('2026-12-15T00:10:00Z')
+    const held = await listing(await place(), { matchedAt: night, notifiedAt: pushedAt })
+    const today = await getBoard(ctx.db, 'today', now)
+    expect(allRows(today).map((r) => r.listingId)).toEqual([held.id])
+    expect(allRows(today)[0].tags).toContain('新')
+    expect(today.newToday).toBe(1)
+    expect(allRows(await getBoard(ctx.db, 'before', now))).toEqual([])
+    expect(await locateListing(ctx.db, held.id, now)).toEqual({ tab: 'today', placeId: held.placeId })
+  })
+
+  it('a listing pushed on an earlier day stays in before', async () => {
+    const old = await listing(await place(), { matchedAt: new Date('2026-12-13T02:00:00Z'), notifiedAt: new Date('2026-12-13T02:01:00Z') })
+    expect(allRows(await getBoard(ctx.db, 'today', NOW))).toEqual([])
+    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).toEqual([old.id])
+  })
+
   it('shows a reposted place once with the newer data and place stars', async () => {
     const p = await place()
     await listing(p, { title: 'old', firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
