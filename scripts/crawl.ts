@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs'
-import { eq } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import * as webpush from 'web-push'
 import { createDb } from '@/db/client'
 import { crawlRuns } from '@/db/schema'
 import { BlockedError, politeFetcher, type Fetcher } from '@/lib/591/search'
+import { ranTooRecently } from '@/lib/crawl/minInterval'
 import { runCrawl } from '@/lib/crawl/runCrawl'
 import { sendPushes, type SendFn } from '@/lib/notify/send'
 
@@ -52,6 +53,11 @@ async function main(): Promise<number> {
   if (!url) throw new Error('DATABASE_URL is not set')
   const db = createDb(url)
   try {
+    const [last] = await db.select({ startedAt: crawlRuns.startedAt }).from(crawlRuns).orderBy(desc(crawlRuns.startedAt)).limit(1)
+    if (ranTooRecently(last?.startedAt ?? null, new Date())) {
+      console.log(`crawl skipped: last run started at ${last.startedAt.toISOString()}`)
+      return 0
+    }
     const result = await runCrawl({ db, fetchHtml: politeFetcher(realFetch, sleep, Math.random), now: () => new Date() })
     let pushed = 0
     const send = realSend()

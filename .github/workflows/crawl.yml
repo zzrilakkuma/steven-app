@@ -5,6 +5,8 @@ permissions:
 
 # 注意：公開 repo 若 60 天沒有任何活動，GitHub 會自動停用 schedule 排程，
 # 需要到 Actions 頁面手動重新啟用（或推一個 commit）。
+# 這裡的 schedule 只是備援：GitHub 會丟掉大部分排程觸發，
+# 準時的每小時觸發來自 worker/crawl-trigger（Cloudflare Worker 呼叫 workflow_dispatch）。
 on:
   schedule:
     - cron: "7 * * * *"

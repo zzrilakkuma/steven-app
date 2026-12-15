@@ -1,0 +1,14 @@
+# 部署（在這個資料夾裡）：
+#   npx wrangler login
+#   npx wrangler secret put GITHUB_TOKEN   # fine-grained token：只選這個 repo，Actions: Read and write
+#   npx wrangler deploy
+name = "steven-app-crawl-trigger"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["7 * * * *"]
+
+[vars]
+GITHUB_REPO = "zzrilakkuma/steven-app"
