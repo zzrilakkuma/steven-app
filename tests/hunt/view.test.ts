@@ -5,7 +5,7 @@ const dayStart = new Date('2026-12-15T00:00:00Z')
 const base = {
   id: 1, sourceId: 's1', placeId: 9, title: 't', url: 'u', price: 17200, priceText: '17200', extraFee: null,
   extraFeeText: null, priceContainText: null, floorText: '3F/7F', areaPing: '10.20', layoutText: '1房1廳',
-  address: null, kind: 'whole', regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
+  address: null, kind: 'whole', outsideWindow: 'stated', regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
   metroName: '南港', metroMeters: 450, lat: null, lng: null, elevator: null, genderRestriction: null,
   matched: true, rejectReason: null, detailFailCount: 0, goneStrikes: 0, outOfCriteria: false, isRepost: false,
   firstSeenAt: dayStart, lastSeenAt: dayStart, matchedAt: dayStart, notifiedAt: null, rematchNotifiedAt: null,
@@ -15,6 +15,14 @@ const v = (o: Partial<ListingRow> = {}, mark: MarkRow | null = null, isRepost = 
   toRowView({ ...base, ...o }, mark, { dayStart, isRepost })
 
 describe('toRowView', () => {
+  it('tags 對外窗要問 only when the detail page never mentions a window', () => {
+    const tags = (outsideWindow: string | null) =>
+      toRowView({ ...base, outsideWindow } as unknown as ListingRow, null, { dayStart, isRepost: false }).tags
+    expect(tags('unknown')).toContain('對外窗要問')
+    expect(tags('stated')).not.toContain('對外窗要問')
+    expect(tags(null)).not.toContain('對外窗要問')
+  })
+
   it('a suite has no layout on 591, so the row says 獨立套房', () => {
     const suite = { ...base, kind: 'suite', layoutText: '' } as unknown as ListingRow
     expect(toRowView(suite, null, { dayStart, isRepost: false }).layoutText).toBe('獨立套房')
@@ -47,8 +55,9 @@ describe('toRowView', () => {
     expect(v({ metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
     expect(v({ metroName: null }).whereText).toBeNull()
     expect(v({ metroMeters: null }).whereText).toBe('捷運南港站')
-    const x = v({ sectionId: 27, lat: 25.0636, lng: 121.6595 }).whereText
+    const x = v({ sectionId: 27, lat: 25.0636, lng: 121.6535 }).whereText
     expect(x).toMatch(/^離汐科站 \d+0 公尺$/)
+    expect(v({ sectionId: 27, lat: 25.0673, lng: 121.665 }).whereText).toBe('離汐止站 430 公尺')
     expect(v({ sectionId: 27, lat: null, lng: null, metroName: '汐止' }).whereText).toBe('捷運汐止站 步行 6 分')
   })
 

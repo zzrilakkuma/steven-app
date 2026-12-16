@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseDetailPage, parseGenderText } from '../../lib/591/detailPage'
+import { parseDetailPage, parseGenderText, parseWindowText } from '../../lib/591/detailPage'
 import { ParseError } from '../../lib/591/types'
 
 const load = (name: string) =>
@@ -52,7 +52,7 @@ describe('parseDetailPage', () => {
   it('gone: 不存在/下架頁 → gone true，其他欄位為空', () => {
     const d = parseDetailPage(load('gone'))
     expect(d).toEqual({
-      lat: null, lng: null, elevator: 'unknown', genderRestriction: 'unknown',
+      lat: null, lng: null, elevator: 'unknown', genderRestriction: 'unknown', outsideWindow: 'unknown',
       photoUrls: [], nearestMetro: null, gone: true,
     })
   })
@@ -109,4 +109,12 @@ describe('parseGenderText', () => {
   ] as const)('%s -> %s', (text, want) => {
     expect(parseGenderText(text)).toBe(want)
   })
+})
+
+describe('parseWindowText', () => {
+  it.each([
+    ['整面大窗光線佳', 'stated'], ['（沒有陽台）高樓層採光和通風不錯', 'stated'], ['有陽台', 'stated'],
+    ['本房無對外窗', 'none'], ['房間沒有窗戶', 'none'],
+    ['衛浴有對外窗', 'unknown'], ['浴室無對外窗', 'unknown'], ['交通方便', 'unknown'], ['沒有陽台', 'unknown'],
+  ])('%s → %s', (text, want) => expect(parseWindowText(text)).toBe(want))
 })

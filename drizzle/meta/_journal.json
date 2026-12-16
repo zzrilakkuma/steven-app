@@ -50,6 +50,13 @@
       "when": 1797325256868,
       "tag": "0006_flawless_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797398295263,
+      "tag": "0007_fat_selene",
+      "breakpoints": true
     }
   ]
 }

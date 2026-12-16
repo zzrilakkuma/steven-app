@@ -76,7 +76,7 @@ function listFields(item: ListItem, now: Date) {
 /** 由資料庫列還原成 listStage 需要的欄位，用來判斷「上一輪列表階段是否通過」。 */
 function rowAsItem(r: ListingRow): ListItem {
   return {
-    sourceId: r.sourceId, title: '', url: detailUrl(r.sourceId),
+    sourceId: r.sourceId, title: r.title ?? '', url: detailUrl(r.sourceId),
     price: r.price, priceText: r.priceText ?? '', priceContainText: r.priceContainText,
     extraFee: r.extraFee, extraFeeText: r.extraFeeText, floorText: r.floorText ?? '',
     areaPing: r.areaPing == null ? null : Number(r.areaPing), layoutText: r.layoutText ?? '',
@@ -121,6 +121,7 @@ function detailFields(d: ListingDetail, item: ListItem) {
     lng: d.lng,
     elevator: d.elevator === 'yes' ? true : d.elevator === 'no' ? false : null,
     genderRestriction: d.genderRestriction,
+    outsideWindow: d.outsideWindow,
     photoUrls: d.photoUrls.length > 0 ? d.photoUrls : item.photoUrls,
     ...(d.nearestMetro ? { metroName: d.nearestMetro.name, metroMeters: Math.round(d.nearestMetro.meters) } : {}),
   }

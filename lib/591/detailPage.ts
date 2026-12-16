@@ -9,7 +9,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const GONE_PATTERN = /不存在|已下架|已關閉|找不到|已被刪除|已刪除/
 
 const emptyDetail = (gone: boolean): ListingDetail => ({
-  lat: null, lng: null, elevator: 'unknown', genderRestriction: 'unknown',
+  lat: null, lng: null, elevator: 'unknown', genderRestriction: 'unknown', outsideWindow: 'unknown',
   photoUrls: [], nearestMetro: null, gone,
 })
 
@@ -105,6 +105,29 @@ function parseGender(detail: Obj): ListingDetail['genderRestriction'] {
   )
 }
 
+/** 只講衛浴、廚房有沒有窗的句子不能代表房間，先拿掉。 */
+const OTHER_ROOM_WINDOW = /(?:衛浴|浴室|廁所|廚房)[^，。,.；;！!\s]{0,4}窗/g
+const NO_WINDOW = /(?:無|沒有?)(?:對外)?窗/
+const HAS_WINDOW = /對外窗|落地窗|大窗|採光|陽台/
+
+/** 純文字判斷房間有沒有對外窗；有陽台就一定開得到外面。 */
+export function parseWindowText(text: string): ListingDetail['outsideWindow'] {
+  const rest = text.replace(OTHER_ROOM_WINDOW, ' ').replace(/(?:無|沒有?)陽台/g, ' ')
+  if (NO_WINDOW.test(rest)) return 'none'
+  return HAS_WINDOW.test(rest) ? 'stated' : 'unknown'
+}
+
+function parseWindow(detail: Obj): ListingDetail['outsideWindow'] {
+  const remark = isObj(detail.remark) ? detail.remark.content : detail.remark
+  const tags = Array.isArray(detail.tags) ? detail.tags : []
+  return parseWindowText(
+    [detail.title, remark, ...tags.map((t) => (isObj(t) ? (t.value ?? t.name) : t))]
+      .filter((x) => typeof x === 'string')
+      .join('。')
+      .replace(/<[^>]+>/g, ' '),
+  )
+}
+
 function parseNearestMetro(position: Obj): ListingDetail['nearestMetro'] {
   const groups = Array.isArray(position.data) ? position.data : []
   let best: { name: string; meters: number } | null = null
@@ -136,6 +159,7 @@ export function parseDetailPage(html: string): ListingDetail {
     lng: parseCoord(position.lng),
     elevator: parseElevator(html, detail),
     genderRestriction: parseGender(detail),
+    outsideWindow: parseWindow(detail),
     photoUrls: findPhotos(payload),
     nearestMetro: parseNearestMetro(position),
     gone: false,

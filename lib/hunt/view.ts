@@ -1,5 +1,5 @@
 import type { listings, listingMarks } from '@/db/schema'
-import { PRICE_MAX, XIKE_STATION, XIZHI_SECTION, distanceMeters, overBudget, walkMinutes } from '@/lib/criteria'
+import { PRICE_MAX, XIZHI_SECTION, nearestStation, overBudget, walkMinutes } from '@/lib/criteria'
 import { SECTION_NAMES } from '@/lib/591/search'
 
 export type ListingRow = typeof listings.$inferSelect
@@ -7,7 +7,7 @@ export type MarkRow = typeof listingMarks.$inferSelect
 
 export type HuntTab = 'today' | 'before' | 'favorites'
 export type MarkStatus = 'none' | 'favorite' | 'dismissed'
-export type RowTag = '新' | '2房' | '已下架' | '重新刊登' | '已超過條件' | '降價後符合' | '可開伙' | '仲介'
+export type RowTag = '新' | '2房' | '已下架' | '重新刊登' | '已超過條件' | '降價後符合' | '可開伙' | '對外窗要問' | '仲介'
 export type ListingRowView = {
   listingId: number
   placeId: number
@@ -34,8 +34,8 @@ export type ListingRowView = {
 
 function whereText(l: ListingRow): string | null {
   if (l.sectionId === XIZHI_SECTION && l.lat !== null && l.lng !== null) {
-    const m = distanceMeters(XIKE_STATION, { lat: l.lat, lng: l.lng })
-    return `離汐科站 ${Math.round(m / 10) * 10} 公尺`
+    const s = nearestStation({ lat: l.lat, lng: l.lng })
+    return `離${s.name} ${Math.round(s.meters / 10) * 10} 公尺`
   }
   if (l.metroName) {
     let name = l.metroName
@@ -64,6 +64,7 @@ function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
   const rooms = Number(/(\d+)房/.exec(l.layoutText ?? '')?.[1] ?? 0)
   if (rooms >= 2) tags.push('2房')
   if (l.tags?.includes('可開伙')) tags.push('可開伙')
+  if (l.outsideWindow === 'unknown') tags.push('對外窗要問')
   if (l.posterRole === 'agent') tags.push('仲介')
   return tags
 }

@@ -28,13 +28,14 @@ type Seed = {
   tags: string[]
   /** 0 = 今天（找房日內），1 = 前一天… */
   daysAgo: number
+  outsideWindow?: 'stated' | 'unknown'
   isRepost?: boolean
   delisted?: boolean
   mark?: { status: 'favorite' | 'dismissed'; stars?: number; note?: string }
 }
 
 const SEEDS: Seed[] = [
-  { sourceId: 'seed-1001', title: '松山近捷運採光套房', price: 16500, floorText: '3F/7F', areaPing: '10.2', layoutText: '1房1廳1衛', address: '松山區八德路四段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山機場站', metroMeters: 420, elevator: true, tags: ['近捷運', '可開伙'], daysAgo: 0 },
+  { sourceId: 'seed-1001', title: '松山近捷運採光套房', price: 16500, floorText: '3F/7F', areaPing: '10.2', layoutText: '1房1廳1衛', address: '松山區八德路四段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山機場站', metroMeters: 420, elevator: true, tags: ['近捷運', '可開伙'], outsideWindow: 'unknown', daysAgo: 0 },
   { sourceId: 'seed-1002', title: '松山安靜小宅 重新刊登', price: 15800, floorText: '5F/9F', areaPing: '11.5', layoutText: '1房1廳1衛', address: '松山區南京東路五段', sectionId: 4, posterText: '仲介林先生', posterRole: 'agent', metroName: '南京三民站', metroMeters: 300, elevator: true, tags: ['近捷運'], daysAgo: 0, isRepost: true },
   { sourceId: 'seed-1003', title: '頂樓加蓋獨立出入口', price: 13800, floorText: '頂樓加蓋/5F', areaPing: '12.0', layoutText: '1房1廳1衛', address: '松山區民生東路五段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山站', metroMeters: 650, elevator: true, tags: ['可養寵物'], daysAgo: 0 },
   { sourceId: 'seed-2001', title: '信義區景觀兩房', price: 17200, extraFee: 1500, extraFeeText: '管理費 1,500 元/月', floorText: '8F/12F', areaPing: '18.6', layoutText: '2房1廳1衛', address: '信義區松山路', sectionId: 7, posterText: '仲介王小姐', posterRole: 'agent', metroName: '市政府站', metroMeters: 780, elevator: true, tags: ['近捷運', '有陽台'], daysAgo: 0 },
@@ -189,6 +190,7 @@ async function main() {
         placeId: place.id,
         title: s.title,
         url: `https://rent.591.com.tw/seed/${s.sourceId}`,
+        outsideWindow: s.outsideWindow ?? 'stated',
         price: s.price,
         priceText: `${s.price.toLocaleString('en-US')} 元/月`,
         extraFee: s.extraFee ?? null,

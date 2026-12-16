@@ -36,6 +36,8 @@ export type ListingDetail = {
   lng: number | null
   elevator: 'yes' | 'no' | 'unknown'
   genderRestriction: 'none' | 'female' | 'male' | 'unknown'
+  /** 標題或屋主說明怎麼寫對外窗；591 沒有這個欄位，沒提到就是 unknown。 */
+  outsideWindow: 'stated' | 'none' | 'unknown'
   photoUrls: string[]
   nearestMetro: { name: string; meters: number } | null
   gone: boolean // 頁面顯示已下架／不存在

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { listUrl, politeFetcher, SEARCH_GROUPS, type Fetcher } from '@/lib/591/search'
-import { XIKE_STATION } from '@/lib/criteria'
+import { STATIONS } from '@/lib/criteria'
+
+const XIKE_STATION = STATIONS.find((s) => s.name === '汐科站')!
 
 export const fixture = (name: string) => readFileSync(join(__dirname, '../fixtures/591', `${name}.html`), 'utf8')
 
@@ -52,9 +54,9 @@ export function detailHtml(d: { lat: number; lng: number; title?: string; lift?:
   return `<html><body><script>window.__NUXT__=${JSON.stringify({ data: { detail: { data: detail } } })}</script></body></html>`
 }
 
-/** 沒指定詳細頁的物件：汐科站東邊 0–800m，依編號末三碼錯開（不同編號不會落在同一點）。 */
+/** 沒指定詳細頁的物件：汐科站東邊 0–750m，依編號末三碼錯開（不同編號不會落在同一點）。 */
 export function defaultCoords(id: string) {
-  return { lat: XIKE_STATION.lat, lng: XIKE_STATION.lng + ((Number(id) % 1000) / 1000) * 0.008 }
+  return { lat: XIKE_STATION.lat, lng: XIKE_STATION.lng + ((Number(id) % 1000) / 1000) * 0.0074 }
 }
 
 /** 真實 fixture 的列表：台北 10 筆（全部沒有租補標記）、汐止 7 筆（列表階段全過）。 */

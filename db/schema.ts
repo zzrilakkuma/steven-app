@@ -48,6 +48,7 @@ export const listings = pgTable(
     posterText: text('poster_text'),
     tags: text('tags').array(),
     kind: text('kind').notNull().default('whole'),
+    outsideWindow: text('outside_window'), // stated | none | unknown；null = 還沒看過詳細頁
     photoUrls: text('photo_urls').array(),
     metroName: text('metro_name'),
     metroMeters: integer('metro_meters'),
