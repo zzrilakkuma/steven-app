@@ -1,19 +1,20 @@
+import { TAIPEI_SECTIONS, XIZHI_SECTION } from '@/lib/criteria'
 import { visibleText } from './detailPage'
 
 /** kind 是 591 的類型代碼：1 整層住家、2 獨立套房。兩種要分開搜。 */
 export const SEARCH_GROUPS: { name: '台北' | '汐止' | '台北套房' | '汐止套房'; region: number; sections: number[]; kind: 1 | 2 }[] = [
-  { name: '台北', region: 1, sections: [4, 7, 11], kind: 1 },
-  { name: '汐止', region: 3, sections: [27], kind: 1 },
-  { name: '台北套房', region: 1, sections: [4, 7, 11], kind: 2 },
-  { name: '汐止套房', region: 3, sections: [27], kind: 2 },
+  { name: '台北', region: 1, sections: TAIPEI_SECTIONS, kind: 1 },
+  { name: '汐止', region: 3, sections: [XIZHI_SECTION], kind: 1 },
+  { name: '台北套房', region: 1, sections: TAIPEI_SECTIONS, kind: 2 },
+  { name: '汐止套房', region: 3, sections: [XIZHI_SECTION], kind: 2 },
 ]
 
-export const SECTION_NAMES: Record<number, string> = { 4: '松山區', 7: '信義區', 11: '南港區', 27: '汐止區' }
+export const SECTION_NAMES: Record<number, string> = { 4: '松山區', 7: '信義區', 10: '內湖區', 11: '南港區', 27: '汐止區' }
 
 export const PAGE_SIZE = 30
 
 export function listUrl(group: (typeof SEARCH_GROUPS)[number], page: number): string {
-  // 逗號不編碼：591 前端自己產生的網址就是 section=4,7,11
+  // 逗號不編碼：591 前端自己產生的網址就是 section=4,7,10,11
   const params = [
     `region=${group.region}`,
     `section=${group.sections.join(',')}`,

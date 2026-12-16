@@ -120,6 +120,12 @@ describe('detailStage', () => {
     expect(detailStage(item({ sectionId: 4 }), detail({ lat: 25.0484, lng: 121.5544 }))).toEqual(fail('離車站超過 800 公尺'))
     expect(detailStage(item(), detail())).toEqual(fail('沒有座標'))
   })
+  it('內湖只收靠南港的東湖、葫洲一帶', () => {
+    const neihu = item({ sectionId: 10 })
+    expect(listStage(neihu)).toEqual(ok)
+    expect(detailStage(neihu, detail({ lat: 25.0695, lng: 121.6105 }))).toEqual(ok)
+    expect(detailStage(neihu, detail({ lat: 25.08, lng: 121.575 }))).toEqual(fail('離車站超過 800 公尺')) // 港墘
+  })
   it('沒電梯最多 3 樓，電梯不明也當沒有', () => {
     const at = (floorText: string, elevator: ListingDetail['elevator'], tags: string[] = []) =>
       detailStage(item({ floorText, tags }), detail({ ...near, elevator }))

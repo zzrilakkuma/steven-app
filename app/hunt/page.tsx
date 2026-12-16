@@ -61,7 +61,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
   }
 
   const [board, settings] = await Promise.all([getBoard(db, tab, now), getSettings(db)])
-  // 今天：四組都留著，0 間也寫；之前、收藏：空組不顯示
+  // 今天：每組都留著，0 間也寫；之前、收藏：空組不顯示
   const groups = tab === 'today' ? board.groups : board.groups.filter((g) => g.rows.length > 0)
 
   const favoriteIds = groups.flatMap((g) => g.rows.map((r) => r.placeId))

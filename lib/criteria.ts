@@ -13,8 +13,8 @@ export const STATION_RADIUS_M = 800
 export const WHOLE_RENT_PER_PING_MIN = 400
 
 export type Station = { name: string; lat: number; lng: number }
-/** Steven 在南港、女友在汐止上班：沿台鐵松山－南港－汐科－汐止，加上南港區的捷運站。
- *  座標來源：OpenStreetMap Nominatim，2026-12-16。 */
+/** Steven 在南港、女友在汐止上班：沿台鐵松山－南港－汐科－汐止，加上南港區的捷運站，
+ *  和內湖靠南港的東湖、葫洲。座標來源：OpenStreetMap Nominatim，2026-12-16、17。 */
 export const STATIONS: readonly Station[] = [
   { name: '松山車站', lat: 25.0492, lng: 121.5795 },
   { name: '南港車站', lat: 25.0529, lng: 121.607 },
@@ -24,8 +24,10 @@ export const STATIONS: readonly Station[] = [
   { name: '捷運昆陽站', lat: 25.0505, lng: 121.5933 },
   { name: '捷運南港展覽館站', lat: 25.055, lng: 121.6175 },
   { name: '捷運南港軟體園區站', lat: 25.06, lng: 121.616 },
+  { name: '捷運東湖站', lat: 25.0671, lng: 121.6116 },
+  { name: '捷運葫洲站', lat: 25.0727, lng: 121.6071 },
 ]
-export const TAIPEI_SECTIONS = [4, 7, 11]
+export const TAIPEI_SECTIONS = [4, 7, 10, 11]
 export const XIZHI_SECTION = 27
 
 const OK: Verdict = { ok: true }

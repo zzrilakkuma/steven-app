@@ -12,7 +12,7 @@ describe('listUrl', () => {
     const url = listUrl(taipei, 2)
     expect(url.startsWith('https://rent.591.com.tw/list?')).toBe(true)
     for (const part of [
-      'region=1', 'section=4,7,11', 'kind=1', 'layout=1,2,3,4', 'price=0_18000',
+      'region=1', 'section=4,7,10,11', 'kind=1', 'layout=1,2,3,4', 'price=0_18000',
       'acreage=10_', 'sort=posttime_desc', 'page=2',
     ]) expect(url).toContain(part)
     expect(url).not.toContain('rental-subsidy')

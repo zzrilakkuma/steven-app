@@ -95,7 +95,7 @@ Neon Postgres ←────────────────→ Next.js（V
 
 | 組 | region | section | 共同參數 |
 | --- | --- | --- | --- |
-| 台北 | 1 | `4,7,11`（松山、信義、南港） | `kind=1`（整層住家）、`layout=1,2,3,4`（1房到 4房以上；Steven 先前決定「兩房以上符合其他條件也推」）、`price=0_18000`、`acreage=10_`（面積參數是 acreage，不是 area）、`sort=posttime_desc` |
+| 台北 | 1 | `4,7,10,11`（松山、信義、內湖、南港） | `kind=1`（整層住家）、`layout=1,2,3,4`（1房到 4房以上；Steven 先前決定「兩房以上符合其他條件也推」）、`price=0_18000`、`acreage=10_`（面積參數是 acreage，不是 area）、`sort=posttime_desc` |
 | 汐止 | 3 | `27` | 同上 |
 
 2026-12-15 起不再帶 `other=rental-subsidy`（Steven 決定不強制租補），兩個地區各多搜一次獨立套房：`kind=2`、不帶 `layout`（套房在 591 上沒有格局），其餘參數相同。列表頂端 `topDataList` 裡缺 `regionid`／`sectionid` 的廣告卡跳過不解析。
@@ -130,7 +130,7 @@ Neon Postgres ←────────────────→ Next.js（V
 5. `price` ＋ `extra_fee` ≤ 18000。
 6. 坪數：整層 ≥ 10，套房 ≥ 12。
 7. 整層住家每坪租金 < 400 元：視為用整層坪數刊登的分租，不收。
-8. 地區：`sectionid` 是 4、7、11 或 27（只用來限制搜尋範圍，真正的位置看第 9 條）。
+8. 地區：`sectionid` 是 4、7、10、11 或 27（只用來限制搜尋範圍，真正的位置看第 9 條）。
 
 **詳細階段**
 9. **位置：** 離 `lib/criteria.ts` › `STATIONS` 任一站直線 ≤ 800 公尺。沒有座標就不推。

@@ -33,15 +33,15 @@ async function listing(placeId: number | null, o: Partial<typeof listings.$infer
 const allRows = (b: Awaited<ReturnType<typeof getBoard>>) => b.groups.flatMap((g) => g.rows)
 
 describe('getBoard', () => {
-  it('splits today/before at 08:00 and returns all four groups', async () => {
+  it('splits today/before at 08:00 and returns every district group', async () => {
     const a = await listing(await place(), { matchedAt: T0759 })
     const b = await listing(await place(), { matchedAt: T0800 })
     const today = await getBoard(ctx.db, 'today', NOW)
     const before = await getBoard(ctx.db, 'before', NOW)
     expect(allRows(today).map((r) => r.listingId)).toEqual([b.id])
     expect(allRows(before).map((r) => r.listingId)).toEqual([a.id])
-    expect(today.groups.map((g) => g.sectionId)).toEqual([11, 4, 27, 7])
-    expect(today.groups.map((g) => g.name)).toEqual(['南港', '松山', '汐止', '信義'])
+    expect(today.groups.map((g) => g.sectionId)).toEqual([11, 4, 27, 10, 7])
+    expect(today.groups.map((g) => g.name)).toEqual(['南港', '松山', '汐止', '內湖', '信義'])
     expect(today.groups[0].newCount).toBe(1)
     expect(today.groups[1].newCount).toBe(0)
     expect(today.newToday).toBe(1)

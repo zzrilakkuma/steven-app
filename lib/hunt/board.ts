@@ -5,7 +5,7 @@ import { huntDayStart } from '@/lib/time'
 import { SECTION_NAMES } from '@/lib/591/search'
 import { arrivedAt, toRowView, type HuntTab, type ListingRow, type ListingRowView, type MarkRow } from './view'
 
-export const GROUP_ORDER = [11, 4, 27, 7] as const // 南港、松山、汐止、信義（設計概念的順序）
+export const GROUP_ORDER = [11, 4, 27, 10, 7] as const // 南港、松山、汐止、內湖、信義（設計概念的順序）
 export type HuntGroup = {
   sectionId: number
   name: string

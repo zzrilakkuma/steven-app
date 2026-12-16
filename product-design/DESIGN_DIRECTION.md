@@ -2,11 +2,11 @@
 
 ## Direction Summary（方向摘要）
 
-每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「今天有幾間新的」，再按他在意的四個地方分組，一列一間，收藏時在原地展開打星寫備註。
+每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「今天有幾間新的」，再按他在意的五個地方分組，一列一間，收藏時在原地展開打星寫備註。
 
 | Item | Answer |
 | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的四個地方分組 |
+| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的五個地方分組 |
 | Chosen from | `direction-comparison.html` › 方向 C「今天的小報」（未混其他方向） |
 | Confirmed | 2026-12-11，PM（Steven）in the conversation |
 | Themes | light only（PM 決定：白底黃圓點是 app 的個性，深色之後再說） |
@@ -16,7 +16,7 @@
 
 | Item | Answer | Confirmation |
 | --- | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的四個地方（南港、松山、汐止、信義）分組 | confirmed |
+| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的五個地方（南港、松山、汐止、內湖、信義）分組 | confirmed |
 
 ### Intended Feel（想要的感覺）
 
@@ -29,7 +29,7 @@
 | Signature element | Appears | Never appears | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 小報開頭句：一句粉圓大字回答「今天有幾間新的」，上面蓋一個日期小章（例「12/11（五）早上」） | 找房清單頂端（每天的第一個畫面） | 詳細頁、比較頁、設定、任何表單 | 核心任務 1 是收到推播後快速知道「今天有什麼」；PM 的第一印象（日式、放鬆） | confirmed |
-| 地區組標題與數量：每組寫「N 間新的」，連 0 間也寫（例「信義 0 間新的・1 間收藏」） | 找房清單的四個地區組 | 比較頁、詳細頁 | PM 在意的四個地方就是他的分類方式；0 間也寫，讓「沒新東西」也是一個答案（原則 4） | confirmed |
+| 地區組標題與數量：每組寫「N 間新的」，連 0 間也寫（例「信義 0 間新的・1 間收藏」） | 找房清單的五個地區組 | 比較頁、詳細頁 | PM 在意的五個地方就是他的分類方式；0 間也寫，讓「沒新東西」也是一個答案（原則 4） | confirmed |
 
 ## Design Principles（設計原則）
 
@@ -48,7 +48,7 @@
 | # | Decision | Answer | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 1 | Genre | 手機個人工具：每天看一份新物件小報，快速收藏或不要，偶爾比較 | `PRODUCT_BRIEF.md` › Core Tasks | confirmed |
-| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、最近捷運站或離最近車站距離、屋主/仲介、可開伙、「對外窗要問」、「新」「2房」「已下架」標記；每天約 0–10 間新的，四組；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
+| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、最近捷運站或離最近車站距離、屋主/仲介、可開伙、「對外窗要問」、「新」「2房」「已下架」標記；每天約 0–10 間新的，五組；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
 | 3 | Hierarchy | 先讀開頭一句（今天幾間新的），再讀各組標題的數量，最後是每列的租金 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
 | 4 | Density | See Density Profile | | confirmed |
 | 5 | Type | See Material Design 3 Token Plan › Typescale | | confirmed |
@@ -61,14 +61,14 @@
 | Item | Answer |
 | --- | --- |
 | Density level | regular（偏緊：用列，不用卡片） |
-| Audience or task reason | 一兩分鐘的空檔要一眼看完今天所有新物件；列比卡片矮，四組在首屏看得到 |
+| Audience or task reason | 一兩分鐘的空檔要一眼看完今天所有新物件；列比卡片矮，五組在首屏看得到 |
 | Confirmation | confirmed |
 
 | Value | Setting | Material Design 3 term | Audience or task reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | Spacing scale | 4px 基準；2xs 4、xs 8、sm 12、md 16、lg 20、xl 24、2xl 32 | 2xs–2xl | 小螢幕上的三層距離 | confirmed |
 | Gap between related elements | 8px | gap-stack-xs | 一列內兩行資料要像一體 | confirmed |
-| Gap between sections | 12px（組之間）；開頭句與第一組之間 24px | gap-stack-sm / xl | 組與組靠近，讓四組在首屏 | confirmed |
+| Gap between sections | 12px（組之間）；開頭句與第一組之間 24px | gap-stack-sm / xl | 組與組靠近，讓五組在首屏 | confirmed |
 | Body text size / line height | 14 / 20 | body-medium | 列是單行資料；長句（備註）用 1.6 以上行高 | confirmed |
 | Maximum content width | 全寬（手機）；寬螢幕時 480px 置中 | — | 只用手機；電腦打開不拉寬 | unconfirmed |
 | Primary items visible in first viewport | 開頭句＋4 組標題＋4 列（390 寬） | — | 範例資料在比較頁實測 | confirmed |

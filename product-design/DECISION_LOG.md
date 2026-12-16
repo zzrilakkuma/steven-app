@@ -36,6 +36,7 @@ Designer: none
 | 2026-12-15 | build | 記帳「走勢」（`/ledger/trend`）、「固定支出」（`/ledger/monthly`）與頂端三段切換做好：`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry、Screens And States。agent 自己決定的項目：過去的月份頂端切換標在「走勢」、左上返回固定連到走勢；折線圖用 primary 線、outline-variant 格線、系統字刻度，橫軸照實際月份、空檔不畫點、超過 24 個點只留最後一個點；「不付了」寫這個月為結束月，照規格寫這個月；因為結束月當月仍計入，所以這個月的總額不變、下個月起才進已結束，列上標「這個月是最後一次」並多一個「還是要付」；改過金額留下的舊金額不算已結束，只在新列小字寫「之前 99」；同組由大到小排；已結束的一組用既有的變淡 token，沒有動作；空狀態句放在白面上；撤銷「加一個」與改金額時會刪掉該動作自己新增的那一列；三個畫面共用 `app/ledger/layout.tsx` 的復原小條與底部導覽 | 記帳規格第 10 節；`DESIGN_DIRECTION.md` 原則 2（數字在純白面）、3（先做再復原）、4（安靜） | spec 2026-12-11；unconfirmed by PM |
 | 2026-12-15 | build | 找房條件放寬：不再要求「租金補貼」標記；獨立套房可開伙的也收，列上格局的位置寫「獨立套房」，設定頁的找房條件跟著改：`PRODUCT_BRIEF.md` › Search Criteria（類型與格局、租補） | 照原條件 591 上只有 3 間符合，Steven 覺得太少 | PM in the conversation（兩項條件）；unconfirmed（列上「獨立套房」的寫法，照原則 5 用 591 的類型名稱） |
 | 2026-12-16 | build | 找房條件整份重訂：改以車站 800 公尺內為準，租金含管理費，沒電梯只收 3 樓以下，頂加、分租、已租出不收，套房 12 坪以上且不必可開伙，列上加「對外窗要問」：`PRODUCT_BRIEF.md` › Search Criteria | Steven 在南港、女友在汐止上班；舊條件放進分租、變相頂加和機場旁的物件，卻擋掉車站旁的電梯房 | PM in the conversation；unconfirmed（「對外窗要問」的寫法、每坪 400 元門檻） |
+| 2026-12-17 | build | 找房位置加入內湖靠南港的一帶（東湖、葫洲捷運站 800 公尺內），小報多一組「內湖」，排在汐止後面、信義前面：`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Design concept | PM 原話「把內湖靠近南港的區域也找進來」；文湖線到南港展覽館只有兩三站 | PM in the conversation；unconfirmed（以東湖、葫洲為界、組的順序） |
 
 ## Open Questions（待確認）
 
