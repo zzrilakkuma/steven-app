@@ -8,8 +8,8 @@ const LINES = [
   ['淨值', 'net'],
 ] as const
 
-/** 資產、負債、淨值三行，各帶跟上次的差額。純文字、系統字、不動畫；負數只用減號。 */
-export default function Figures({ view }: { view: MonthView }) {
+/** 資產、負債、淨值三行，各帶跟上次的差額。純文字、系統字、不動畫；負數只用減號。children 是接在後面的列，數字跟上面對齊。 */
+export default function Figures({ view, children }: { view: MonthView; children?: React.ReactNode }) {
   return (
     <dl className={styles.figures} aria-label="這個月的總額">
       {LINES.map(([label, key]) => (
@@ -19,6 +19,7 @@ export default function Figures({ view }: { view: MonthView }) {
           <dd className={`${styles.figureDelta} num`}>{view.delta ? `比上次 ${formatDelta(view.delta[key])}` : ''}</dd>
         </div>
       ))}
+      {children}
     </dl>
   )
 }

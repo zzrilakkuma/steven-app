@@ -1,8 +1,8 @@
 import { loadRecurringRows } from '@/lib/ledger/recurring'
 import { getDb } from '@/lib/server/db'
 import { taipeiMonth } from '@/lib/time'
-import LedgerHeader from '../_components/LedgerHeader'
-import MonthlyScreen from '../_components/MonthlyScreen'
+import LedgerHeader from '../../_components/LedgerHeader'
+import MonthlyScreen from '../../_components/MonthlyScreen'
 
 export const metadata = { title: '記帳・固定支出' }
 export const dynamic = 'force-dynamic'

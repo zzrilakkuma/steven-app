@@ -1,0 +1,139 @@
+/* 月結流程（/ledger/close）：頂端的步驟列和底部的上一步／下一步。其餘沿用 ledger.module.css，只用 token。 */
+
+/* 返回放在圓點上：給它白面和框線。用 composes，樣式的先後才不會跟著載入順序變 */
+.back {
+  composes: iconButton press from '../../_ui/controls.module.css';
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+/* ── 步驟列：四步，一塊白面（字不壓在圓點上）。換步驟就是換網址，沒有動畫 ── */
+
+.steps {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.stepList {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  list-style: none;
+  background: var(--md-sys-color-surface);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.stepLink {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--md-sys-spacing-2xs);
+  min-height: var(--md-comp-touch-target);
+  padding-block: var(--md-sys-spacing-xs);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-step-marker-size);
+  height: var(--md-comp-step-marker-size);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 走過的步驟：淡的底；目前這一步：primary（目前導覽項） */
+.stepLink[data-done] .marker {
+  border-color: var(--md-sys-color-primary-container);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.stepLink[aria-current='step'] {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.stepLink[aria-current='step'] .marker {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* ── 每一步頂端那塊白面：這一邊的總額，右邊是跟上次的差額 ── */
+
+.stepHead {
+  flex-wrap: wrap;
+}
+
+/* ── 總結：還沿用上月的列（只讀）和底下一句說明 ── */
+
+.plainRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-sm);
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+}
+
+.note {
+  padding: 0 var(--md-comp-group-padding-horizontal) var(--md-comp-row-padding-vertical);
+}
+
+/* ── 底部：上一步在左、下一步（這一步唯一的 primary）在右。固定在螢幕底，避開 home bar ── */
+
+.spacer {
+  height: var(--md-comp-flow-bar-offset);
+}
+
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2; /* 復原小條坐在它上面 */
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--md-sys-color-surface);
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.barInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  max-width: var(--md-comp-screen-max-width);
+  height: var(--md-comp-flow-bar-height);
+  margin-inline: auto;
+  padding-inline: var(--md-comp-screen-padding-horizontal);
+}
+
+/* 文字按鈕左右各有 12 的內距：往左收，字才跟頁面的邊對齊 */
+.prev {
+  margin-inline-start: calc(var(--md-sys-spacing-sm) * -1);
+}
+
+.next {
+  margin-inline-start: auto;
+  padding-inline: var(--md-sys-spacing-xl);
+  font-variant-numeric: tabular-nums;
+}

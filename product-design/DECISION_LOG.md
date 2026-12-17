@@ -37,6 +37,7 @@ Designer: none
 | 2026-12-15 | build | 找房條件放寬：不再要求「租金補貼」標記；獨立套房可開伙的也收，列上格局的位置寫「獨立套房」，設定頁的找房條件跟著改：`PRODUCT_BRIEF.md` › Search Criteria（類型與格局、租補） | 照原條件 591 上只有 3 間符合，Steven 覺得太少 | PM in the conversation（兩項條件）；unconfirmed（列上「獨立套房」的寫法，照原則 5 用 591 的類型名稱） |
 | 2026-12-16 | build | 找房條件整份重訂：改以車站 800 公尺內為準，租金含管理費，沒電梯只收 3 樓以下，頂加、分租、已租出不收，套房 12 坪以上且不必可開伙，列上加「對外窗要問」：`PRODUCT_BRIEF.md` › Search Criteria | Steven 在南港、女友在汐止上班；舊條件放進分租、變相頂加和機場旁的物件，卻擋掉車站旁的電梯房 | PM in the conversation；unconfirmed（「對外窗要問」的寫法、每坪 400 元門檻） |
 | 2026-12-17 | build | 找房位置加入內湖靠南港的一帶（東湖、葫洲捷運站 800 公尺內），小報多一組「內湖」，排在汐止後面、信義前面：`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Design concept | PM 原話「把內湖靠近南港的區域也找進來」；文湖線到南港展覽館只有兩三站 | PM in the conversation；unconfirmed（以東湖、葫洲為界、組的順序） |
+| 2026-12-17 | feature-change | 新增「月結流程」（secondary，入口在記帳「這個月」頂端白面的「一步一步結」，2 步，不影響核心任務與導覽上限）：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結流程、Screens And States › 記帳：月結流程。agent 自己決定的項目：拆成四步（資產、負債、固定支出、總結），一步是一整邊而不是一個帳戶一步；步驟不擋人、可以跳著點；每一步沿用原本的列，改了當下就存；固定支出那一步可以直接改；總結列出還沿用上月的帳戶但不擋結帳；流程裡沒有底部導覽，底部換成「上一步／下一步」；換步驟不做動畫；原本「這個月」頁尾的「結好了」留著；入口在結好了之後收起來；只結當月。為了讓流程沒有底部導覽，三個頂層畫面搬進 `app/ledger/(tabs)/`，網址不變 | PM 原話「做一個每個月的財務結算頁面，用流程的方式」；一步一整邊是照記帳規格第 2 節「沒變的不用動」與原則 1（列上就決定），不擋人、不催是原則 4（安靜），當下就存附復原是原則 3 | PM in the conversation（要一個流程式的月結頁）；unconfirmed（步驟怎麼分、入口位置與文案、其餘各項） |
 
 ## Open Questions（待確認）
 
@@ -52,6 +53,7 @@ Designer: none
 | 2026-12-15 | 走勢與固定支出做出來時 agent 自己決定的項目還沒確認（見同日 build 紀錄）：過去月份的切換標在走勢、「不付了」這個月仍計入、舊金額只留小字「之前」、已結束的一組變淡到 0.45（對比偏低） | `EXPERIENCE_MAP.md` › Screens And States › 記帳：走勢、某個月的快照、固定支出 | PM |
 | 2026-12-15 | 獨立套房在列上沒有格局，先在格局的位置寫 591 的類型名稱「獨立套房」，沒有另外做標籤 | `lib/hunt/view.ts` › toRowView；`PRODUCT_BRIEF.md` › Search Criteria › 類型與格局 | PM |
 | 2026-12-16 | 這間是 Steven 自己住還是兩個人住？一起住的話套房門檻建議 15 坪、優先 2 房；另外「對外窗要問」的寫法與每坪 400 元的分租門檻是 agent 定的 | `PRODUCT_BRIEF.md` › Search Criteria › 坪數、分租與已租出、對外窗 | PM |
+| 2026-12-17 | 月結流程做出來時 agent 自己決定的項目還沒確認（見同日 feature-change 紀錄）：四步的分法（一步一整邊，還是一個帳戶一步）、入口放在「這個月」頂端白面並寫「一步一步結」、流程和「這個月」頁尾的「結好了」並存、總結列出沿用上月的帳戶、結好了之後入口收起來 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結流程；Screens And States › 記帳：月結流程 | PM |
 
 ## Resolved Questions（已解決）
 

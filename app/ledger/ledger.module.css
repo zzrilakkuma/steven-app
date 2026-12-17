@@ -228,6 +228,13 @@
   margin-inline-start: calc(var(--md-comp-group-padding-horizontal) - var(--md-sys-spacing-sm));
 }
 
+/* 文字按鈕做成連結時（「一步一步結」、月結流程的「上一步」）：字要垂直置中 */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ── 結好了：畫面上唯一的 primary 按鈕，在頁尾，跟著最後一組往下捲 ── */
 
 .close {

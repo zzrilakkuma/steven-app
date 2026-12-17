@@ -111,6 +111,11 @@
   --md-comp-bottom-nav-height: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md));
   --md-comp-bottom-nav-offset: calc(var(--md-comp-bottom-nav-height) + env(safe-area-inset-bottom));
 
+  /* 月結流程：步驟的數字圓、底部的上一步／下一步（跟底部導覽同高，復原小條才坐得上去） */
+  --md-comp-step-marker-size: var(--md-comp-icon-size);
+  --md-comp-flow-bar-height: var(--md-comp-bottom-nav-height);
+  --md-comp-flow-bar-offset: var(--md-comp-bottom-nav-offset);
+
   /* 勾選框與比較列（收藏分頁） */
   --md-comp-check-size: 24px;
   --md-comp-check-border-width: 2px;

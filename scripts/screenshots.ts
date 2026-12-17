@@ -1,5 +1,6 @@
 // 390 寬手機截圖：npm run shots -- /hunt /saved
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
+// 只看月結流程：npm run shots -- --close（一樣會重寫假資料）
 // 不負責啟動 server；dev server 要自己用測試資料庫跑（見 .env.example）。
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -16,6 +17,7 @@ const OUT_DIR = path.resolve(__dirname, '../.superpowers/shots')
 const args = process.argv.slice(2)
 const fresh = args.includes('--fresh')
 const ledger = args.includes('--ledger')
+const closeFlow = args.includes('--close')
 const targets = args.filter((a) => !a.startsWith('--'))
 
 // /hunt?focus=3 -> hunt_focus-3
@@ -137,16 +139,79 @@ async function ledgerStates(page: Page) {
   await open(page, '/ledger/monthly')
   await shoot(page, 'ledger_monthly_empty')
 
+  await closeStates(page) // 結尾會留一份完整的假資料給之後看畫面
+}
+
+// 月結流程（/ledger/close）：入口、資產（改金額後復原小條坐在底部那條上面）、負債、固定支出、總結（結之前、頁尾、結好了）、
+// 還沒有帳戶。換步驟要回到頁頂；流程裡沒有底部導覽。
+async function closeStates(page: Page) {
+  seed()
+  await open(page, '/ledger')
+  if (!(await page.getByText('甲銀行活存').count())) {
+    throw new Error('/ledger 沒有假資料：dev server 沒有接在測試資料庫上（見 .env.example）')
+  }
+  await shoot(page, 'close_entry')
+  await page.getByRole('link', { name: '一步一步結' }).click()
+  await page.waitForURL(/\/ledger\/close$/)
+  await page.getByRole('heading', { name: /^資產共/ }).waitFor()
+  if (await page.getByRole('navigation', { name: '主要導覽' }).count()) throw new Error('月結流程不該有底部導覽')
+  await shoot(page, 'close_assets')
+
+  const bank = page.locator('li', { has: page.getByRole('button', { name: /^甲銀行活存/ }) })
+  await bank.getByRole('button', { name: /^甲銀行活存/ }).click()
+  await bank.getByLabel('這個月的金額').fill('131500')
+  await bank.getByLabel('備註').focus() // 離開金額框就存
+  await page.getByRole('status').getByText('已改金額').waitFor()
+  await page.waitForTimeout(450)
+  await shoot(page, 'close_assets_saved')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(5600) // 復原小條收起
+  await shoot(page, 'close_assets_bottom') // 頁尾：最後一組沒被底部那條蓋住
+
+  await page.getByRole('link', { name: '下一步：負債' }).click()
+  await page.getByRole('heading', { name: /^負債共/ }).waitFor()
+  await page.waitForTimeout(300)
+  if ((await page.evaluate(() => window.scrollY)) !== 0) throw new Error('換步驟後沒有回到頁頂')
+  await shoot(page, 'close_liabilities')
+
+  await page.getByRole('link', { name: '下一步：固定支出' }).click()
+  await page.getByRole('heading', { name: /^每月共/ }).waitFor()
+  await shoot(page, 'close_monthly')
+
+  await page.getByRole('link', { name: '下一步：總結' }).click()
+  await page.getByRole('button', { name: '結好了' }).waitFor()
+  await shoot(page, 'close_summary')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(300)
+  await shoot(page, 'close_summary_bottom')
+
+  await page.getByRole('button', { name: '結好了' }).click()
+  await page.getByRole('status').getByText('這個月結好了').waitFor()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(450)
+  await shoot(page, 'close_closed')
+  await page.getByText('回這個月', { exact: true }).click() // 底部那顆（左上的返回也叫這個名字）
+  await page.waitForURL(/\/ledger$/)
+  await page.waitForLoadState('networkidle')
+  if (await page.getByRole('link', { name: '一步一步結' }).count()) throw new Error('結好了之後不該還有流程入口')
+
+  seed('--ledger-empty')
+  await open(page, '/ledger/close')
+  await shoot(page, 'close_empty')
+  await open(page, '/ledger/close?step=summary')
+  await shoot(page, 'close_summary_empty')
+
   seed() // 留一份完整的假資料給之後看畫面
 }
 
 async function main() {
-  if (targets.length === 0 && !ledger) {
-    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger')
+  if (targets.length === 0 && !ledger && !closeFlow) {
+    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger   或   npm run shots -- --close')
     process.exit(1)
   }
   mkdirSync(OUT_DIR, { recursive: true })
-  const browser = await chromium.launch()
+  // SHOTS_CHROMIUM：機器上的 Chromium 跟專案的 Playwright 版本對不上時，指到那個執行檔
+  const browser = await chromium.launch({ executablePath: process.env.SHOTS_CHROMIUM || undefined })
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3,
@@ -169,6 +234,7 @@ async function main() {
     await shoot(page, nameOf(p))
   }
   if (ledger) await ledgerStates(page)
+  else if (closeFlow) await closeStates(page)
   await browser.close()
 }
 

@@ -1,6 +1,6 @@
-import LedgerHeader from './_components/LedgerHeader'
-import group from '../_ui/group.module.css'
-import styles from './ledger.module.css'
+import LedgerHeader from '../_components/LedgerHeader'
+import group from '../../_ui/group.module.css'
+import styles from '../ledger.module.css'
 
 /** 與列同形的骨架；300ms 內不出現（CSS animation-delay）。 */
 export default function Loading() {

@@ -16,7 +16,7 @@ import {
   undoAmountAction,
   undoEndAction,
   undoPayFromAction,
-} from '../monthly/actions'
+} from '../(tabs)/monthly/actions'
 import styles from '../ledger.module.css'
 import AddAccount from './AddAccount'
 import RecurringRowItem, { type RecurringOps } from './RecurringRowItem'

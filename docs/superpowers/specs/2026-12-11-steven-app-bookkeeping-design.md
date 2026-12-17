@@ -80,6 +80,7 @@ Next.js（Vercel）
   ├─ /ledger           這個月（月結）
   ├─ /ledger/trend     走勢
   ├─ /ledger/monthly   固定支出
+  ├─ /ledger/close     月結流程（四步，2026-12-17 加）
   └─ Server Actions：存餘額、標記沒變、加帳戶、封存帳戶、結好了、
                      重新打開、存固定支出、結束固定支出、復原
         │
@@ -272,6 +273,14 @@ export const ledgerRecurring = pgTable('ledger_recurring', {
 - 按類別分組，一列一項：名稱、金額、扣款帳戶。
 - 點一列，原地展開：改金額、改扣款帳戶、「不付了」。改金額會結束舊的一筆（`endMonth` 寫上個月），從這個月開一筆新的。
 - 已結束的項目收在最下面一組，變淡。
+
+**月結流程（`/ledger/close`，2026-12-17 加）**
+
+- 把「這個月」拆成四步：資產、負債、固定支出、總結。入口是「這個月」頂端的「一步一步結」。
+- 不新增資料表，也不新增寫入：每一步用的是「這個月」和「固定支出」原本的 Server Actions，改了當下就存，所以流程本身沒有「草稿」狀態，中途離開不用處理。
+- 步驟寫在網址 `?step=assets|liabilities|monthly|summary`（`lib/ledger/closeFlow.ts`），沒寫或亂寫都從第一步開始。
+- 總結那一步按「結好了」，寫入的一樣是 `closed_at`。
+- 只結台灣時間的當月。流程裡沒有底部導覽，所以三個頂層畫面放在 `app/ledger/(tabs)/`。
 
 **所有畫面共通**
 

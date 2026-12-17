@@ -1,11 +1,11 @@
-import GroupShell from '../../_ui/Group'
+import GroupShell from '../../../_ui/Group'
 import { formatAmount } from '@/lib/ledger/format'
 import { loadTrendView } from '@/lib/ledger/trend'
 import { getDb } from '@/lib/server/db'
-import LedgerHeader from '../_components/LedgerHeader'
-import TrendChart from '../_components/TrendChart'
-import TrendList from '../_components/TrendList'
-import styles from '../ledger.module.css'
+import LedgerHeader from '../../_components/LedgerHeader'
+import TrendChart from '../../_components/TrendChart'
+import TrendList from '../../_components/TrendList'
+import styles from '../../ledger.module.css'
 
 export const metadata = { title: '記帳・走勢' }
 export const dynamic = 'force-dynamic'

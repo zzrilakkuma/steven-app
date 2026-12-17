@@ -2,8 +2,8 @@ import { parseMonthParam } from '@/lib/ledger/format'
 import { loadMonthView } from '@/lib/ledger/month'
 import { getDb } from '@/lib/server/db'
 import { taipeiMonth } from '@/lib/time'
-import LedgerHeader from './_components/LedgerHeader'
-import MonthScreen from './_components/MonthScreen'
+import LedgerHeader from '../_components/LedgerHeader'
+import MonthScreen from '../_components/MonthScreen'
 
 export const metadata = { title: '記帳' }
 export const dynamic = 'force-dynamic'
@@ -19,5 +19,5 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
   // 過去的月份是從走勢點進來的：左上返回走勢，切換標在「走勢」。當月（底部導覽進來的）不放返回。
   const past = month !== taipeiMonth(now)
 
-  return <MonthScreen view={view} top={<LedgerHeader current={past ? 'trend' : 'month'} back={past} />} />
+  return <MonthScreen view={view} top={<LedgerHeader current={past ? 'trend' : 'month'} back={past} />} flowHref={past ? undefined : '/ledger/close'} />
 }

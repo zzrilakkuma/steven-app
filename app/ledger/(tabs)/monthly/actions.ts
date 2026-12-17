@@ -44,7 +44,7 @@ function amountUndoFromWire(v: unknown): AmountUndo | null {
 async function run<T>(write: (db: Db, month: string) => Promise<T>): Promise<{ ok: true; value: T } | { ok: false }> {
   try {
     const value = await write(getDb(), taipeiMonth(new Date()))
-    revalidatePath('/ledger/monthly')
+    revalidatePath('/ledger', 'layout') // 月結流程的固定支出和總結也跟著變
     return { ok: true, value }
   } catch (e) {
     console.error('recurring action failed', e)
