@@ -40,48 +40,6 @@
   line-height: var(--md-sys-typescale-title-medium-line-height);
 }
 
-/* 三行總額：數字靠右、tabular-nums */
-
-.figures {
-  /* 三行共用同樣的欄：差額欄跟著最長的那一行，三行的數字右緣才對得齊 */
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) max-content;
-  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
-}
-
-.figure {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  column-gap: var(--md-sys-spacing-xs);
-  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
-}
-
-.figure + .figure {
-  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
-}
-
-.figure dt {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.figureValue {
-  text-align: end;
-  font-size: var(--md-sys-typescale-title-medium-size);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.figureDelta {
-  text-align: end;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-medium-size);
-  line-height: var(--md-sys-typescale-label-medium-line-height);
-  white-space: nowrap;
-}
-
 /* ── 列 ── */
 
 .rows {
@@ -226,13 +184,6 @@
 
 .addButton {
   margin-inline-start: calc(var(--md-comp-group-padding-horizontal) - var(--md-sys-spacing-sm));
-}
-
-/* ── 結好了：畫面上唯一的 primary 按鈕，在頁尾，跟著最後一組往下捲 ── */
-
-.close {
-  width: 100%;
-  margin-top: var(--md-sys-spacing-xs);
 }
 
 /* ── 載入骨架：與列同形，300ms 內不出現（CSS animation-delay，不用 JS） ── */

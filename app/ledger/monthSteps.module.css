@@ -1,0 +1,267 @@
+/* 記帳「這個月」的月結分步驟：步驟列、資產／負債段落夾、算式、底部步驟列。只用 token。 */
+
+.pageStepped {
+  /* 步驟列固定在底部導覽上面：最後一列要捲得出來 */
+  padding-bottom: var(--md-comp-step-bar-clearance);
+}
+
+.card {
+  composes: summary from './ledger.module.css';
+}
+
+/* ── 步驟列：1 資產 → 2 負債 → 3 看結果，放在頂端卡片裡；每一格都是按鈕，隨時點得到 ── */
+
+.steps {
+  display: flex;
+  list-style: none;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.steps li {
+  display: flex;
+  flex: 1;
+}
+
+.steps li + li {
+  border-inline-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.step {
+  composes: press from '../_ui/controls.module.css';
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--md-sys-spacing-xs);
+  min-height: var(--md-comp-touch-target);
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-sign-size);
+  height: var(--md-comp-sign-size);
+  border: var(--md-comp-check-border-width) solid currentColor;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: 1;
+  font-weight: 600;
+}
+
+.step[aria-current='step'] {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.step[aria-current='step'] .stepNumber {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.stepDone {
+  color: var(--md-sys-color-on-surface);
+}
+
+.stepDone .stepNumber {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+.tick {
+  width: var(--md-comp-icon-size-small);
+  height: var(--md-comp-icon-size-small);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--md-comp-check-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── 段落夾：資產是暖色、負債是冷色；裡面的組與列仍是純白面（原則 2） ── */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-comp-side-gap);
+  padding: var(--md-comp-side-padding);
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+.asset {
+  background: var(--md-sys-color-asset-container);
+  color: var(--md-sys-color-on-asset-container);
+}
+
+.liability {
+  background: var(--md-sys-color-liability-container);
+  color: var(--md-sys-color-on-liability-container);
+}
+
+.sideHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-side-head-padding) var(--md-comp-side-head-padding) 0;
+}
+
+.sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-sign-size);
+  height: var(--md-comp-sign-size);
+  border: var(--md-comp-check-border-width) solid currentColor;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: 1;
+  font-weight: 600;
+}
+
+.sideName,
+.sideTotal {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+}
+
+.sideTotal {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.sideSub {
+  display: flex;
+  grid-column: 2 / -1;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  padding-bottom: var(--md-comp-side-head-padding);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.sideDelta {
+  white-space: nowrap;
+}
+
+/* 夾子裡的白組：小圓角、不要框線 */
+.side .inner {
+  border-color: transparent;
+  border-radius: var(--md-sys-shape-corner-small);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ── 看結果：資產 ＋ 負債 ＝ 淨值 ── */
+
+.sum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.sumInCard {
+  border-top: 0;
+}
+
+.sumLine {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-xs);
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+}
+
+.sumLabel,
+.sumValue {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+}
+
+.sumValue {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.sumDelta {
+  grid-column: 2 / -1;
+  text-align: end;
+  white-space: nowrap;
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.sumNet {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.sumNet .sumValue {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+}
+
+.sumNet .sumDelta {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.note {
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+  line-height: var(--md-comp-note-line-height);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 句子裡的「資產」「負債」：行內文字按鈕。上下加內距，點得到的範圍到 48 高，不改行高 */
+.noteLink {
+  composes: press from '../_ui/controls.module.css';
+  position: relative;
+  padding: var(--md-sys-spacing-sm) var(--md-sys-spacing-2xs);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 底部步驟列：坐在底部導覽上面，內容寬度同畫面 ── */
+
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--md-comp-bottom-nav-offset);
+  z-index: 1;
+  background: var(--md-sys-color-surface);
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.barInner {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+  max-width: var(--md-comp-screen-max-width);
+  margin-inline: auto;
+  padding: var(--md-sys-spacing-xs) var(--md-comp-screen-padding-horizontal);
+}
+
+.next {
+  composes: primaryButton press from '../_ui/controls.module.css';
+  flex: 1;
+}
+
+.prev {
+  composes: textButton press from '../_ui/controls.module.css';
+  flex: none;
+}

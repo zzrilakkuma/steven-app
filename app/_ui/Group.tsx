@@ -5,15 +5,18 @@ export default function GroupShell({
   id,
   title,
   count,
+  className,
   children,
 }: {
   id: string
   title: string
   count: string
+  /** 段落夾裡的組：呼叫端用它換掉框線與圓角。 */
+  className?: string
   children?: React.ReactNode
 }) {
   return (
-    <section className={styles.group} aria-labelledby={id}>
+    <section className={className ? `${styles.group} ${className}` : styles.group} aria-labelledby={id}>
       <h2 id={id} className={styles.groupHead}>
         {title}
         <span className={styles.groupCount}>{count}</span>

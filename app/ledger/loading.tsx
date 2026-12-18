@@ -2,7 +2,7 @@ import LedgerHeader from './_components/LedgerHeader'
 import group from '../_ui/group.module.css'
 import styles from './ledger.module.css'
 
-/** 與列同形的骨架；300ms 內不出現（CSS animation-delay）。 */
+/** 與新版面同形的骨架：頂端卡片（月份、一行），再一塊列；300ms 內不出現（CSS animation-delay）。 */
 export default function Loading() {
   return (
     <>
@@ -13,20 +13,16 @@ export default function Loading() {
             <span className={`${styles.bone} ${styles.boneMonth}`} />
           </div>
           <div className={styles.boneRows}>
-            {[0, 1, 2].map((i) => (
-              <span key={i} className={`${styles.bone} ${styles.boneLine}`} />
+            <span className={`${styles.bone} ${styles.boneLine}`} />
+          </div>
+        </div>
+        <div className={group.group}>
+          <div className={styles.boneRows}>
+            {[0, 1, 2, 3].map((r) => (
+              <span key={r} className={`${styles.bone} ${styles.boneLine}`} />
             ))}
           </div>
         </div>
-        {[0, 1].map((g) => (
-          <div key={g} className={group.group}>
-            <div className={styles.boneRows}>
-              {[0, 1, 2].map((r) => (
-                <span key={r} className={`${styles.bone} ${styles.boneLine}`} />
-              ))}
-            </div>
-          </div>
-        ))}
       </div>
     </>
   )

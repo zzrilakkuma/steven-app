@@ -26,6 +26,11 @@
   bottom: calc(var(--md-comp-bottom-nav-offset) + var(--md-comp-undo-lift));
 }
 
+/* 月結分步驟的底部步驟列（data-step-bar）坐在導覽上面：復原小條再往上讓一格 */
+:global(body):has([data-bottom-nav]):has([data-step-bar]) .undoWrap {
+  bottom: calc(var(--md-comp-bottom-nav-offset) + var(--md-comp-step-bar-height));
+}
+
 .undoBar {
   display: flex;
   align-items: center;
