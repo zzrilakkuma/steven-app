@@ -182,6 +182,7 @@
   align-items: center;
   gap: var(--md-sys-spacing-2xs);
   margin-inline-start: calc(var(--md-comp-group-padding-horizontal) - var(--md-sys-spacing-sm));
+  margin-block-start: calc(var(--md-sys-spacing-sm) * -1);
   text-decoration: none;
 }
 
