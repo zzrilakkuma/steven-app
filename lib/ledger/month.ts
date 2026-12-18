@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, isNull, lt, max } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { ledgerAccounts, ledgerBalances, ledgerSnapshots } from '@/db/schema'
+import { parseLookupUrl } from './accountDetails'
 import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from './limits'
 import { buildMonthView, type MonthView } from './monthView'
 import type { Side } from './totals'
@@ -105,6 +106,25 @@ export async function saveBalance(db: Db, month: string, accountId: number, amou
       .update(ledgerBalances)
       .set({ amount, note: cleaned, confirmedAt: now })
       .where(and(eq(ledgerBalances.snapshotId, snap), eq(ledgerBalances.accountId, accountId)))
+    return prev
+  })
+}
+
+/** What an account itself holds, in every month: where to look its balance up, and what a loan started at. */
+export type AccountDetails = { lookupUrl: string | null; originalAmount: number | null }
+
+/** Save an account's lookup link and original amount (not tied to a month). Returns what they were. */
+export async function saveAccountDetails(db: Db, accountId: number, next: AccountDetails): Promise<AccountDetails> {
+  if (next.lookupUrl !== null && parseLookupUrl(next.lookupUrl).kind !== 'ok') throw new Error('lookup url must be an http(s) link')
+  if (next.originalAmount !== null) checkAmount(next.originalAmount)
+  return db.transaction(async (tx) => {
+    const [prev] = await tx
+      .select({ lookupUrl: ledgerAccounts.lookupUrl, originalAmount: ledgerAccounts.originalAmount })
+      .from(ledgerAccounts)
+      .where(eq(ledgerAccounts.id, accountId))
+      .for('update')
+    if (!prev) throw new Error(`unknown account ${accountId}`)
+    await tx.update(ledgerAccounts).set(next).where(eq(ledgerAccounts.id, accountId))
     return prev
   })
 }

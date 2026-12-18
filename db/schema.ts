@@ -164,6 +164,10 @@ export const ledgerAccounts = pgTable(
     category: text('category').notNull(),
     name: text('name').notNull(),
     note: text('note'),
+    /** Where Steven looks up this account's balance (a loan's bank page). */
+    lookupUrl: text('lookup_url'),
+    /** What a loan started at (原貸). */
+    originalAmount: integer('original_amount'),
     sortOrder: integer('sort_order').notNull().default(0),
     archivedAt: ts('archived_at'),
     createdAt: ts('created_at').notNull().defaultNow(),

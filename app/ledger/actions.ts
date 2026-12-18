@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import type { Db } from '@/db/client'
 import { requireSession } from '@/lib/auth/session'
+import { isLookupUrl } from '@/lib/ledger/accountDetails'
 import { isWritableMonth } from '@/lib/ledger/format'
 import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from '@/lib/ledger/limits'
 import {
@@ -14,7 +15,9 @@ import {
   restoreBalance,
   restoreClosed,
   restoreRemoved,
+  saveAccountDetails,
   saveBalance,
+  type AccountDetails,
   type AddedState,
   type BalanceState,
   type RemovedState,
@@ -31,6 +34,7 @@ export type SaveResult = { ok: true; prev: BalanceWire } | { ok: false }
 export type RemoveResult = { ok: true; prev: RemovedWire } | { ok: false }
 export type AddResult = { ok: true; accountId: number; prev: AddedWire } | { ok: false }
 export type CloseResult = { ok: true; prev: string | null } | { ok: false }
+export type DetailsResult = { ok: true; prev: AccountDetails } | { ok: false }
 export type UndoResult = { ok: boolean }
 
 const isAccountId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0
@@ -69,6 +73,18 @@ async function run<T>(month: unknown, write: (db: Db, month: string, now: Date) 
   }
 }
 
+// Same contract as run(), for writes that are not about one month.
+async function runAny<T>(write: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false }> {
+  try {
+    const value = await write()
+    revalidatePath('/ledger', 'layout')
+    return { ok: true, value }
+  } catch (e) {
+    console.error('ledger action failed', e)
+    return { ok: false }
+  }
+}
+
 export async function saveBalanceAction(month: string, accountId: number, amount: number, note: string | null): Promise<SaveResult> {
   await requireSession()
   if (!isAccountId(accountId) || !isAmount(amount) || !isNote(note)) return { ok: false }
@@ -88,6 +104,23 @@ export async function undoBalanceAction(month: string, accountId: number, prev: 
   const state = balanceFromWire(prev)
   if (!isAccountId(accountId) || !state) return { ok: false }
   const res = await run(month, (db, m) => restoreBalance(db, m, accountId, state))
+  return { ok: res.ok }
+}
+
+// Account details belong to the account, not a month, so there is no month argument.
+export async function saveAccountDetailsAction(accountId: number, lookupUrl: string | null, originalAmount: number | null): Promise<DetailsResult> {
+  await requireSession()
+  if (!isAccountId(accountId) || !isLookupUrl(lookupUrl) || !(originalAmount === null || isAmount(originalAmount))) return { ok: false }
+  const res = await runAny(() => saveAccountDetails(getDb(), accountId, { lookupUrl, originalAmount }))
+  return res.ok ? { ok: true, prev: res.value } : { ok: false }
+}
+
+export async function undoAccountDetailsAction(accountId: number, prev: AccountDetails): Promise<UndoResult> {
+  await requireSession()
+  if (!isAccountId(accountId) || !isLookupUrl(prev?.lookupUrl) || !(prev.originalAmount === null || isAmount(prev.originalAmount))) {
+    return { ok: false }
+  }
+  const res = await runAny(() => saveAccountDetails(getDb(), accountId, prev))
   return { ok: res.ok }
 }
 

@@ -10,6 +10,8 @@ const acct = (id: number, side: 'asset' | 'liability', category: string): ViewAc
   name: `帳戶${id}`,
   sortOrder: id,
   archivedAt: null,
+  lookupUrl: null,
+  originalAmount: null,
 })
 const bal = (accountId: number, amount: number): ViewBalance => ({ accountId, amount, note: null, confirmedAt: SEEN })
 

@@ -10,7 +10,16 @@ const CANONICAL: Record<Side, readonly string[]> = { asset: ASSET_CATEGORIES, li
 /** carried: prefilled from the previous snapshot, or stored with confirmedAt null. confirmed: Steven has seen it. */
 export type RowState = 'carried' | 'confirmed'
 
-export type MonthRow = { accountId: number; name: string; amount: number; note: string | null; state: RowState }
+export type MonthRow = {
+  accountId: number
+  name: string
+  amount: number
+  note: string | null
+  state: RowState
+  /** Account-level, same in every month: where to look the balance up, and what a loan started at. */
+  lookupUrl: string | null
+  originalAmount: number | null
+}
 export type MonthGroup = { side: Side; category: string; subtotal: number; rows: MonthRow[] }
 
 export type MonthView = {
@@ -25,7 +34,16 @@ export type MonthView = {
   empty: boolean
 }
 
-export type ViewAccount = { id: number; side: Side; category: string; name: string; sortOrder: number; archivedAt: Date | null }
+export type ViewAccount = {
+  id: number
+  side: Side
+  category: string
+  name: string
+  sortOrder: number
+  archivedAt: Date | null
+  lookupUrl: string | null
+  originalAmount: number | null
+}
 export type ViewBalance = { accountId: number; amount: number; note: string | null; confirmedAt: Date | null }
 
 export type MonthInput = {
@@ -80,7 +98,7 @@ export function buildMonthView(input: MonthInput): MonthView {
     const a = account(b.accountId)
     const key = `${a.side}\u0000${a.category}`
     const list = rowsBy.get(key) ?? []
-    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state } })
+    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state, lookupUrl: a.lookupUrl, originalAmount: a.originalAmount } })
     rowsBy.set(key, list)
   }
 
@@ -109,6 +127,7 @@ export function buildMonthView(input: MonthInput): MonthView {
 export type MonthEdit =
   | { type: 'amount'; accountId: number; amount: number; note: string | null }
   | { type: 'unchanged'; accountId: number }
+  | { type: 'details'; accountId: number; lookupUrl: string | null; originalAmount: number | null }
   | { type: 'remove'; accountId: number }
   | { type: 'close' }
 
@@ -124,7 +143,9 @@ export function applyEdit(view: MonthView, edit: MonthEdit): MonthView {
               ? r
               : edit.type === 'amount'
                 ? { ...r, amount: edit.amount, note: edit.note, state: 'confirmed' as const }
-                : { ...r, state: 'confirmed' as const },
+                : edit.type === 'details'
+                  ? { ...r, lookupUrl: edit.lookupUrl, originalAmount: edit.originalAmount }
+                  : { ...r, state: 'confirmed' as const },
           )
     return { ...g, rows }
   })
