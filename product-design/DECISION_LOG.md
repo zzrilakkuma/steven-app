@@ -40,6 +40,7 @@ Designer: none
 | 2026-12-18 | build | 記帳月結改成分三步（資產 → 負債 → 看結果），資產與負債各用一種顏色的段落：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Key Colors、Extension Roles（asset-container、liability-container）、Motion；選自 `decisions/2026-12-18-month-close-steps.html` 的 A | Steven 要用步驟的方式結算，並且一眼分得出資產和負債；現有的蜂蜜黃底代表已收藏、紅色只給錯誤，所以新增兩組顏色 | PM in the conversation（選 A、新增兩組顏色）；unconfirmed（文案、空狀態、載入、換步驟不做動效） |
 | 2026-12-18 | build | 找房條件改成只看南港車站一帶（直線 1.5 公里內），租金含管理費上限 22,000，沒電梯收到 4 樓，1房2廳也收，591 沒給座標的南港區刊登照推並標「位置要查」，列上改寫離南港車站的距離：`PRODUCT_BRIEF.md` › Search Criteria | 兩天只有 13 間新刊登、沒有一間過關；18,000 以內整個南港區只有 3 間。PM 原話「把地點範圍限縮南港車站一帶，其他條件嘗試放寬」，不收南港整區（太遠） | PM in the conversation；unconfirmed（1.5 公里、「位置要查」的寫法、小報仍分五組） |
 | 2026-12-18 | feature-change | 負債的列加「到銀行查」連結與原貸金額，兩者記在帳戶上、展開後可改：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月；資料欄位見記帳規格第 8 節 | Steven 月結時要能直接點去銀行查餘額，並看到每筆信貸一開始借多少；國泰的網址取自他在 Notion 記的那筆，台新沒有記 | PM in the conversation（連結、原貸金額）；unconfirmed（「到銀行查」的寫法、國泰網址套用到所有國泰信貸） |
+| 2026-12-18 | build | 顯示每個月是哪一天結的帳（頂端「12/18 結好了」、走勢清單每月一行「10/15 結」），台新信貸的查詢網址用台新官網的個人網銀入口：`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、記帳：走勢 | Steven：月初結和月底結差在信用卡扣了沒、信貸還了沒，金額不能直接比；日期用原本就存的 `closed_at`，匯入的舊月份存的是匯入那天，不是真正結帳日 | PM in the conversation（要記結帳日、台新放網銀網址）；unconfirmed（寫法、位置） |
 
 ## Open Questions（待確認）
 
@@ -55,7 +56,7 @@ Designer: none
 | 2026-12-15 | 走勢與固定支出做出來時 agent 自己決定的項目還沒確認（見同日 build 紀錄）：過去月份的切換標在走勢、「不付了」這個月仍計入、舊金額只留小字「之前」、已結束的一組變淡到 0.45（對比偏低） | `EXPERIENCE_MAP.md` › Screens And States › 記帳：走勢、某個月的快照、固定支出 | PM |
 | 2026-12-15 | 獨立套房在列上沒有格局，先在格局的位置寫 591 的類型名稱「獨立套房」，沒有另外做標籤 | `lib/hunt/view.ts` › toRowView；`PRODUCT_BRIEF.md` › Search Criteria › 類型與格局 | PM |
 | 2026-12-16 | 這間是 Steven 自己住還是兩個人住？一起住的話套房門檻建議 15 坪、優先 2 房；另外「對外窗要問」的寫法與每坪 400 元的分租門檻是 agent 定的 | `PRODUCT_BRIEF.md` › Search Criteria › 坪數、分租與已租出、對外窗 | PM |
-| 2026-12-18 | 負債列的「到銀行查」寫法與位置、欄位名稱「原貸金額」「查詢網址」、國泰的網址套用到所有名稱以「國泰信貸」開頭的帳戶，還沒確認；另外，月結分步驟做出來時 agent 自己決定的項目也還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
+| 2026-12-18 | 負債列的「到銀行查」寫法與位置、欄位名稱「原貸金額」「查詢網址」、國泰的網址套用到所有名稱以「國泰信貸」開頭的帳戶，還沒確認；結帳日的寫法（「12/18 結好了」「10/15 結」）與匯入的舊月份要不要補真正的結帳日也還沒決定；另外，月結分步驟做出來時 agent 自己決定的項目也還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 
 ## Resolved Questions（已解決）
 
