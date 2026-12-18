@@ -24,6 +24,10 @@
   --md-sys-color-dot: #ffd392;
   --md-sys-color-new: #c8eeb1;
   --md-sys-color-on-new: #102000;
+  --md-sys-color-asset-container: #ffe4c1; /* primary 92：月結「資產」段落的底 */
+  --md-sys-color-on-asset-container: #261900; /* 14.02:1 */
+  --md-sys-color-liability-container: #cbe6ff; /* liability 90（key #6E8CA6）：月結「負債」段落的底 */
+  --md-sys-color-on-liability-container: #001e2f; /* 13.29:1 */
 
   --md-sys-spacing-2xs: 4px;
   --md-sys-spacing-xs: 8px;
@@ -148,4 +152,12 @@
   /* 首次引導 */
   --md-comp-welcome-art-size: 64px;
   --md-comp-welcome-art-stroke-width: 2.2;
+
+  /* 月結分步驟（記帳「這個月」） */
+  --md-comp-side-padding: var(--md-sys-spacing-xs); /* 段落夾的內距與組間距 */
+  --md-comp-side-gap: var(--md-sys-spacing-xs);
+  --md-comp-side-head-padding: var(--md-sys-spacing-2xs);
+  --md-comp-sign-size: var(--md-comp-check-size); /* ＋／－／＝ 圓章 */
+  --md-comp-step-bar-height: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-xs) * 2); /* 按鈕 48 加上下各 8 */
+  --md-comp-step-bar-clearance: calc(var(--md-comp-step-bar-height) + var(--md-sys-spacing-md)); /* 頁尾留給步驟列 */
 }
