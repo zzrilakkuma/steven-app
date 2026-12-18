@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  STATIONS,
+  NANGANG_STATION,
   detailStage,
   distanceMeters,
   entryFloor,
   isRooftop,
   listStage,
-  nearestStation,
+  metersToStation,
   overBudget,
   walkMinutes,
 } from '@/lib/criteria'
@@ -47,7 +47,7 @@ const detail = (o: Partial<ListingDetail> = {}): ListingDetail => ({
   ...o,
 })
 const fail = (reason: string) => ({ ok: false, reason })
-const XIKE_STATION = STATIONS.find((s) => s.name === '汐科站')!
+const XIKE_STATION = NANGANG_STATION
 const atMeters = (m: number) => ({
   lat: XIKE_STATION.lat + m / 111_195,
   lng: XIKE_STATION.lng,
@@ -55,22 +55,21 @@ const atMeters = (m: number) => ({
 
 describe('listStage', () => {
   it('全部符合 ok', () => expect(listStage(item())).toEqual({ ok: true }))
-  it.each([['1房1廳'], ['2房1廳'], ['3房2廳'], ['2房0廳'], ['1房1廳1衛']])('格局 %s ok', (l) =>
+  it.each([['1房1廳'], ['1房2廳'], ['2房1廳'], ['3房2廳'], ['2房0廳'], ['1房1廳1衛']])('格局 %s ok', (l) =>
     expect(listStage(item({ layoutText: l }))).toEqual({ ok: true }),
   )
-  it.each([['1房0廳'], ['1房2廳']])('格局 %s 拒', (l) =>
-    expect(listStage(item({ layoutText: l }))).toEqual(fail('格局不是一房一廳')),
-  )
+  it('一房沒有廳不收', () =>
+    expect(listStage(item({ layoutText: '1房0廳' }))).toEqual(fail('一房沒有廳')))
   it('格局看不出房數', () =>
     expect(listStage(item({ layoutText: '開放式格局' }))).toEqual(fail('格局看不出房數')))
   it('租金', () => {
-    expect(listStage(item({ price: 18000 }))).toEqual({ ok: true })
-    expect(listStage(item({ price: 18001 }))).toEqual(fail('租金加管理費超過 18,000'))
+    expect(listStage(item({ price: 22000 }))).toEqual({ ok: true })
+    expect(listStage(item({ price: 22001 }))).toEqual(fail('租金加管理費超過 22,000'))
     expect(listStage(item({ price: null }))).toEqual(fail('看不出租金'))
   })
   it('租金要加上管理費', () => {
-    expect(listStage(item({ price: 17000, extraFee: 1000 }))).toEqual({ ok: true })
-    expect(listStage(item({ price: 17998, extraFee: 500 }))).toEqual(fail('租金加管理費超過 18,000'))
+    expect(listStage(item({ price: 21000, extraFee: 1000 }))).toEqual({ ok: true })
+    expect(listStage(item({ price: 21998, extraFee: 500 }))).toEqual(fail('租金加管理費超過 22,000'))
   })
   it.each([['中信小紀分租雅房有附家具'], ['共居生活，近松山'], ['合租大空間，近捷運']])('分租：%s', (title) =>
     expect(listStage(item({ title }))).toEqual(fail('標題寫分租')))
@@ -107,31 +106,33 @@ describe('listStage', () => {
     expect(listStage(item({ sectionId: 27 }))).toEqual({ ok: true }))
   it('依序回傳第一個失敗', () =>
     expect(listStage(item({ layoutText: '1房0廳', price: null }))).toEqual(
-      fail('格局不是一房一廳'),
+      fail('一房沒有廳'),
     ))
 })
 
 describe('detailStage', () => {
   const ok = { ok: true }
   const near = atMeters(100)
-  it('離任一車站 800 公尺內，台北也要看', () => {
-    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(780)))).toEqual(ok)
-    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(820)))).toEqual(fail('離車站超過 800 公尺'))
-    expect(detailStage(item({ sectionId: 4 }), detail({ lat: 25.0484, lng: 121.5544 }))).toEqual(fail('離車站超過 800 公尺'))
-    expect(detailStage(item(), detail())).toEqual(fail('沒有座標'))
+  const far = fail('離南港車站超過 1.5 公里')
+  it('離南港車站 1.5 公里內，哪一區都一樣', () => {
+    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(1480)))).toEqual(ok)
+    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(1520)))).toEqual(far)
+    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.055, lng: 121.6175 }))).toEqual(ok) // 南港展覽館
+    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0415, lng: 121.614 }))).toEqual(ok) // 往中研院方向，1.5 公里外才擋
+    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0405, lng: 121.6145 }))).toEqual(far)
+    expect(detailStage(item({ sectionId: 27 }), detail({ lat: 25.0674, lng: 121.6607 }))).toEqual(far) // 汐止站
+    expect(detailStage(item({ sectionId: 10 }), detail({ lat: 25.0671, lng: 121.6116 }))).toEqual(far) // 東湖站
   })
-  it('內湖只收靠南港的東湖、葫洲一帶', () => {
-    const neihu = item({ sectionId: 10 })
-    expect(listStage(neihu)).toEqual(ok)
-    expect(detailStage(neihu, detail({ lat: 25.0695, lng: 121.6105 }))).toEqual(ok)
-    expect(detailStage(neihu, detail({ lat: 25.08, lng: 121.575 }))).toEqual(fail('離車站超過 800 公尺')) // 港墘
+  it('591 沒給座標：南港區照收，別區不收', () => {
+    expect(detailStage(item({ sectionId: 11 }), detail())).toEqual(ok)
+    expect(detailStage(item({ sectionId: 27 }), detail())).toEqual(fail('沒有座標'))
   })
-  it('沒電梯最多 3 樓，電梯不明也當沒有', () => {
+  it('沒電梯最多 4 樓，電梯不明也當沒有', () => {
     const at = (floorText: string, elevator: ListingDetail['elevator'], tags: string[] = []) =>
       detailStage(item({ floorText, tags }), detail({ ...near, elevator }))
-    expect(at('3F/4F', 'no')).toEqual(ok)
-    expect(at('4F/5F', 'no')).toEqual(fail('沒有電梯，超過 3 樓'))
-    expect(at('4F/5F', 'unknown')).toEqual(fail('電梯不明，超過 3 樓'))
+    expect(at('4F/5F', 'no')).toEqual(ok)
+    expect(at('5F/5F', 'no')).toEqual(fail('沒有電梯，超過 4 樓'))
+    expect(at('5F/5F', 'unknown')).toEqual(fail('電梯不明，超過 4 樓'))
     expect(at('16F/26F', 'yes')).toEqual(ok)
     expect(at('16F/26F', 'unknown', ['有電梯'])).toEqual(ok)
     expect(at('', 'no')).toEqual(fail('沒有電梯，樓層不明'))
@@ -150,10 +151,10 @@ describe('detailStage', () => {
 describe('helpers', () => {
   it.each([['3F/4F', 3], ['整棟/1F', 1], ['1F~2F/2F', 1], ['B1/5F', 1], ['B3~5F/5F', 5], ['', null]])('entryFloor %s', (t, n) =>
     expect(entryFloor(t)).toBe(n))
-  it('nearestStation', () => expect(nearestStation({ lat: 25.0673, lng: 121.665 }).name).toBe('汐止站'))
+  it('metersToStation', () => expect(Math.round(metersToStation({ lat: 25.055, lng: 121.6175 }) / 100)).toBe(11)) // 南港展覽館
   it('walkMinutes', () => expect(walkMinutes(688)).toBe(9))
   it('overBudget', () => {
-    expect(overBudget(item({ price: 17200, extraFee: 1200 }))).toBe(true)
+    expect(overBudget(item({ price: 21200, extraFee: 1200 }))).toBe(true)
     expect(overBudget(item({ price: 17000, extraFee: 1000 }))).toBe(false)
   })
   it('isRooftop', () => {

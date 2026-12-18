@@ -41,16 +41,16 @@ describe('runCrawl', () => {
     expect(rows).toHaveLength(17) // 台北 10 + 汐止 7，去重後
     for (const r of rows.filter((r) => !r.matched)) expect(r.rejectReason).toBeTruthy()
     const matched = rows.filter((r) => r.matched)
-    expect(matched).toHaveLength(6) // 汐止 3 + 台北 3
+    expect(matched).toHaveLength(7) // 汐止 4 + 台北 3
     for (const r of matched) {
       expect(r.placeId).not.toBeNull()
       expect(r.lat).not.toBeNull()
       expect(r.isRepost).toBe(false)
     }
-    expect((await bySource('22500058')).rejectReason).toBe('離車站超過 800 公尺')
+    expect((await bySource('22500058')).rejectReason).toBe('離南港車站超過 1.5 公里')
     expect(await bySource('22491973')).toMatchObject({ matched: true, rejectReason: null }) // 沒有租補標記的台北物件
-    expect((await bySource('22492742')).rejectReason).toBe('電梯不明，超過 3 樓')
-    expect((await bySource('22420140')).rejectReason).toBe('電梯不明，超過 3 樓')
+    expect((await bySource('22492742')).rejectReason).toBe('電梯不明，超過 4 樓')
+    expect((await bySource('22420140')).rejectReason).toBe('電梯不明，超過 4 樓')
     expect(await bySource('22482753')).toMatchObject({
       title: '#汐科站獨立套房(已收定暫停帶看)',
       url: 'https://rent.591.com.tw/22482753',
@@ -58,7 +58,7 @@ describe('runCrawl', () => {
 
     // >3 → 合併成 1 則
     expect(res.pushes).toHaveLength(1)
-    expect(res.pushes[0].title).toBe('這小時有 6 間新的')
+    expect(res.pushes[0].title).toBe('這小時有 7 間新的')
     expect(ids(res.pushes)).toEqual(matched.map((r) => r.id))
 
     // 列表階段通過的才抓詳細頁（汐止 5 筆、台北 5 筆），台北一頁就夠（total 10）
@@ -67,7 +67,7 @@ describe('runCrawl', () => {
 
     expect(await db.select().from(priceHistory)).toHaveLength(17)
     const cr = await runRow(res.runId)
-    expect(cr).toMatchObject({ status: 'ok', seen: 17, newCount: 17, matchedCount: 6, pushedCount: 1 })
+    expect(cr).toMatchObject({ status: 'ok', seen: 17, newCount: 17, matchedCount: 7, pushedCount: 1 })
     expect(cr.finishedAt).not.toBeNull()
   })
 
@@ -101,11 +101,11 @@ describe('runCrawl', () => {
 
   it('price drop rematch', async () => {
     const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
-    const f1 = at('19,000')
+    const f1 = at('23,000')
     const r1 = await runCrawl({ db, fetchHtml: f1.fetchHtml, now: () => TPE_10 })
     expect(r1.pushes).toEqual([])
     expect(f1.detailCalls()).toEqual([])
-    expect(await bySource('900001')).toMatchObject({ matched: false, rejectReason: '租金加管理費超過 18,000' })
+    expect(await bySource('900001')).toMatchObject({ matched: false, rejectReason: '租金加管理費超過 22,000' })
 
     const r2 = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_10 })
     expect(r2.pushes).toHaveLength(1)
@@ -114,7 +114,7 @@ describe('runCrawl', () => {
     expect(l).toMatchObject({ matched: true, rejectReason: null, price: 17500 })
     expect(r2.pushes[0].listingIds).toEqual([l.id])
     const hist = await db.select().from(priceHistory).where(eq(priceHistory.listingId, l.id))
-    expect(hist.map((h) => h.price).sort()).toEqual([17500, 19000])
+    expect(hist.map((h) => h.price).sort()).toEqual([17500, 23000])
 
     await markNotified(db, [l.id], 'rematch', TPE_10)
     const after = await bySource('900001')
@@ -127,7 +127,7 @@ describe('runCrawl', () => {
 
   it('rematch held overnight is sent once in the morning', async () => {
     const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
-    await runCrawl({ db, fetchHtml: at('19,000').fetchHtml, now: () => TPE_10 })
+    await runCrawl({ db, fetchHtml: at('23,000').fetchHtml, now: () => TPE_10 })
     const night = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_02 })
     expect(night.pushes).toEqual([])
     const morning = await runCrawl({ db, fetchHtml: at('17,500').fetchHtml, now: () => TPE_08 })
@@ -141,16 +141,16 @@ describe('runCrawl', () => {
     const at = (price: string) => fake591({ lists: { 汐止: [listHtml(1, [row('900001', { price })])] } })
     const r1 = await runCrawl({ db, fetchHtml: at('17,000').fetchHtml, now: () => TPE_02 }) // 夜裡，還沒推
     expect(r1.pushes).toEqual([])
-    const r2 = await runCrawl({ db, fetchHtml: at('19,000').fetchHtml, now: () => TPE_08 })
+    const r2 = await runCrawl({ db, fetchHtml: at('23,000').fetchHtml, now: () => TPE_08 })
     expect(r2.pushes).toEqual([]) // 已超過條件：寧可漏推
-    expect(await bySource('900001')).toMatchObject({ matched: true, outOfCriteria: true, price: 19000 })
+    expect(await bySource('900001')).toMatchObject({ matched: true, outOfCriteria: true, price: 23000 })
     const r3 = await runCrawl({ db, fetchHtml: at('17,000').fetchHtml, now: () => TPE_10 })
     expect(await bySource('900001')).toMatchObject({ matched: true, outOfCriteria: false })
     expect(r3.pushes).toHaveLength(1) // 回到條件內、從沒推過 → 補推一次
   })
 
   it('repost is not pushed', async () => {
-    const coords = { lat: 25.0673, lng: 121.665 }
+    const coords = { lat: 25.0535, lng: 121.6105 }
     const [p] = await db
       .insert(places)
       .values({ fingerprint: '27|汐止區-新台五路二段|13F/25F|12|1房1廳', lat: coords.lat, lng: coords.lng + 0.0001 })
@@ -159,14 +159,14 @@ describe('runCrawl', () => {
     const l = await bySource('22387475')
     expect(l).toMatchObject({ placeId: p.id, isRepost: true, matched: true, rejectReason: null })
     expect(ids(res.pushes)).not.toContain(l.id)
-    expect(ids(res.pushes)).toHaveLength(5)
+    expect(ids(res.pushes)).toHaveLength(6)
     // 下一輪也不會當 held 補推
     await markNotified(db, ids(res.pushes), 'new', TPE_10)
     expect((await realRun(TPE_10, { '22387475': detailHtml(coords) }).run()).pushes).toEqual([])
   })
 
   it('repost that does not match still stores its reject reason', async () => {
-    const coords = { lat: 25.0673, lng: 121.665 }
+    const coords = { lat: 25.0535, lng: 121.6105 }
     const [p] = await db
       .insert(places)
       .values({ fingerprint: '27|汐止區-新台五路二段|13F/25F|12|1房1廳', lat: coords.lat, lng: coords.lng })
@@ -363,8 +363,8 @@ describe('runCrawl', () => {
     expect((await runRow(night.runId)).pushedCount).toBe(0)
     const morning = await realRun(TPE_08).run()
     expect(morning.pushes).toHaveLength(1)
-    expect(morning.pushes[0].title).toBe('昨晚有 6 間新的')
-    expect(morning.pushes[0].listingIds).toHaveLength(6)
+    expect(morning.pushes[0].title).toBe('昨晚有 7 間新的')
+    expect(morning.pushes[0].listingIds).toHaveLength(7)
   })
 
   it('held listing that dropped off the list ages out (no subscribers ever)', async () => {

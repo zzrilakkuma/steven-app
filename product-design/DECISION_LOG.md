@@ -37,6 +37,7 @@ Designer: none
 | 2026-12-15 | build | 找房條件放寬：不再要求「租金補貼」標記；獨立套房可開伙的也收，列上格局的位置寫「獨立套房」，設定頁的找房條件跟著改：`PRODUCT_BRIEF.md` › Search Criteria（類型與格局、租補） | 照原條件 591 上只有 3 間符合，Steven 覺得太少 | PM in the conversation（兩項條件）；unconfirmed（列上「獨立套房」的寫法，照原則 5 用 591 的類型名稱） |
 | 2026-12-16 | build | 找房條件整份重訂：改以車站 800 公尺內為準，租金含管理費，沒電梯只收 3 樓以下，頂加、分租、已租出不收，套房 12 坪以上且不必可開伙，列上加「對外窗要問」：`PRODUCT_BRIEF.md` › Search Criteria | Steven 在南港、女友在汐止上班；舊條件放進分租、變相頂加和機場旁的物件，卻擋掉車站旁的電梯房 | PM in the conversation；unconfirmed（「對外窗要問」的寫法、每坪 400 元門檻） |
 | 2026-12-17 | build | 找房位置加入內湖靠南港的一帶（東湖、葫洲捷運站 800 公尺內），小報多一組「內湖」，排在汐止後面、信義前面：`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Design concept | PM 原話「把內湖靠近南港的區域也找進來」；文湖線到南港展覽館只有兩三站 | PM in the conversation；unconfirmed（以東湖、葫洲為界、組的順序） |
+| 2026-12-18 | build | 找房條件改成只看南港車站一帶（直線 1.5 公里內），租金含管理費上限 22,000，沒電梯收到 4 樓，1房2廳也收，591 沒給座標的南港區刊登照推並標「位置要查」，列上改寫離南港車站的距離：`PRODUCT_BRIEF.md` › Search Criteria | 兩天只有 13 間新刊登、沒有一間過關；18,000 以內整個南港區只有 3 間。PM 原話「把地點範圍限縮南港車站一帶，其他條件嘗試放寬」，不收南港整區（太遠） | PM in the conversation；unconfirmed（1.5 公里、「位置要查」的寫法、小報仍分五組） |
 
 ## Open Questions（待確認）
 

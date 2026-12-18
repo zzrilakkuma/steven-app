@@ -48,7 +48,7 @@
 | # | Decision | Answer | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 1 | Genre | 手機個人工具：每天看一份新物件小報，快速收藏或不要，偶爾比較 | `PRODUCT_BRIEF.md` › Core Tasks | confirmed |
-| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、最近捷運站或離最近車站距離、屋主/仲介、可開伙、「對外窗要問」、「新」「2房」「已下架」標記；每天約 0–10 間新的，五組；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
+| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、離南港車站距離（沒座標時寫最近捷運站）、屋主/仲介、可開伙、「對外窗要問」「位置要查」、「新」「2房」「已下架」標記；每天約 0–10 間新的，五組；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
 | 3 | Hierarchy | 先讀開頭一句（今天幾間新的），再讀各組標題的數量，最後是每列的租金 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
 | 4 | Density | See Density Profile | | confirmed |
 | 5 | Type | See Material Design 3 Token Plan › Typescale | | confirmed |

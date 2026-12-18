@@ -1,4 +1,4 @@
-import { TAIPEI_SECTIONS, XIZHI_SECTION } from '@/lib/criteria'
+import { PRICE_MAX, TAIPEI_SECTIONS, XIZHI_SECTION } from '@/lib/criteria'
 import { visibleText } from './detailPage'
 
 /** kind 是 591 的類型代碼：1 整層住家、2 獨立套房。兩種要分開搜。 */
@@ -21,7 +21,7 @@ export function listUrl(group: (typeof SEARCH_GROUPS)[number], page: number): st
     `kind=${group.kind}`,
     // 格局只有整層住家有；套房沒有格局，「可開伙」591 沒有可靠的篩選參數，抓回來再看標籤
     ...(group.kind === 1 ? ['layout=1,2,3,4'] : []),
-    'price=0_18000',
+    `price=0_${PRICE_MAX}`,
     'acreage=10_',
     'sort=posttime_desc',
     `page=${page}`,

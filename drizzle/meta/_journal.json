@@ -57,6 +57,13 @@
       "when": 1797398295263,
       "tag": "0007_fat_selene",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797584411640,
+      "tag": "0008_requeue_for_nangang_rules",
+      "breakpoints": true
     }
   ]
 }

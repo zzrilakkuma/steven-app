@@ -6,7 +6,7 @@ const base = {
   id: 1, sourceId: 's1', placeId: 9, title: 't', url: 'u', price: 17200, priceText: '17200', extraFee: null,
   extraFeeText: null, priceContainText: null, floorText: '3F/7F', areaPing: '10.20', layoutText: '1房1廳',
   address: null, kind: 'whole', outsideWindow: 'stated', regionId: 1, sectionId: 11, posterRole: 'owner', posterText: null, tags: [], photoUrls: ['p1', 'p2'],
-  metroName: '南港', metroMeters: 450, lat: null, lng: null, elevator: null, genderRestriction: null,
+  metroName: '南港', metroMeters: 450, lat: 25.0529, lng: 121.6105, elevator: null, genderRestriction: null,
   matched: true, rejectReason: null, detailFailCount: 0, goneStrikes: 0, outOfCriteria: false, isRepost: false,
   firstSeenAt: dayStart, lastSeenAt: dayStart, matchedAt: dayStart, notifiedAt: null, rematchNotifiedAt: null,
   delistedAt: null, delistedNotifiedAt: null,
@@ -51,13 +51,13 @@ describe('toRowView', () => {
   })
 
   it('whereText branches', () => {
-    expect(v().whereText).toBe('捷運南港站 步行 6 分')
-    expect(v({ metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
-    expect(v({ metroName: null }).whereText).toBeNull()
-    expect(v({ metroMeters: null }).whereText).toBe('捷運南港站')
-    const x = v({ sectionId: 27, lat: 25.0636, lng: 121.6535 }).whereText
-    expect(x).toMatch(/^離汐科站 \d+0 公尺$/)
-    expect(v({ sectionId: 27, lat: 25.0673, lng: 121.665 }).whereText).toBe('離汐止站 430 公尺')
+    const noCoords = { lat: null, lng: null }
+    expect(v().whereText).toBe('離南港車站 350 公尺')
+    expect(v(noCoords).whereText).toBe('捷運南港站 步行 6 分')
+    expect(v({ ...noCoords, metroName: '捷運南港展覽館站' }).whereText).toBe('捷運南港展覽館站 步行 6 分')
+    expect(v({ ...noCoords, metroName: null }).whereText).toBeNull()
+    expect(v({ ...noCoords, metroMeters: null }).whereText).toBe('捷運南港站')
+    expect(v({ sectionId: 27, lat: 25.055, lng: 121.6175 }).whereText).toBe('離南港車站 1.1 公里')
     expect(v({ sectionId: 27, lat: null, lng: null, metroName: '汐止' }).whereText).toBe('捷運汐止站 步行 6 分')
   })
 
@@ -74,9 +74,15 @@ describe('toRowView', () => {
     expect(v({ rematchNotifiedAt: new Date('2026-12-14T00:00:00Z') }).tags).not.toContain('降價後符合')
   })
 
+  it('位置要查：符合但 591 沒給座標', () => {
+    expect(v({ matched: true, lat: null, lng: null }).tags).toContain('位置要查')
+    expect(v({ matched: true, lat: 25.05, lng: 121.6 }).tags).not.toContain('位置要查')
+    expect(v({ matched: false, lat: null, lng: null }).tags).not.toContain('位置要查')
+  })
+
   it('overBudget', () => {
     expect(v().overBudget).toBe(false)
-    expect(v({ price: 18000, extraFee: 500 }).overBudget).toBe(true)
+    expect(v({ price: 22000, extraFee: 500 }).overBudget).toBe(true)
   })
 })
 

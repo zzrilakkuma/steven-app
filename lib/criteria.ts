@@ -2,32 +2,23 @@ import type { ListItem, ListingDetail } from '@/lib/591/types'
 
 export type Verdict = { ok: true } | { ok: false; reason: string }
 
-export const PRICE_MAX = 18_000
+export const PRICE_MAX = 22_000
 export const AREA_MIN = 10
 /** 套房沒有隔間，坪數要大一點。 */
 export const SUITE_AREA_MIN = 12
 /** 沒電梯最多爬到幾樓。 */
-export const WALKUP_FLOOR_MAX = 3
-export const STATION_RADIUS_M = 800
+export const WALKUP_FLOOR_MAX = 4
 /** 整層住家每坪租金低於這個數，幾乎都是用整層坪數刊登的分租房間（40坪 9,000 元）。 */
 export const WHOLE_RENT_PER_PING_MIN = 400
 
-export type Station = { name: string; lat: number; lng: number }
-/** Steven 在南港、女友在汐止上班：沿台鐵松山－南港－汐科－汐止，加上南港區的捷運站，
- *  和內湖靠南港的東湖、葫洲。座標來源：OpenStreetMap Nominatim，2026-12-16、17。 */
-export const STATIONS: readonly Station[] = [
-  { name: '松山車站', lat: 25.0492, lng: 121.5795 },
-  { name: '南港車站', lat: 25.0529, lng: 121.607 },
-  { name: '汐科站', lat: 25.0636, lng: 121.6515 },
-  { name: '汐止站', lat: 25.0674, lng: 121.6607 },
-  { name: '捷運後山埤站', lat: 25.0449, lng: 121.5824 },
-  { name: '捷運昆陽站', lat: 25.0505, lng: 121.5933 },
-  { name: '捷運南港展覽館站', lat: 25.055, lng: 121.6175 },
-  { name: '捷運南港軟體園區站', lat: 25.06, lng: 121.616 },
-  { name: '捷運東湖站', lat: 25.0671, lng: 121.6116 },
-  { name: '捷運葫洲站', lat: 25.0727, lng: 121.6071 },
-]
-export const TAIPEI_SECTIONS = [4, 7, 10, 11]
+/** Steven 在南港上班、女友在汐止上班，兩人都從南港車站出發最方便：只看車站一帶。
+ *  1.5 公里的圈包到捷運昆陽、南港展覽館、南港軟體園區三站。
+ *  座標來源：OpenStreetMap Nominatim，2026-12-16。 */
+export const NANGANG_STATION = { name: '南港車站', lat: 25.0529, lng: 121.607 } as const
+export const STATION_RADIUS_M = 1_500
+export const NANGANG_SECTION = 11
+/** 圈子會跨到鄰近的區，搜尋時一起抓，位置由距離決定。 */
+export const TAIPEI_SECTIONS = [4, 7, 10, NANGANG_SECTION]
 export const XIZHI_SECTION = 27
 
 const OK: Verdict = { ok: true }
@@ -49,9 +40,7 @@ export function distanceMeters(
 
 export const walkMinutes = (meters: number): number => Math.ceil(meters / 80)
 
-export function nearestStation(at: { lat: number; lng: number }): { name: string; meters: number } {
-  return STATIONS.map((s) => ({ name: s.name, meters: distanceMeters(s, at) })).reduce((a, b) => (b.meters < a.meters ? b : a))
-}
+export const metersToStation = (at: { lat: number; lng: number }): number => distanceMeters(NANGANG_STATION, at)
 
 export const overBudget = (item: Pick<ListItem, 'price' | 'extraFee'>): boolean =>
   (item.price ?? 0) + (item.extraFee ?? 0) > PRICE_MAX
@@ -78,7 +67,7 @@ function layoutVerdict(text: string): Verdict {
   if (!m) return no('格局看不出房數')
   const rooms = Number(m[1])
   const halls = Number(m[2])
-  if (rooms === 1) return halls === 1 ? OK : no('格局不是一房一廳')
+  if (rooms === 1) return halls >= 1 ? OK : no('一房沒有廳')
   if (rooms >= 2) return OK
   return no('格局看不出房數')
 }
@@ -96,7 +85,7 @@ export function listStage(item: ListItem): Verdict {
   if (SHARED_TITLE.test(item.title)) return no('標題寫分租')
   if (isRooftop(item.floorText) || ROOFTOP_TITLE.test(item.title)) return no('頂樓加蓋')
   if (item.price === null) return no('看不出租金')
-  if (overBudget(item)) return no('租金加管理費超過 18,000')
+  if (overBudget(item)) return no('租金加管理費超過 22,000')
   if (item.areaPing === null) return no('看不出坪數')
   if (item.areaPing < AREA_MIN) return no('不到 10 坪')
   if (item.kind === 'suite' && item.areaPing < SUITE_AREA_MIN) return no('套房不到 12 坪')
@@ -107,12 +96,14 @@ export function listStage(item: ListItem): Verdict {
 }
 
 export function detailStage(item: ListItem, d: ListingDetail): Verdict {
-  if (d.lat === null || d.lng === null) return no('沒有座標')
-  if (nearestStation({ lat: d.lat, lng: d.lng }).meters > STATION_RADIUS_M) return no('離車站超過 800 公尺')
+  if (d.lat === null || d.lng === null) {
+    // 591 有些刊登的經緯度是 0。南港區的照收，列上標「位置要查」；別區的離車站多半太遠。
+    if (item.sectionId !== NANGANG_SECTION) return no('沒有座標')
+  } else if (metersToStation({ lat: d.lat, lng: d.lng }) > STATION_RADIUS_M) return no('離南港車站超過 1.5 公里')
   if (d.elevator !== 'yes' && !item.tags.includes('有電梯')) {
     const floor = entryFloor(item.floorText)
     if (floor === null) return no('沒有電梯，樓層不明')
-    if (floor > WALKUP_FLOOR_MAX) return no(d.elevator === 'no' ? '沒有電梯，超過 3 樓' : '電梯不明，超過 3 樓')
+    if (floor > WALKUP_FLOOR_MAX) return no(d.elevator === 'no' ? '沒有電梯，超過 4 樓' : '電梯不明，超過 4 樓')
   }
   if (d.outsideWindow === 'none') return no('沒有對外窗')
   if (d.genderRestriction === 'female') return no('限女')
