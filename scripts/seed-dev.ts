@@ -50,7 +50,7 @@ const SEEDS: Seed[] = [
 // 2026/08、10、11 是手寫的金額；更早的月份由八月的金額按固定比例推出（older()），只為了讓走勢有形狀。
 // 加 --ledger-empty 就不寫記帳資料，用來看「還沒有帳戶」的畫面；加 --ledger-one 只留最後一個月，用來看走勢只有一個點；
 // 加 --ledger-long 把更早的月份換成 47 個（共 50 個月、四個空檔、淨值上下起伏），用來看走勢圖在 50 個點的樣子。
-type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean }
+type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean; lookupUrl?: string; originalAmount?: number }
 const OLDER_FEW = [
   { month: '2025-06-01', asset: 0.45, liability: 1.45 },
   { month: '2025-07-01', asset: 0.5, liability: 1.4 },
@@ -85,8 +85,8 @@ const LEDGER_ACCOUNTS: SeedAccount[] = [
   { side: 'asset', category: '應收帳款', name: '借朋友', amounts: [20000, 20000, 20000] },
   { side: 'asset', category: '加密貨幣', name: '錢包乙', amounts: [28000, 31000, 35780] },
   { side: 'asset', category: '其他', name: '預付交通卡', amounts: [null, 450, 600] },
-  { side: 'liability', category: '貸款', name: '甲信貸（原貸 600,000）', amounts: [400000, 392000, 380000] },
-  { side: 'liability', category: '貸款', name: '乙信貸', amounts: [null, 430000, 420000] },
+  { side: 'liability', category: '貸款', name: '甲信貸（原貸 600,000）', amounts: [400000, 392000, 380000], lookupUrl: 'https://example.com/loan-a', originalAmount: 600000 },
+  { side: 'liability', category: '貸款', name: '乙信貸', amounts: [null, 430000, 420000], originalAmount: 500000 },
   { side: 'liability', category: '分期', name: '手機分期', amounts: [24000, 21300, 18600] },
   { side: 'liability', category: '借款', name: '跟家人借', amounts: [90000, 85000, 80000] },
 ]
@@ -113,7 +113,7 @@ async function seedLedger(db: Db, onlyLast: boolean, long: boolean) {
   const offset = allMonths.length - months.length
   const accounts = await db
     .insert(ledgerAccounts)
-    .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
+    .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, lookupUrl: a.lookupUrl ?? null, originalAmount: a.originalAmount ?? null, archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
     .returning({ id: ledgerAccounts.id })
   const snapshots = await db
     .insert(ledgerSnapshots)

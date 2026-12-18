@@ -87,6 +87,30 @@ async function ledgerStates(page: Page) {
   await page.getByRole('button', { name: '下一步：負債' }).click()
   await page.waitForURL(/step=liabilities/)
   await shoot(page, 'ledger_step_liabilities')
+  await shoot(page, 'ledger_loan_link')
+
+  // 甲信貸有連結（連結在列的按鈕外面）；乙信貸只有「原貸」小字、沒有連結
+  const loanA = page.locator('li', { has: page.getByRole('button', { name: /^甲信貸/ }) })
+  const link = loanA.getByRole('link', { name: '到銀行查' })
+  const attrs = await link.evaluate((a: HTMLAnchorElement) => ({ href: a.getAttribute('href'), target: a.target, rel: a.rel, inButton: !!a.closest('button') }))
+  if (attrs.href !== 'https://example.com/loan-a' || attrs.target !== '_blank' || attrs.rel !== 'noopener noreferrer' || attrs.inButton) {
+    throw new Error(`到銀行查的連結不對：${JSON.stringify(attrs)}`)
+  }
+  const loanB = page.locator('li', { has: page.getByRole('button', { name: /^乙信貸/ }) })
+  if (await loanB.getByRole('link').count()) throw new Error('乙信貸不該有連結')
+  if (!(await loanB.getByText('原貸 500,000').count())) throw new Error('乙信貸少了「原貸 500,000」')
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click()
+  await page.waitForTimeout(450)
+  await loanB.getByLabel('原貸金額').evaluate((el) => el.scrollIntoView({ block: 'start' })) // 兩個新欄位都要在畫面裡
+  await page.evaluate(() => window.scrollBy(0, -120))
+  await shoot(page, 'ledger_loan_expanded')
+  await loanB.getByLabel('查詢網址').fill('javascript:alert(1)')
+  await loanB.getByLabel('原貸金額').focus() // 離開網址框就檢查
+  await loanB.getByText('網址要用 https:// 開頭').waitFor()
+  if (await loanB.getByRole('link').count()) throw new Error('不合法的網址不該變成連結')
+  await shoot(page, 'ledger_loan_invalid')
+  await loanB.getByLabel('查詢網址').fill('')
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click() // 收起
   await page.getByRole('button', { name: '下一步：看結果' }).click()
   await page.waitForURL(/step=review/)
   await shoot(page, 'ledger_step_review')
