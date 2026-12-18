@@ -4,7 +4,6 @@ import { summaryLine } from '@/lib/ui/brandText'
 import styles from '../hunt.module.css'
 import { GearIcon } from './icons'
 
-const TITLES: Record<Exclude<HuntTab, 'today'>, string> = { before: '之前', favorites: '收藏' }
 
 type Props = {
   tab: HuntTab
@@ -14,7 +13,7 @@ type Props = {
   nav: React.ReactNode
 }
 
-/** 小報頂端：切換＋設定，日期章＋開頭句（今天）或頁標題（之前、收藏）。開頭句不做動畫。 */
+/** 小報頂端：切換＋設定，日期章＋開頭句（全部）或頁標題（收藏）。開頭句不做動畫。 */
 export default function Masthead({ tab, stamp, newToday, status, nav }: Props) {
   return (
     <header className={styles.masthead}>
@@ -25,13 +24,13 @@ export default function Masthead({ tab, stamp, newToday, status, nav }: Props) {
         </Link>
       </div>
       <div className={styles.head}>
-        {tab === 'today' ? (
+        {tab === 'all' ? (
           <>
             <p className={styles.stamp}>{stamp}</p>
             <h1 className={`brand ${styles.summary}`}>{summaryLine(newToday)}</h1>
           </>
         ) : (
-          <h1 className={`brand ${styles.summary}`}>{TITLES[tab]}</h1>
+          <h1 className={`brand ${styles.summary}`}>收藏</h1>
         )}
         {status && <p className={styles.runError}>{status}</p>}
       </div>

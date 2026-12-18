@@ -33,13 +33,13 @@ async function listing(placeId: number | null, o: Partial<typeof listings.$infer
 const allRows = (b: Awaited<ReturnType<typeof getBoard>>) => b.rows
 
 describe('getBoard', () => {
-  it('splits today/before at 08:00 into one list each', async () => {
+  it('keeps earlier days in the same list, newest first, each row dated; only today counts as new', async () => {
     const a = await listing(await place(), { matchedAt: T0759 })
     const b = await listing(await place(), { matchedAt: T0800 })
-    const today = await getBoard(ctx.db, 'today', NOW)
-    const before = await getBoard(ctx.db, 'before', NOW)
-    expect(allRows(today).map((r) => r.listingId)).toEqual([b.id])
-    expect(allRows(before).map((r) => r.listingId)).toEqual([a.id])
+    const today = await getBoard(ctx.db, 'all', NOW)
+    expect(allRows(today).map((r) => r.listingId)).toEqual([b.id, a.id])
+    expect(allRows(today).map((r) => r.foundText)).toEqual(['12/15', '12/15']) // 07:59 與 08:00 是同一個日曆日
+    expect(allRows(today).map((r) => r.tags.includes('新'))).toEqual([true, false])
     expect(today.newToday).toBe(1)
   })
 
@@ -49,18 +49,28 @@ describe('getBoard', () => {
     const pushedAt = new Date('2026-12-15T00:07:00Z')
     const now = new Date('2026-12-15T00:10:00Z')
     const held = await listing(await place(), { matchedAt: night, notifiedAt: pushedAt })
-    const today = await getBoard(ctx.db, 'today', now)
+    const today = await getBoard(ctx.db, 'all', now)
     expect(allRows(today).map((r) => r.listingId)).toEqual([held.id])
     expect(allRows(today)[0].tags).toContain('新')
     expect(today.newToday).toBe(1)
-    expect(allRows(await getBoard(ctx.db, 'before', now))).toEqual([])
-    expect(await locateListing(ctx.db, held.id, now)).toEqual({ tab: 'today', placeId: held.placeId })
+    expect(await locateListing(ctx.db, held.id, now)).toEqual({ tab: 'all', placeId: held.placeId })
   })
 
-  it('a listing pushed on an earlier day stays in before', async () => {
+  it('a listing pushed on an earlier day stays in the list with its date and is not new', async () => {
     const old = await listing(await place(), { matchedAt: new Date('2026-12-13T02:00:00Z'), notifiedAt: new Date('2026-12-13T02:01:00Z') })
-    expect(allRows(await getBoard(ctx.db, 'today', NOW))).toEqual([])
-    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).toEqual([old.id])
+    const b = await getBoard(ctx.db, 'all', NOW)
+    expect(allRows(b).map((r) => [r.listingId, r.foundText])).toEqual([[old.id, '12/13']])
+    expect(b.newToday).toBe(0)
+  })
+
+  it('an earlier favorite stays in the list until it is delisted', async () => {
+    const p = await place()
+    const fav = await listing(p, { matchedAt: new Date('2026-12-13T02:00:00Z') })
+    await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
+    expect(allRows(await getBoard(ctx.db, 'all', NOW)).map((r) => r.listingId)).toEqual([fav.id])
+    await ctx.db.update(listings).set({ delistedAt: T0759 })
+    expect(allRows(await getBoard(ctx.db, 'all', NOW))).toEqual([])
+    expect(allRows(await getBoard(ctx.db, 'favorites', NOW)).map((r) => r.listingId)).toEqual([fav.id])
   })
 
   it('shows a reposted place once with the newer data and place stars', async () => {
@@ -68,13 +78,12 @@ describe('getBoard', () => {
     await listing(p, { title: 'old', firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
     const newer = await listing(p, { title: 'new', firstSeenAt: new Date('2026-12-10T00:00:00Z'), isRepost: true })
     await ctx.db.insert(listingMarks).values({ placeId: p, status: 'none', stars: 3 })
-    const rows = allRows(await getBoard(ctx.db, 'today', NOW))
+    const rows = allRows(await getBoard(ctx.db, 'all', NOW))
     expect(rows).toHaveLength(1)
     expect(rows[0].listingId).toBe(newer.id)
     expect(rows[0].title).toBe('new')
     expect(rows[0].stars).toBe(3)
     expect(rows[0].tags).toContain('重新刊登')
-    expect(allRows(await getBoard(ctx.db, 'before', NOW))).toHaveLength(0)
   })
 
   it('puts today-dismissed at the bottom and drops yesterday-dismissed', async () => {
@@ -84,7 +93,7 @@ describe('getBoard', () => {
     const dismissedToday = await listing(p1, { matchedAt: new Date('2026-12-15T01:00:00Z') })
     const normal = await listing(p2, { matchedAt: new Date('2026-12-15T00:30:00Z') })
     await ctx.db.insert(listingMarks).values({ placeId: p1, status: 'dismissed' })
-    const today = await getBoard(ctx.db, 'today', NOW)
+    const today = await getBoard(ctx.db, 'all', NOW)
     expect(today.rows.map((r) => r.listingId)).toEqual([normal.id, dismissedToday.id])
     expect(today.newToday).toBe(1)
 
@@ -92,14 +101,14 @@ describe('getBoard', () => {
     await ctx.db
       .insert(listingMarks)
       .values({ placeId: p3, status: 'dismissed', updatedAt: new Date('2026-12-14T10:00:00Z') })
-    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).not.toContain(old.id)
+    expect(allRows(await getBoard(ctx.db, 'all', NOW)).map((r) => r.listingId)).not.toContain(old.id)
 
     const p4 = await place()
     const kept = await listing(p4, { matchedAt: T0759 })
     await ctx.db
       .insert(listingMarks)
       .values({ placeId: p4, status: 'dismissed', updatedAt: new Date('2026-12-15T01:00:00Z') })
-    expect(allRows(await getBoard(ctx.db, 'before', NOW)).map((r) => r.listingId)).toEqual([kept.id])
+    expect(allRows(await getBoard(ctx.db, 'all', NOW)).map((r) => r.listingId)).toEqual([normal.id, dismissedToday.id, kept.id]) // 今天才按不要的留著
   })
 
   it('keeps delisted favorites in favorites with 已下架 and locates them', async () => {
@@ -115,7 +124,7 @@ describe('getBoard', () => {
     const p = await place()
     const old = await listing(p, { firstSeenAt: new Date('2026-12-01T00:00:00Z'), matchedAt: T0759 })
     await listing(p, { firstSeenAt: new Date('2026-12-10T00:00:00Z'), matchedAt: T0800 })
-    expect(await locateListing(ctx.db, old.id, NOW)).toEqual({ tab: 'today', placeId: p })
+    expect(await locateListing(ctx.db, old.id, NOW)).toEqual({ tab: 'all', placeId: p })
     expect(await locateListing(ctx.db, 9999, NOW)).toBeNull()
     const hidden = await listing(await place(), { matched: false })
     expect(await locateListing(ctx.db, hidden.id, NOW)).toBeNull()
@@ -124,16 +133,16 @@ describe('getBoard', () => {
   it('skips paused runs for lastRun', async () => {
     await ctx.db.insert(crawlRuns).values({ status: 'error', startedAt: new Date('2026-12-14T10:00:00Z') })
     await ctx.db.insert(crawlRuns).values({ status: 'paused', startedAt: new Date('2026-12-14T12:00:00Z') })
-    const b = await getBoard(ctx.db, 'today', NOW)
+    const b = await getBoard(ctx.db, 'all', NOW)
     expect(b.lastRun).toEqual({ at: new Date('2026-12-14T10:00:00Z'), ok: false })
     await ctx.db.delete(crawlRuns)
-    expect((await getBoard(ctx.db, 'today', NOW)).lastRun).toBeNull()
+    expect((await getBoard(ctx.db, 'all', NOW)).lastRun).toBeNull()
   })
 })
 
 describe('one list, sorted', () => {
   const at = (h: number) => new Date(`2026-12-15T0${h}:00:00Z`)
-  const ids = async (sort?: Parameters<typeof getBoard>[3]) => (await getBoard(ctx.db, 'today', NOW, sort)).rows.map((r) => r.listingId)
+  const ids = async (sort?: Parameters<typeof getBoard>[3]) => (await getBoard(ctx.db, 'all', NOW, sort)).rows.map((r) => r.listingId)
 
   it('lists every district together, newest first, and sorts by rent, area or distance', async () => {
     // 南港車站在 25.0529, 121.607
@@ -160,11 +169,11 @@ describe('favorites in today', () => {
     const p = await place()
     const l = await listing(p, { matchedAt: T0800 })
     await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
-    const today = await getBoard(ctx.db, 'today', NOW)
+    const today = await getBoard(ctx.db, 'all', NOW)
     expect(allRows(today).map((r) => r.listingId)).toEqual([l.id])
     expect(today.newToday).toBe(1)
     expect(allRows(await getBoard(ctx.db, 'favorites', NOW)).map((r) => r.listingId)).toEqual([l.id])
-    expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'today', placeId: p })
+    expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'all', placeId: p })
   })
 })
 

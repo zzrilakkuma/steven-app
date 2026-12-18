@@ -21,11 +21,8 @@ import styles from './hunt.module.css'
 
 export const metadata = { title: '找房' }
 
-const TABS: readonly HuntTab[] = ['today', 'before', 'favorites']
-const EMPTY_TEXT: Record<Exclude<HuntTab, 'today'>, string> = {
-  before: '前幾天的都處理完了',
-  favorites: '還沒有收藏，在小報上按收藏',
-}
+const TABS: readonly HuntTab[] = ['all', 'favorites']
+const FAVORITES_EMPTY = '還沒有收藏，在小報上按收藏'
 
 type Search = { tab?: string | string[]; sort?: string | string[]; focus?: string | string[]; pick?: string | string[] }
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
@@ -40,7 +37,7 @@ function initialPick(raw: string | undefined, favoriteIds: number[]): number[] {
 export default async function HuntPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams
   const rawTab = first(sp.tab)
-  const tab: HuntTab = TABS.find((t) => t === rawTab) ?? 'today'
+  const tab: HuntTab = TABS.find((t) => t === rawTab) ?? 'all' // 舊網址的 today、before 都到全部
   const rawSort = first(sp.sort)
   const sort: HuntSort = HUNT_SORTS.find((s) => s === rawSort) ?? 'newest'
   const focusRaw = first(sp.focus)
@@ -78,8 +75,8 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
         {/* 一間以下沒有東西可排 */}
         {rows.length > 1 && <SortBar tab={tab} current={sort} />}
         {rows.length === 0 ? (
-          // 今天沒有新的：開頭句已經說了，下面不再放東西
-          tab !== 'today' && <p className={`brand ${styles.empty}`}>{EMPTY_TEXT[tab]}</p>
+          // 全部是空的：開頭句已經說了，下面不再放東西
+          tab === 'favorites' && <p className={`brand ${styles.empty}`}>{FAVORITES_EMPTY}</p>
         ) : tab === 'favorites' ? (
           // 收藏分頁：每列有勾選框，勾 2–3 間後底部出現「比較」
           <CompareProvider placeIds={favoriteIds} initial={initialPick(first(sp.pick), favoriteIds)}>

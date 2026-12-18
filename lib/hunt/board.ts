@@ -45,15 +45,21 @@ async function latestPerPlace(db: Db, placeIds?: number[]): Promise<Candidate[]>
   return out
 }
 
-/** 分頁是集合：同一個 place 可以同時在今天與收藏。今天只看到手的時間（arrivedAt）。 */
+/** 今天到手的（到手時間見 arrivedAt）。開頭句「今天有 N 間新的」數的就是這些。 */
+function arrivedToday(c: Candidate, dayStart: Date): boolean {
+  const arrived = arrivedAt(c.listing)
+  return arrived !== null && arrived >= dayStart
+}
+
+/** 分頁是集合：同一個 place 可以同時在全部與收藏。
+ *  全部：到手過的都在，除了前幾天按不要的、和已下架的收藏（只留在收藏）。今天按不要的留到明天，方便復原。 */
 function inTab(c: Candidate, tab: HuntTab, dayStart: Date): boolean {
   const status = c.mark?.status ?? 'none'
-  const arrived = arrivedAt(c.listing)
   if (tab === 'favorites') return status === 'favorite'
-  if (!arrived) return false
-  if (tab === 'today') return arrived >= dayStart
-  if (arrived >= dayStart) return false
-  return status === 'none' || (status === 'dismissed' && c.mark !== null && c.mark.updatedAt >= dayStart)
+  if (!arrivedAt(c.listing)) return false
+  if (arrivedToday(c, dayStart) || status === 'none') return true
+  if (status === 'favorite') return c.listing.delistedAt === null
+  return c.mark !== null && c.mark.updatedAt >= dayStart
 }
 
 const view = (c: Candidate, dayStart: Date) =>
@@ -83,7 +89,7 @@ export async function getBoard(db: Db, tab: HuntTab, now: Date, sort: HuntSort =
     .filter((c) => inTab(c, tab, dayStart))
     .sort((a, b) => dismissed(a) - dismissed(b) || SORT_KEY[sort](a, b) || arrivedMs(b) - arrivedMs(a))
     .map((c) => view(c, dayStart))
-  const newToday = all.filter((c) => inTab(c, 'today', dayStart) && !dismissed(c)).length
+  const newToday = all.filter((c) => arrivedToday(c, dayStart) && !dismissed(c)).length
 
   const [run] = await db
     .select()
@@ -115,7 +121,7 @@ export async function locateListing(
   const [c] = await latestPerPlace(db, [placeId])
   if (!c) return null
   const dayStart = huntDayStart(now)
-  const tab = (['today', 'favorites', 'before'] as const).find((t) => inTab(c, t, dayStart))
+  const tab = (['all', 'favorites'] as const).find((t) => inTab(c, t, dayStart))
   return tab ? { tab, placeId } : null
 }
 

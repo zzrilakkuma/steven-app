@@ -42,6 +42,7 @@ Designer: none
 | 2026-12-18 | feature-change | 負債的列加「到銀行查」連結與原貸金額，兩者記在帳戶上、展開後可改：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月；資料欄位見記帳規格第 8 節 | Steven 月結時要能直接點去銀行查餘額，並看到每筆信貸一開始借多少；國泰的網址取自他在 Notion 記的那筆，台新沒有記 | PM in the conversation（連結、原貸金額）；unconfirmed（「到銀行查」的寫法、國泰網址套用到所有國泰信貸） |
 | 2026-12-18 | build | 顯示每個月是哪一天結的帳（頂端「12/18 結好了」、走勢清單每月一行「10/15 結」），台新信貸的查詢網址用台新官網的個人網銀入口：`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、記帳：走勢 | Steven：月初結和月底結差在信用卡扣了沒、信貸還了沒，金額不能直接比；日期用原本就存的 `closed_at`，匯入的舊月份存的是匯入那天，不是真正結帳日 | PM in the conversation（要記結帳日、台新放網銀網址）；unconfirmed（寫法、位置） |
 | 2026-12-18 | feature-change | 找房小報拿掉地區分組，改成一份清單（新的在前），清單上方加排序：最新、租金低、坪數大、離車站近；列上不再寫行政區：`DESIGN_DIRECTION.md` › Concept And Signature（識別點「地區組標題與數量」拿掉）、`EXPERIENCE_MAP.md` › Feature Registry（排序） | PM 原話「把那個分類拿掉…我只要看通通符合我條件的就好…以先後順序幫我列下來，然後可以讓我做一個條件的排列」；現在只看南港車站一帶，地區組幾乎都是 0 | PM in the conversation；unconfirmed（排序的四個選項與寫法、今天與之前是否合併） |
+| 2026-12-18 | feature-change | 找房小報的「今天」與「之前」合成一張清單，頂端只剩「全部／收藏」；每列加標籤寫哪一天找到的（「12/18 找到」），照日期新的在前：`EXPERIENCE_MAP.md` › Feature Registry › 之前（removed）、Screens And States | PM 原話「不用分成兩張了，就合成一張清單…用日期的標籤來分，看是哪一天找到的」 | PM in the conversation；unconfirmed（分頁叫「全部」、標籤寫「M/D 找到」、收藏的留在全部直到下架） |
 
 ## Open Questions（待確認）
 
@@ -59,7 +60,7 @@ Designer: none
 | 2026-12-16 | 這間是 Steven 自己住還是兩個人住？一起住的話套房門檻建議 15 坪、優先 2 房；另外「對外窗要問」的寫法與每坪 400 元的分租門檻是 agent 定的 | `PRODUCT_BRIEF.md` › Search Criteria › 坪數、分租與已租出、對外窗 | PM |
 | 2026-12-18 | 負債列的「到銀行查」寫法與位置、欄位名稱「原貸金額」「查詢網址」、國泰的網址套用到所有名稱以「國泰信貸」開頭的帳戶，還沒確認；結帳日的寫法（「12/18 結好了」「10/15 結」）與匯入的舊月份要不要補真正的結帳日也還沒決定；另外，月結分步驟做出來時 agent 自己決定的項目也還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
-| 2026-12-18 | 小報不分地區之後，「今天」與「之前」要不要合成一份清單？排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序、之前 | PM |
+| 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
 
 ## Resolved Questions（已解決）
 
@@ -69,3 +70,4 @@ Designer: none
 | 2026-12-11 | 2026-12-11 | 方向 C 的列要不要放照片？ | 列左邊放第一張照片小方圖 | PM in the conversation |
 | 2026-12-11 | 2026-12-11 | 月結算核心還是次要？ | 先算次要功能 | PM in the conversation |
 | 2026-12-11 | 2026-12-11 | 記帳頂端要不要用粉圓開頭句？ | 不用，先放數字就好；`DESIGN_DIRECTION.md` › Signature Elements 不變 | PM in the conversation |
+| 2026-12-18 | 2026-12-18 | 小報不分地區之後，「今天」與「之前」要不要合成一份清單？ | 要，合成一張，用日期標籤看是哪一天找到的 | PM in the conversation |

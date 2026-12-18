@@ -93,3 +93,14 @@ describe('priceDropText', () => {
     expect(priceDropText({ from: 20000, to: 18000, at: new Date('2026-12-09T20:00:00Z') })).toBe('20,000 → 18,000（-10.0%）・12/10')
   })
 })
+
+describe('foundText', () => {
+  it('is the Taiwan calendar date the listing reached Steven: the later of match and push', () => {
+    const at = (matchedAt: string, notifiedAt: string | null) =>
+      toRowView({ ...base, matchedAt: new Date(matchedAt), notifiedAt: notifiedAt ? new Date(notifiedAt) : null } as ListingRow, null, { dayStart, isRepost: false }).foundText
+    expect(at('2026-12-17T15:30:00Z', null)).toBe('12/17') // 台灣 23:30
+    expect(at('2026-12-17T16:30:00Z', null)).toBe('12/18') // 台灣 00:30
+    expect(at('2026-12-17T16:30:00Z', '2026-12-18T00:07:00Z')).toBe('12/18')
+    expect(toRowView({ ...base, matchedAt: null } as ListingRow, null, { dayStart, isRepost: false }).foundText).toBeNull()
+  })
+})

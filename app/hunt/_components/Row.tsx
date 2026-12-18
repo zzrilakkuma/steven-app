@@ -68,8 +68,9 @@ export default function Row({
             {row.floorText && <span className={styles.fact}>{row.floorText}</span>}
           </span>
           {line2 && <span className={styles.line2}>{line2}</span>}
-          {tags.length > 0 && (
+          {(tags.length > 0 || row.foundText) && (
             <span className={styles.tags}>
+              {row.foundText && <span className={`${styles.tag} num`}>{row.foundText} 找到</span>}
               {tags.map((t) => (
                 <span key={t} className={tagClass(t)}>
                   {t}

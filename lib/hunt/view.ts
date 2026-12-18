@@ -5,7 +5,7 @@ import { SECTION_NAMES } from '@/lib/591/search'
 export type ListingRow = typeof listings.$inferSelect
 export type MarkRow = typeof listingMarks.$inferSelect
 
-export type HuntTab = 'today' | 'before' | 'favorites'
+export type HuntTab = 'all' | 'favorites'
 export type MarkStatus = 'none' | 'favorite' | 'dismissed'
 export type RowTag = '新' | '2房' | '已下架' | '重新刊登' | '已超過條件' | '降價後符合' | '可開伙' | '對外窗要問' | '位置要查' | '仲介'
 export type ListingRowView = {
@@ -26,6 +26,8 @@ export type ListingRowView = {
   whereText: string | null
   posterText: string
   tags: RowTag[]
+  /** 哪一天找到的：「12/18」，台灣時間；還沒到手的是 null。 */
+  foundText: string | null
   overBudget: boolean
   status: MarkStatus
   stars: number | null
@@ -51,6 +53,12 @@ function whereText(l: ListingRow): string | null {
 export function arrivedAt(l: Pick<ListingRow, 'matchedAt' | 'notifiedAt'>): Date | null {
   if (!l.matchedAt) return null
   return l.notifiedAt && l.notifiedAt > l.matchedAt ? l.notifiedAt : l.matchedAt
+}
+
+function foundText(at: Date | null): string | null {
+  if (!at) return null
+  const t = new Date(at.getTime() + TZ_OFFSET_MS)
+  return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`
 }
 
 function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
@@ -93,6 +101,7 @@ export function toRowView(
     whereText: whereText(l),
     posterText: l.posterRole === 'agent' ? '仲介・可能有服務費' : l.posterRole === 'owner' ? '屋主' : '',
     tags: rowTags(l, ctx.dayStart, ctx.isRepost),
+    foundText: foundText(arrivedAt(l)),
     overBudget: overBudget(l),
     status: (mark?.status as MarkStatus | undefined) ?? 'none',
     stars: mark?.stars ?? null,
