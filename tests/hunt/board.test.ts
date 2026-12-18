@@ -30,20 +30,16 @@ async function listing(placeId: number | null, o: Partial<typeof listings.$infer
     .returning()
   return l
 }
-const allRows = (b: Awaited<ReturnType<typeof getBoard>>) => b.groups.flatMap((g) => g.rows)
+const allRows = (b: Awaited<ReturnType<typeof getBoard>>) => b.rows
 
 describe('getBoard', () => {
-  it('splits today/before at 08:00 and returns every district group', async () => {
+  it('splits today/before at 08:00 into one list each', async () => {
     const a = await listing(await place(), { matchedAt: T0759 })
     const b = await listing(await place(), { matchedAt: T0800 })
     const today = await getBoard(ctx.db, 'today', NOW)
     const before = await getBoard(ctx.db, 'before', NOW)
     expect(allRows(today).map((r) => r.listingId)).toEqual([b.id])
     expect(allRows(before).map((r) => r.listingId)).toEqual([a.id])
-    expect(today.groups.map((g) => g.sectionId)).toEqual([11, 4, 27, 10, 7])
-    expect(today.groups.map((g) => g.name)).toEqual(['南港', '松山', '汐止', '內湖', '信義'])
-    expect(today.groups[0].newCount).toBe(1)
-    expect(today.groups[1].newCount).toBe(0)
     expect(today.newToday).toBe(1)
   })
 
@@ -81,7 +77,7 @@ describe('getBoard', () => {
     expect(allRows(await getBoard(ctx.db, 'before', NOW))).toHaveLength(0)
   })
 
-  it('puts today-dismissed at group bottom and drops yesterday-dismissed', async () => {
+  it('puts today-dismissed at the bottom and drops yesterday-dismissed', async () => {
     const p1 = await place()
     const p2 = await place()
     const p3 = await place()
@@ -89,8 +85,8 @@ describe('getBoard', () => {
     const normal = await listing(p2, { matchedAt: new Date('2026-12-15T00:30:00Z') })
     await ctx.db.insert(listingMarks).values({ placeId: p1, status: 'dismissed' })
     const today = await getBoard(ctx.db, 'today', NOW)
-    expect(today.groups[0].rows.map((r) => r.listingId)).toEqual([normal.id, dismissedToday.id])
-    expect(today.groups[0].newCount).toBe(1)
+    expect(today.rows.map((r) => r.listingId)).toEqual([normal.id, dismissedToday.id])
+    expect(today.newToday).toBe(1)
 
     const old = await listing(p3, { matchedAt: T0759 })
     await ctx.db
@@ -112,7 +108,6 @@ describe('getBoard', () => {
     await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
     const fav = await getBoard(ctx.db, 'favorites', NOW)
     expect(allRows(fav)[0].tags).toContain('已下架')
-    expect(fav.groups[0].favoriteCount).toBe(1)
     expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'favorites', placeId: p })
   })
 
@@ -136,6 +131,30 @@ describe('getBoard', () => {
   })
 })
 
+describe('one list, sorted', () => {
+  const at = (h: number) => new Date(`2026-12-15T0${h}:00:00Z`)
+  const ids = async (sort?: Parameters<typeof getBoard>[3]) => (await getBoard(ctx.db, 'today', NOW, sort)).rows.map((r) => r.listingId)
+
+  it('lists every district together, newest first, and sorts by rent, area or distance', async () => {
+    // 南港車站在 25.0529, 121.607
+    const a = await listing(await place(), { matchedAt: at(1), sectionId: 27, price: 20000, extraFee: null, areaPing: '15', lat: 25.0529, lng: 121.6170 })
+    const b = await listing(await place(), { matchedAt: at(3), sectionId: 11, price: 14000, extraFee: 3000, areaPing: '25', lat: 25.0529, lng: 121.6080 })
+    const c = await listing(await place(), { matchedAt: at(2), sectionId: 10, price: 16000, extraFee: null, areaPing: null, lat: null, lng: null })
+    expect(await ids()).toEqual([b.id, c.id, a.id])
+    expect(await ids('price')).toEqual([c.id, b.id, a.id]) // 加管理費：16,000、17,000、20,000
+    expect(await ids('area')).toEqual([b.id, a.id, c.id]) // 沒有坪數的排最後
+    expect(await ids('near')).toEqual([b.id, a.id, c.id]) // 沒有座標的排最後
+  })
+
+  it('keeps dismissed rows last under every sort', async () => {
+    const p = await place()
+    const cheap = await listing(p, { matchedAt: at(1), price: 9000 })
+    const other = await listing(await place(), { matchedAt: at(1), price: 15000 })
+    await ctx.db.insert(listingMarks).values({ placeId: p, status: 'dismissed' })
+    expect(await ids('price')).toEqual([other.id, cheap.id])
+  })
+})
+
 describe('favorites in today', () => {
   it('a favorite matched today is in both today and favorites and counts in newCount', async () => {
     const p = await place()
@@ -143,7 +162,6 @@ describe('favorites in today', () => {
     await ctx.db.insert(listingMarks).values({ placeId: p, status: 'favorite' })
     const today = await getBoard(ctx.db, 'today', NOW)
     expect(allRows(today).map((r) => r.listingId)).toEqual([l.id])
-    expect(today.groups[0].newCount).toBe(1)
     expect(today.newToday).toBe(1)
     expect(allRows(await getBoard(ctx.db, 'favorites', NOW)).map((r) => r.listingId)).toEqual([l.id])
     expect(await locateListing(ctx.db, l.id, NOW)).toEqual({ tab: 'today', placeId: p })

@@ -2,21 +2,17 @@ import { and, asc, desc, eq, inArray, isNotNull, ne, or } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { crawlRuns, listingMarks, listings, priceHistory } from '@/db/schema'
 import { huntDayStart } from '@/lib/time'
-import { SECTION_NAMES } from '@/lib/591/search'
+import { metersToStation } from '@/lib/criteria'
 import { arrivedAt, toRowView, type HuntTab, type ListingRow, type ListingRowView, type MarkRow } from './view'
 
-export const GROUP_ORDER = [11, 4, 27, 10, 7] as const // 南港、松山、汐止、內湖、信義（設計概念的順序）
-export type HuntGroup = {
-  sectionId: number
-  name: string
-  newCount: number
-  favoriteCount: number
-  rows: ListingRowView[]
-}
+/** 清單的排法。預設「最新」：到手時間新的在前。 */
+export const HUNT_SORTS = ['newest', 'price', 'area', 'near'] as const
+export type HuntSort = (typeof HUNT_SORTS)[number]
+
 export type HuntBoard = {
   tab: HuntTab
   newToday: number
-  groups: HuntGroup[]
+  rows: ListingRowView[]
   lastRun: { at: Date; ok: boolean } | null
 }
 
@@ -63,28 +59,31 @@ function inTab(c: Candidate, tab: HuntTab, dayStart: Date): boolean {
 const view = (c: Candidate, dayStart: Date) =>
   toRowView(c.listing, c.mark, { dayStart, isRepost: c.listing.isRepost })
 
-export async function getBoard(db: Db, tab: HuntTab, now: Date): Promise<HuntBoard> {
+const arrivedMs = (c: Candidate) => arrivedAt(c.listing)?.getTime() ?? 0
+const total = (l: ListingRow) => (l.price === null ? null : l.price + (l.extraFee ?? 0))
+const meters = (l: ListingRow) => (l.lat === null || l.lng === null ? null : metersToStation({ lat: l.lat, lng: l.lng }))
+const negArea = (l: ListingRow) => (l.areaPing === null ? null : -Number(l.areaPing))
+/** 由小到大；沒有值的排最後。 */
+const lowFirst = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : a - b)
+
+const SORT_KEY: Record<HuntSort, (a: Candidate, b: Candidate) => number> = {
+  newest: () => 0,
+  price: (a, b) => lowFirst(total(a.listing), total(b.listing)),
+  area: (a, b) => lowFirst(negArea(a.listing), negArea(b.listing)),
+  near: (a, b) => lowFirst(meters(a.listing), meters(b.listing)),
+}
+
+export async function getBoard(db: Db, tab: HuntTab, now: Date, sort: HuntSort = 'newest'): Promise<HuntBoard> {
   const dayStart = huntDayStart(now)
   const all = await latestPerPlace(db)
-  const byGroup = (sectionId: number) => all.filter((c) => c.listing.sectionId === sectionId)
+  const dismissed = (c: Candidate) => (c.mark?.status === 'dismissed' ? 1 : 0)
 
-  const groups: HuntGroup[] = GROUP_ORDER.map((sectionId) => {
-    const inSection = byGroup(sectionId)
-    const newCount = inSection.filter(
-      (c) => inTab(c, 'today', dayStart) && c.mark?.status !== 'dismissed',
-    ).length
-    const favoriteCount = inSection.filter((c) => c.mark?.status === 'favorite').length
-    const rows = inSection
-      .filter((c) => inTab(c, tab, dayStart))
-      .sort((a, b) => {
-        const da = a.mark?.status === 'dismissed' ? 1 : 0
-        const db_ = b.mark?.status === 'dismissed' ? 1 : 0
-        if (da !== db_) return da - db_
-        return (arrivedAt(b.listing)?.getTime() ?? 0) - (arrivedAt(a.listing)?.getTime() ?? 0)
-      })
-      .map((c) => view(c, dayStart))
-    return { sectionId, name: (SECTION_NAMES[sectionId] ?? '').replace(/區$/, ''), newCount, favoriteCount, rows }
-  })
+  // 不要的沉到最後；同分的照到手時間，新的在前
+  const rows = all
+    .filter((c) => inTab(c, tab, dayStart))
+    .sort((a, b) => dismissed(a) - dismissed(b) || SORT_KEY[sort](a, b) || arrivedMs(b) - arrivedMs(a))
+    .map((c) => view(c, dayStart))
+  const newToday = all.filter((c) => inTab(c, 'today', dayStart) && !dismissed(c)).length
 
   const [run] = await db
     .select()
@@ -95,8 +94,8 @@ export async function getBoard(db: Db, tab: HuntTab, now: Date): Promise<HuntBoa
 
   return {
     tab,
-    newToday: groups.reduce((n, g) => n + g.newCount, 0),
-    groups,
+    newToday,
+    rows,
     lastRun: run ? { at: run.finishedAt ?? run.startedAt, ok: run.status === 'ok' } : null,
   }
 }

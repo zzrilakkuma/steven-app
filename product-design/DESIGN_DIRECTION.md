@@ -2,11 +2,11 @@
 
 ## Direction Summary（方向摘要）
 
-每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「今天有幾間新的」，再按他在意的五個地方分組，一列一間，收藏時在原地展開打星寫備註。
+每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「今天有幾間新的」，下面是一份清單，符合條件的一列一間、新的在前，收藏時在原地展開打星寫備註。
 
 | Item | Answer |
 | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的五個地方分組 |
+| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，下面一份清單，新的在前 |
 | Chosen from | `direction-comparison.html` › 方向 C「今天的小報」（未混其他方向） |
 | Confirmed | 2026-12-11，PM（Steven）in the conversation |
 | Themes | light only（PM 決定：白底黃圓點是 app 的個性，深色之後再說） |
@@ -16,7 +16,7 @@
 
 | Item | Answer | Confirmation |
 | --- | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，再按你在意的五個地方（南港、松山、汐止、內湖、信義）分組 | confirmed |
+| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，下面一份清單，符合條件的一列一間、新的在前，可以換排序（2026-12-18 起不再按地區分組：只看南港車站一帶） | confirmed |
 
 ### Intended Feel（想要的感覺）
 
@@ -29,7 +29,7 @@
 | Signature element | Appears | Never appears | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 小報開頭句：一句粉圓大字回答「今天有幾間新的」，上面蓋一個日期小章（例「12/11（五）早上」） | 找房清單頂端（每天的第一個畫面） | 詳細頁、比較頁、設定、任何表單 | 核心任務 1 是收到推播後快速知道「今天有什麼」；PM 的第一印象（日式、放鬆） | confirmed |
-| 地區組標題與數量：每組寫「N 間新的」，連 0 間也寫（例「信義 0 間新的・1 間收藏」） | 找房清單的五個地區組 | 比較頁、詳細頁 | PM 在意的五個地方就是他的分類方式；0 間也寫，讓「沒新東西」也是一個答案（原則 4） | confirmed |
+| （2026-12-18 拿掉）地區組標題與數量：每組寫「N 間新的」，連 0 間也寫 | 不再出現 | 所有畫面 | PM 只看南港車站一帶，不需要用地區分類；「沒新東西」由開頭句回答 | confirmed |
 
 ## Design Principles（設計原則）
 
@@ -39,7 +39,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | 卡片上就決定 | 在清單上直接收藏或不要，勝過先點進詳細頁 | 使用情境是收到推播後一兩分鐘的空檔（`PRODUCT_BRIEF.md` › Target Users） | 收藏與不要按鈕放在每一列上，不放在詳細頁裡 | confirmed |
 | 2 | 可愛在旁邊，數字在中間 | 圓點和小細節只在背景與留白，租金、坪數、樓層永遠在純白面上清楚可讀；放棄滿版插圖 | 第一印象要可愛，但核心任務是讀數字做決定 | 圓點不鋪到組與列底下 | confirmed |
-| 3 | 先做，再復原 | 收藏、不要立即生效並附「復原」，勝過跳確認視窗 | 每天多次快速篩選；「不要」不刪除只變淡（`PRODUCT_BRIEF.md` › Core Tasks） | 按不要 → 該列變淡、沉到組底，底部出現「復原」小條 | confirmed |
+| 3 | 先做，再復原 | 收藏、不要立即生效並附「復原」，勝過跳確認視窗 | 每天多次快速篩選；「不要」不刪除只變淡（`PRODUCT_BRIEF.md` › Core Tasks） | 按不要 → 該列變淡、沉到清單最後，底部出現「復原」小條 | confirmed |
 | 4 | 沒新東西就安靜 | 只在新物件與收藏下架時出聲，不做未讀紅點、提醒或催促；放棄提醒回訪 | 不急、慢慢看、懶洋洋的感覺（`PRODUCT_BRIEF.md` › Product Purpose） | 收藏了 5 間還沒看，不提醒 | confirmed |
 | 5 | 照 591 的寫法 | 元/月、坪、5F/12F、頂樓加蓋照 591 原文，勝過自創說法 | 使用者每天讀 591；研究的領域慣例（`PRODUCT_BRIEF.md` › Domain Conventions） | 樓層寫「頂樓加蓋/6F」，不寫「頂樓」 | confirmed |
 
@@ -48,8 +48,8 @@
 | # | Decision | Answer | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 1 | Genre | 手機個人工具：每天看一份新物件小報，快速收藏或不要，偶爾比較 | `PRODUCT_BRIEF.md` › Core Tasks | confirmed |
-| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、離南港車站距離（沒座標時寫最近捷運站）、屋主/仲介、可開伙、「對外窗要問」「位置要查」、「新」「2房」「已下架」標記；每天約 0–10 間新的，五組；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
-| 3 | Hierarchy | 先讀開頭一句（今天幾間新的），再讀各組標題的數量，最後是每列的租金 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
+| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、離南港車站距離（沒座標時寫最近捷運站）、屋主/仲介、可開伙、「對外窗要問」「位置要查」、「新」「2房」「已下架」標記；每天約 0–10 間新的，一份清單；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
+| 3 | Hierarchy | 先讀開頭一句（今天幾間新的），再讀每列的租金；排序在清單上方一排小膠囊，選中的才填色 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
 | 4 | Density | See Density Profile | | confirmed |
 | 5 | Type | See Material Design 3 Token Plan › Typescale | | confirmed |
 | 6 | Color roles | See Material Design 3 Token Plan › System Color Roles | | confirmed |
@@ -61,17 +61,17 @@
 | Item | Answer |
 | --- | --- |
 | Density level | regular（偏緊：用列，不用卡片） |
-| Audience or task reason | 一兩分鐘的空檔要一眼看完今天所有新物件；列比卡片矮，五組在首屏看得到 |
+| Audience or task reason | 一兩分鐘的空檔要一眼看完今天所有新物件；列比卡片矮，首屏看得到開頭句和前四列 |
 | Confirmation | confirmed |
 
 | Value | Setting | Material Design 3 term | Audience or task reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | Spacing scale | 4px 基準；2xs 4、xs 8、sm 12、md 16、lg 20、xl 24、2xl 32 | 2xs–2xl | 小螢幕上的三層距離 | confirmed |
 | Gap between related elements | 8px | gap-stack-xs | 一列內兩行資料要像一體 | confirmed |
-| Gap between sections | 12px（組之間）；開頭句與第一組之間 24px | gap-stack-sm / xl | 組與組靠近，讓五組在首屏 | confirmed |
+| Gap between sections | 12px（排序與清單之間）；開頭句與下面之間 24px | gap-stack-sm / xl | 開頭句、排序、清單靠近，首屏多看幾列 | confirmed |
 | Body text size / line height | 14 / 20 | body-medium | 列是單行資料；長句（備註）用 1.6 以上行高 | confirmed |
 | Maximum content width | 全寬（手機）；寬螢幕時 480px 置中 | — | 只用手機；電腦打開不拉寬 | unconfirmed |
-| Primary items visible in first viewport | 開頭句＋4 組標題＋4 列（390 寬） | — | 範例資料在比較頁實測 | confirmed |
+| Primary items visible in first viewport | 開頭句＋排序＋4 列（390 寬） | — | 範例資料在比較頁實測 | confirmed |
 | Component height density | 預設；觸控目標至少 48×48 | M3 density scale 0 | 單手觸控；比較頁草圖的收藏鈕約 28px 高，正式版要放大到 48 | confirmed |
 | Layout margins | 16px | compact window margins | 手機 | confirmed |
 
@@ -204,7 +204,7 @@
 | 按收藏 | feedback | 心形填滿、按鈕換成已收藏樣式 | `short3`, `standard` | 不變 | confirmed |
 | 收藏後該列展開打星與備註 | continuity | 列往下長高並淡入，下面的組同步下移 | `medium2`, `standard-decelerate` | 直接展開 | confirmed |
 | 列收合 | continuity | 反向收合 | `short4`, `standard-accelerate` | 直接收起 | confirmed |
-| 按不要 | feedback | 列變淡並移到組底；底部出現復原小條 | `medium2`, `standard`；小條 `short4` 進場 | 直接變淡、小條直接出現 | unconfirmed |
+| 按不要 | feedback | 列變淡並移到清單最後；底部出現復原小條 | `medium2`, `standard`；小條 `short4` 進場 | 直接變淡、小條直接出現 | unconfirmed |
 | 復原小條消失 | continuity | 往下滑出 | `short3`, `standard-accelerate` | 直接消失 | unconfirmed |
 | 進詳細頁／返回 | continuity | 前進向左滑入，返回向右 | `medium4` / `medium2`, decelerate / accelerate | 淡入淡出 `short4` | unconfirmed |
 | 載入中 | waiting | 300ms 內不顯示；之後顯示與列相同形狀的骨架 | — | 不變 | unconfirmed |

@@ -7,9 +7,9 @@ export default function Loading() {
       <div className={styles.masthead}>
         <span className={`${styles.bone} ${styles.boneSummary}`} />
       </div>
-      {[0, 1].map((g) => (
+      {[0].map((g) => (
         <div key={g} className={styles.group}>
-          {[0, 1].map((r) => (
+          {[0, 1, 2].map((r) => (
             <div key={r} className={styles.rowLink}>
               <span className={styles.photo} />
               <span className={styles.boneBody}>

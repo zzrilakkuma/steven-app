@@ -29,7 +29,7 @@ export default function Row({
   const dismissed = row.status === 'dismissed'
   // 「仲介」已經寫在第二行的 posterText，不再重複成標籤
   const tags = row.tags.filter((t) => !(t === '仲介' && row.posterText))
-  const line2 = [row.layoutText, row.sectionName, row.whereText, row.posterText].filter(Boolean).join('・')
+  const line2 = [row.layoutText, row.whereText, row.posterText].filter(Boolean).join('・')
 
   return (
     <li id={`place-${row.placeId}`} className={styles.row} data-status={row.status} data-selectable={select ? '' : undefined}>
