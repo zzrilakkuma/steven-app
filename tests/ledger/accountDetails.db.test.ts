@@ -43,6 +43,7 @@ describe('0009 backfill', () => {
         { side: 'liability', category: '貸款', name: '國泰信貸A' },
         { side: 'liability', category: '貸款', name: '台新信貸B' },
         { side: 'liability', category: '貸款', name: '國泰信貸C' },
+        { side: 'liability', category: '貸款', name: '台新信貸D' },
         { side: 'liability', category: '貸款', name: '無資料' },
         { side: 'asset', category: '現金', name: '國泰信貸資產', note: null },
       ])
@@ -80,6 +81,7 @@ describe('0009 backfill', () => {
     expect(by['國泰信貸A']).toMatchObject({ originalAmount: 950000, lookupUrl: 'https://www.cathaybk.com.tw/MyBank/Quicklinks/Home' })
     expect(by['台新信貸B']).toMatchObject({ originalAmount: null, lookupUrl: 'https://bank.example/b?x=1' })
     expect(by['國泰信貸C']).toMatchObject({ originalAmount: null, lookupUrl: 'https://www.cathaybk.com.tw/MyBank/Quicklinks/Home' })
+    expect(by['台新信貸D']).toMatchObject({ originalAmount: null, lookupUrl: 'https://my.taishinbank.com.tw/TIBNetBank/' })
     expect(by['無資料']).toMatchObject({ originalAmount: null, lookupUrl: null })
     expect(by['國泰信貸資產']).toMatchObject({ originalAmount: null, lookupUrl: null })
   })
