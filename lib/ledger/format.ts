@@ -20,6 +20,11 @@ export function monthLabel(month: string): string {
   return month.slice(0, 7).replace('-', '/')
 }
 
+/** '2026-01-05' → '1/5'（月/日，不補零） */
+export function closedOnLabel(date: string): string {
+  return `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`
+}
+
 /** 網址 ?month=YYYY-MM → '2026-12-01'。格式不對、不存在的月份、比當月還晚，都當成當月。 */
 export function parseMonthParam(raw: string | undefined, now: Date): string {
   const current = taipeiMonth(now)

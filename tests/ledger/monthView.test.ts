@@ -81,6 +81,7 @@ describe('buildMonthView: stored month', () => {
     expect(group(v, 'asset', '投資').rows).toEqual([]) // removed this month
     expect(v.totals).toEqual({ assets: 320, liabilities: 400, net: -80 })
     expect(v.closed).toBe(false)
+    expect(v.closedOn).toBeNull()
   })
 
   it('reports closed, and still lists an archived account that has a row (a past month)', () => {
@@ -92,6 +93,8 @@ describe('buildMonthView: stored month', () => {
       previous: null,
     })
     expect(v.closed).toBe(true)
+    expect(v.closedOn).toBe('2026-11-05')
+    expect(buildMonthView({ ...base, snapshot: { closedAt: new Date('2026-11-04T17:00:00Z') }, balances: [] }).closedOn).toBe('2026-11-05') // UTC 4th, Taipei 5th
     expect(group(v, 'asset', '現金').rows.map((r) => r.name)).toEqual(['錢包', '活存', '舊帳戶'])
   })
 
@@ -166,10 +169,12 @@ describe('applyEdit', () => {
   })
 
   it('close flips closed and nothing else; the input is not mutated', () => {
-    const next = applyEdit(v, { type: 'close' })
+    const next = applyEdit(v, { type: 'close', on: '2026-12-18' })
     expect(next.closed).toBe(true)
-    expect({ ...next, closed: false }).toEqual(v)
+    expect(next.closedOn).toBe('2026-12-18')
+    expect({ ...next, closed: false, closedOn: null }).toEqual(v)
     expect(v.closed).toBe(false)
+    expect(v.closedOn).toBeNull()
   })
 
   it('an edit for an account not on screen changes nothing', () => {

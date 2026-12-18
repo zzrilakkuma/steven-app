@@ -23,3 +23,9 @@ export function taipeiMonth(now: Date): string {
   const t = new Date(now.getTime() + TZ_OFFSET_MS)
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-01`
 }
+
+/** 台灣時間的日期（'2026-12-18'）。 */
+export function taipeiDate(d: Date): string {
+  const t = new Date(d.getTime() + TZ_OFFSET_MS)
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`
+}

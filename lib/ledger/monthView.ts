@@ -1,3 +1,4 @@
+import { taipeiDate } from '@/lib/time'
 import { deltaFrom, summarizeMonth, type MonthTotals, type Side } from './totals'
 
 // The month-close screen renders a MonthView and nothing else. It is built by a pure function from what
@@ -25,6 +26,8 @@ export type MonthGroup = { side: Side; category: string; subtotal: number; rows:
 export type MonthView = {
   month: string // 'YYYY-MM-01'
   closed: boolean
+  /** Taipei date ('YYYY-MM-DD') the month was closed, null while open. Always equals `closed`. */
+  closedOn: string | null
   previous: { month: string; totals: MonthTotals } | null
   totals: MonthTotals
   delta: MonthTotals | null
@@ -57,7 +60,7 @@ export type MonthInput = {
   previous: { month: string; balances: ViewBalance[] } | null
 }
 
-type Draft = { month: string; closed: boolean; previous: MonthView['previous']; groups: Pick<MonthGroup, 'side' | 'category' | 'rows'>[] }
+type Draft = { month: string; closedOn: string | null; previous: MonthView['previous']; groups: Pick<MonthGroup, 'side' | 'category' | 'rows'>[] }
 
 // Totals and subtotals come from totals.ts so the screen and the import check share one rule.
 function derive(d: Draft): MonthView {
@@ -68,7 +71,8 @@ function derive(d: Draft): MonthView {
   const subtotal = (side: Side, category: string) => summary.byCategory.find((c) => c.side === side && c.category === category)?.total ?? 0
   return {
     month: d.month,
-    closed: d.closed,
+    closed: d.closedOn !== null,
+    closedOn: d.closedOn,
     previous: d.previous,
     totals,
     delta: deltaFrom(totals, d.previous?.totals),
@@ -120,7 +124,7 @@ export function buildMonthView(input: MonthInput): MonthView {
     previous = { month: input.previous.month, totals: { assets: s.assets, liabilities: s.liabilities, net: s.net } }
   }
 
-  return derive({ month: input.month, closed: input.snapshot?.closedAt != null, previous, groups })
+  return derive({ month: input.month, closedOn: input.snapshot?.closedAt ? taipeiDate(input.snapshot.closedAt) : null, previous, groups })
 }
 
 /** An edit the screen applies at once while the Server Action runs. */
@@ -129,10 +133,10 @@ export type MonthEdit =
   | { type: 'unchanged'; accountId: number }
   | { type: 'details'; accountId: number; lookupUrl: string | null; originalAmount: number | null }
   | { type: 'remove'; accountId: number }
-  | { type: 'close' }
+  | { type: 'close'; on: string }
 
 export function applyEdit(view: MonthView, edit: MonthEdit): MonthView {
-  if (edit.type === 'close') return { ...view, closed: true }
+  if (edit.type === 'close') return { ...view, closed: true, closedOn: edit.on }
   const groups = view.groups.map((g) => {
     if (!g.rows.some((r) => r.accountId === edit.accountId)) return g
     const rows =
@@ -149,5 +153,5 @@ export function applyEdit(view: MonthView, edit: MonthEdit): MonthView {
           )
     return { ...g, rows }
   })
-  return derive({ month: view.month, closed: view.closed, previous: view.previous, groups })
+  return derive({ month: view.month, closedOn: view.closedOn, previous: view.previous, groups })
 }

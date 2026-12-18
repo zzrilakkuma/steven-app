@@ -1,6 +1,7 @@
 import type { Db } from '@/db/client'
 import { ledgerAccounts, ledgerBalances, ledgerSnapshots } from '@/db/schema'
 import { buildTrendView, type TrendView } from './trendView'
+import { taipeiDate } from '@/lib/time'
 import { trend } from './totals'
 
 /**
@@ -18,5 +19,6 @@ export async function loadTrendView(db: Db): Promise<TrendView> {
   const recorded = snapshots
     .filter((s) => bySnapshot.has(s.id))
     .map((s) => ({ month: s.month, balances: bySnapshot.get(s.id)! }))
-  return buildTrendView(trend(recorded, accounts))
+  const closedOn = new Map(snapshots.map((s) => [s.month, s.closedAt ? taipeiDate(s.closedAt) : null]))
+  return buildTrendView(trend(recorded, accounts).map((t) => ({ ...t, closedOn: closedOn.get(t.month) ?? null })))
 }

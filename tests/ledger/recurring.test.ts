@@ -182,7 +182,7 @@ describe('loadTrendView', () => {
         { side: 'liability', category: '貸款', name: '甲信貸' },
       ])
       .returning()
-    const snaps = await ctx.db.insert(ledgerSnapshots).values([{ month: '2026-08-01' }, { month: '2026-11-01' }]).returning()
+    const snaps = await ctx.db.insert(ledgerSnapshots).values([{ month: '2026-08-01' }, { month: '2026-11-01', closedAt: new Date('2026-11-29T17:00:00Z') }]).returning()
     await ctx.db.insert(ledgerBalances).values([
       { snapshotId: snaps[0].id, accountId: cash.id, amount: 100 },
       { snapshotId: snaps[0].id, accountId: loan.id, amount: 300 },
@@ -190,8 +190,8 @@ describe('loadTrendView', () => {
     ])
     const view = await loadTrendView(ctx.db)
     expect(view.rows).toEqual([
-      { month: '2026-11-01', assets: 500, liabilities: 0, net: 500 },
-      { month: '2026-08-01', assets: 100, liabilities: 300, net: -200 },
+      { month: '2026-11-01', closedOn: '2026-11-30', assets: 500, liabilities: 0, net: 500 },
+      { month: '2026-08-01', closedOn: null, assets: 100, liabilities: 300, net: -200 },
     ])
     expect(view.points.map((p) => p.x)).toEqual([0, 1])
   })

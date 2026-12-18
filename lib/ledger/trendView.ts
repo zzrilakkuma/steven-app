@@ -10,7 +10,8 @@ export function monthIndex(month: string): number {
 
 /** `x` runs from 0 (first recorded month) to 1 (last), in proportion to calendar months. One point sits at 0.5. */
 export type TrendPoint = { month: string; net: number; x: number }
-export type TrendRow = { month: string; assets: number; liabilities: number; net: number }
+/** closedOn: Taipei date the month was closed ('YYYY-MM-DD'), null if never. */
+export type TrendRow = { month: string; closedOn: string | null; assets: number; liabilities: number; net: number }
 
 export type TrendView = {
   /** Oldest first, one per recorded month. A skipped month has no point but still takes up room on x. */
@@ -20,12 +21,12 @@ export type TrendView = {
   empty: boolean
 }
 
-export function buildTrendView(totals: ({ month: string } & MonthTotals)[]): TrendView {
+export function buildTrendView(totals: ({ month: string; closedOn: string | null } & MonthTotals)[]): TrendView {
   const sorted = [...totals].sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0))
   if (sorted.length === 0) return { points: [], rows: [], empty: true }
   const first = monthIndex(sorted[0].month)
   const span = monthIndex(sorted[sorted.length - 1].month) - first
   const points = sorted.map((t) => ({ month: t.month, net: t.net, x: span === 0 ? 0.5 : (monthIndex(t.month) - first) / span }))
-  const rows = sorted.map(({ month, assets, liabilities, net }) => ({ month, assets, liabilities, net })).reverse()
+  const rows = sorted.map(({ month, closedOn, assets, liabilities, net }) => ({ month, closedOn, assets, liabilities, net })).reverse()
   return { points, rows, empty: false }
 }

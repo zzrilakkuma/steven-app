@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import controls from '../../_ui/controls.module.css'
-import { formatAmount, monthLabel } from '@/lib/ledger/format'
+import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import type { TrendRow } from '@/lib/ledger/trendView'
 import styles from '../ledger.module.css'
 
@@ -18,7 +18,10 @@ export default function TrendList({ rows }: { rows: TrendRow[] }) {
         {rows.map((r) => (
           <li key={r.month} className={styles.row}>
             <Link href={`/ledger?month=${r.month.slice(0, 7)}`} prefetch={false} className={`${styles.monthLink} ${controls.press}`}>
-              <span className="num">{monthLabel(r.month)}</span>
+              <span className={styles.monthCell}>
+                <span className="num">{monthLabel(r.month)}</span>
+                <span className={`${styles.monthClosed} num`}>{r.closedOn ? `${closedOnLabel(r.closedOn)} 結` : '還沒結'}</span>
+              </span>
               <span className={`${styles.monthFigure} num`}>{formatAmount(r.assets)}</span>
               <span className={`${styles.monthFigure} num`}>{formatAmount(r.liabilities)}</span>
               <span className={`${styles.monthFigure} ${styles.monthNet} num`}>{formatAmount(r.net)}</span>

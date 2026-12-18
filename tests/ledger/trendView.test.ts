@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildTrendView, monthIndex } from '@/lib/ledger/trendView'
 
-const t = (month: string, assets: number, liabilities: number) => ({ month, assets, liabilities, net: assets - liabilities })
+const t = (month: string, assets: number, liabilities: number, closedOn: string | null = null) => ({ month, closedOn, assets, liabilities, net: assets - liabilities })
 
 describe('buildTrendView', () => {
   it('is empty with no months', () => {
@@ -29,7 +29,7 @@ describe('buildTrendView', () => {
 
   it('keeps a negative net worth negative and lists assets and liabilities beside it', () => {
     const v = buildTrendView([t('2026-01-01', 100, 700), t('2026-02-01', 900, 100)])
-    expect(v.rows[1]).toEqual({ month: '2026-01-01', assets: 100, liabilities: 700, net: -600 })
+    expect(v.rows[1]).toEqual({ month: '2026-01-01', closedOn: null, assets: 100, liabilities: 700, net: -600 })
     expect(v.points[0].net).toBe(-600)
   })
 
@@ -37,5 +37,10 @@ describe('buildTrendView', () => {
     expect(monthIndex('2027-01-01') - monthIndex('2026-12-01')).toBe(1)
     const v = buildTrendView([t('2026-12-01', 1, 0), t('2027-02-01', 2, 0)])
     expect(v.points.map((p) => p.x)).toEqual([0, 1])
+  })
+
+  it('carries closedOn onto each row, null for a month never closed', () => {
+    const v = buildTrendView([t('2026-01-01', 1, 0, '2026-01-31'), t('2026-02-01', 2, 0)])
+    expect(v.rows.map((r) => r.closedOn)).toEqual([null, '2026-01-31'])
   })
 })

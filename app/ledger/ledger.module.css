@@ -328,6 +328,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 月份下面的小字：哪天結的 */
+.monthCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.monthClosed {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  white-space: nowrap;
+}
+
 .monthFigure {
   text-align: end;
   white-space: nowrap;

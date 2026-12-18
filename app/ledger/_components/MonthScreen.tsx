@@ -5,7 +5,8 @@ import { useOptimistic, useState, useTransition } from 'react'
 import GroupShell from '../../_ui/Group'
 import { attempt } from '../../_ui/attempt'
 import { useUndo } from '../../_ui/UndoBar'
-import { formatAmount, monthLabel } from '@/lib/ledger/format'
+import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
+import { taipeiDate } from '@/lib/time'
 import { applyEdit, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
@@ -101,7 +102,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
 
   function close() {
     startTransition(async () => {
-      apply({ type: 'close' })
+      apply({ type: 'close', on: taipeiDate(new Date()) })
       const res = await attempt(() => closeAction(month))
       if (res.ok) undo.offer('這個月結好了', () => attempt(() => undoCloseAction(month, res.prev)))
       else undo.fail()
@@ -154,7 +155,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
       <section className={styles.summary} aria-label="這個月">
         <header className={styles.head}>
           <h1 className={`${styles.month} num`}>{monthLabel(month)}</h1>
-          <p className={styles.status}>{view.closed ? '結好了' : '還沒結'}</p>
+          <p className={styles.status}>{view.closedOn ? `${closedOnLabel(view.closedOn)} 結好了` : '還沒結'}</p>
         </header>
         {stepped ? <StepNav current={step} onSelect={goStep} /> : !view.empty && <Summary view={view} inCard />}
       </section>

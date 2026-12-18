@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatDelta, isWritableMonth, monthLabel, parseAmount, parseMonthParam } from '@/lib/ledger/format'
+import { closedOnLabel, formatAmount, formatDelta, isWritableMonth, monthLabel, parseAmount, parseMonthParam } from '@/lib/ledger/format'
 import { taipeiMonth } from '@/lib/time'
 
 describe('formatAmount', () => {
@@ -63,5 +63,12 @@ describe('parseAmount', () => {
       expect(parseAmount(bad)).toBeNull()
     }
     expect(parseAmount('2000000000')).toBe(2_000_000_000)
+  })
+})
+
+describe('closedOnLabel', () => {
+  it('writes month/day without leading zeros', () => {
+    expect(closedOnLabel('2026-01-05')).toBe('1/5')
+    expect(closedOnLabel('2026-12-18')).toBe('12/18')
   })
 })

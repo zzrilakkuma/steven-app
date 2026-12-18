@@ -3,7 +3,7 @@ import { layoutChart, niceStep, niceTicks } from '@/lib/ledger/chart'
 import { buildTrendView } from '@/lib/ledger/trendView'
 
 const SIZE = { width: 356, height: 196 }
-const points = (nets: [string, number][]) => buildTrendView(nets.map(([month, net]) => ({ month, assets: Math.max(net, 0), liabilities: Math.max(-net, 0), net }))).points
+const points = (nets: [string, number][]) => buildTrendView(nets.map(([month, net]) => ({ month, closedOn: null, assets: Math.max(net, 0), liabilities: Math.max(-net, 0), net }))).points
 
 describe('niceTicks', () => {
   it('uses round values that cover the range', () => {
