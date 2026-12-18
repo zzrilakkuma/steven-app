@@ -43,6 +43,7 @@ Designer: none
 | 2026-12-18 | build | 顯示每個月是哪一天結的帳（頂端「12/18 結好了」、走勢清單每月一行「10/15 結」），台新信貸的查詢網址用台新官網的個人網銀入口：`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、記帳：走勢 | Steven：月初結和月底結差在信用卡扣了沒、信貸還了沒，金額不能直接比；日期用原本就存的 `closed_at`，匯入的舊月份存的是匯入那天，不是真正結帳日 | PM in the conversation（要記結帳日、台新放網銀網址）；unconfirmed（寫法、位置） |
 | 2026-12-18 | feature-change | 找房小報拿掉地區分組，改成一份清單（新的在前），清單上方加排序：最新、租金低、坪數大、離車站近；列上不再寫行政區：`DESIGN_DIRECTION.md` › Concept And Signature（識別點「地區組標題與數量」拿掉）、`EXPERIENCE_MAP.md` › Feature Registry（排序） | PM 原話「把那個分類拿掉…我只要看通通符合我條件的就好…以先後順序幫我列下來，然後可以讓我做一個條件的排列」；現在只看南港車站一帶，地區組幾乎都是 0 | PM in the conversation；unconfirmed（排序的四個選項與寫法、今天與之前是否合併） |
 | 2026-12-18 | feature-change | 找房小報的「今天」與「之前」合成一張清單，頂端只剩「全部／收藏」；每列加標籤寫哪一天找到的（「12/18 找到」），照日期新的在前：`EXPERIENCE_MAP.md` › Feature Registry › 之前（removed）、Screens And States | PM 原話「不用分成兩張了，就合成一張清單…用日期的標籤來分，看是哪一天找到的」 | PM in the conversation；unconfirmed（分頁叫「全部」、標籤寫「M/D 找到」、收藏的留在全部直到下架） |
+| 2026-12-18 | build | 找房位置從離南港車站 1.5 公里放寬到 2 公里：`PRODUCT_BRIEF.md` › Search Criteria › 位置 | 1.5 公里圈內 22,000 以下只有 4 間、符合的 2 間；放到 2 公里多 4 間左右。PM：「好試試看」 | PM in the conversation |
 
 ## Open Questions（待確認）
 

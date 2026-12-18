@@ -71,6 +71,13 @@
       "when": 1797586197154,
       "tag": "0009_ledger_account_lookup_url_original_amount",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797588408304,
+      "tag": "0010_requeue_within_2km",
+      "breakpoints": true
     }
   ]
 }

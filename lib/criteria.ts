@@ -12,10 +12,10 @@ export const WALKUP_FLOOR_MAX = 4
 export const WHOLE_RENT_PER_PING_MIN = 400
 
 /** Steven 在南港上班、女友在汐止上班，兩人都從南港車站出發最方便：只看車站一帶。
- *  1.5 公里的圈包到捷運昆陽、南港展覽館、南港軟體園區三站。
+ *  2 公里的圈包到捷運昆陽、南港展覽館、南港軟體園區三站，和成功路、東湖南邊、汐止國興街一帶。
  *  座標來源：OpenStreetMap Nominatim，2026-12-16。 */
 export const NANGANG_STATION = { name: '南港車站', lat: 25.0529, lng: 121.607 } as const
-export const STATION_RADIUS_M = 1_500
+export const STATION_RADIUS_M = 2_000
 export const NANGANG_SECTION = 11
 /** 圈子會跨到鄰近的區，搜尋時一起抓，位置由距離決定。 */
 export const TAIPEI_SECTIONS = [4, 7, 10, NANGANG_SECTION]
@@ -99,7 +99,7 @@ export function detailStage(item: ListItem, d: ListingDetail): Verdict {
   if (d.lat === null || d.lng === null) {
     // 591 有些刊登的經緯度是 0。南港區的照收，列上標「位置要查」；別區的離車站多半太遠。
     if (item.sectionId !== NANGANG_SECTION) return no('沒有座標')
-  } else if (metersToStation({ lat: d.lat, lng: d.lng }) > STATION_RADIUS_M) return no('離南港車站超過 1.5 公里')
+  } else if (metersToStation({ lat: d.lat, lng: d.lng }) > STATION_RADIUS_M) return no(`離南港車站超過 ${STATION_RADIUS_M / 1000} 公里`)
   if (d.elevator !== 'yes' && !item.tags.includes('有電梯')) {
     const floor = entryFloor(item.floorText)
     if (floor === null) return no('沒有電梯，樓層不明')

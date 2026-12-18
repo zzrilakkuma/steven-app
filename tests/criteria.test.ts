@@ -113,15 +113,16 @@ describe('listStage', () => {
 describe('detailStage', () => {
   const ok = { ok: true }
   const near = atMeters(100)
-  const far = fail('離南港車站超過 1.5 公里')
-  it('離南港車站 1.5 公里內，哪一區都一樣', () => {
-    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(1480)))).toEqual(ok)
-    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(1520)))).toEqual(far)
+  const far = fail('離南港車站超過 2 公里')
+  it('離南港車站 2 公里內，哪一區都一樣', () => {
+    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(1980)))).toEqual(ok)
+    expect(detailStage(item({ sectionId: 27 }), detail(atMeters(2020)))).toEqual(far)
     expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.055, lng: 121.6175 }))).toEqual(ok) // 南港展覽館
-    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0415, lng: 121.614 }))).toEqual(ok) // 往中研院方向，1.5 公里外才擋
-    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0405, lng: 121.6145 }))).toEqual(far)
+    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0405, lng: 121.6145 }))).toEqual(ok) // 往中研院方向 1.6 公里
+    expect(detailStage(item({ sectionId: 11 }), detail({ lat: 25.0345, lng: 121.6165 }))).toEqual(far) // 中研院
     expect(detailStage(item({ sectionId: 27 }), detail({ lat: 25.0674, lng: 121.6607 }))).toEqual(far) // 汐止站
-    expect(detailStage(item({ sectionId: 10 }), detail({ lat: 25.0671, lng: 121.6116 }))).toEqual(far) // 東湖站
+    expect(detailStage(item({ sectionId: 10 }), detail({ lat: 25.0671, lng: 121.6116 }))).toEqual(ok) // 東湖站 1.6 公里
+    expect(detailStage(item({ sectionId: 10 }), detail({ lat: 25.0727, lng: 121.6071 }))).toEqual(far) // 葫洲站 2.2 公里
   })
   it('591 沒給座標：南港區照收，別區不收', () => {
     expect(detailStage(item({ sectionId: 11 }), detail())).toEqual(ok)

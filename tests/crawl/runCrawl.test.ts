@@ -47,7 +47,7 @@ describe('runCrawl', () => {
       expect(r.lat).not.toBeNull()
       expect(r.isRepost).toBe(false)
     }
-    expect((await bySource('22500058')).rejectReason).toBe('離南港車站超過 1.5 公里')
+    expect((await bySource('22500058')).rejectReason).toBe('離南港車站超過 2 公里')
     expect(await bySource('22491973')).toMatchObject({ matched: true, rejectReason: null }) // 沒有租補標記的台北物件
     expect((await bySource('22492742')).rejectReason).toBe('電梯不明，超過 4 樓')
     expect((await bySource('22420140')).rejectReason).toBe('電梯不明，超過 4 樓')
