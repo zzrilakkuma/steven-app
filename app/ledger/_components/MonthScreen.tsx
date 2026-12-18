@@ -12,7 +12,9 @@ import {
   addAction,
   closeAction,
   removeAction,
+  saveAccountDetailsAction,
   saveBalanceAction,
+  undoAccountDetailsAction,
   undoAddAction,
   undoBalanceAction,
   undoCloseAction,
@@ -61,6 +63,12 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
       perform({ type: 'unchanged', accountId }, async () => {
         const res = await attempt(() => unchangedAction(month, accountId)) // 沒變：不出復原小條
         if (!res.ok) undo.fail()
+        return res.ok
+      }),
+    details: (accountId, lookupUrl, originalAmount) =>
+      perform({ type: 'details', accountId, lookupUrl, originalAmount }, async () => {
+        const res = await attempt(() => saveAccountDetailsAction(accountId, lookupUrl, originalAmount))
+        if (res.ok) undo.offer('已改帳戶資料', () => attempt(() => undoAccountDetailsAction(accountId, res.prev)))
         return res.ok
       }),
     remove: (accountId) =>
@@ -115,6 +123,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
                 onToggle={() => toggle(`row-${r.accountId}`)}
                 onCollapse={() => setOpen(null)}
                 ops={ops}
+                loan={g.side === 'liability'}
               />
             ))}
           </ul>

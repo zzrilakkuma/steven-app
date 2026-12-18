@@ -13,12 +13,14 @@ type Props = {
   /** 已經排好的金額文字。 */
   amount: string
   panelRef?: Ref<HTMLDivElement>
+  /** 列的按鈕下面、面板上面的一行（例如貸款的「到銀行查」）；不在按鈕裡面，展不展開都看得到。 */
+  below?: React.ReactNode
   /** 展開的面板內容。 */
   children: React.ReactNode
 }
 
 /** 一列：名稱（最多兩行）、小字、金額；點一下原地展開面板。這個月的帳戶列和固定支出的列共用。 */
-export default function ExpandRow({ panelId, open, onToggle, name, sub, amount, panelRef, children }: Props) {
+export default function ExpandRow({ panelId, open, onToggle, name, sub, amount, panelRef, below, children }: Props) {
   return (
     <li className={styles.row} data-open={open ? '' : undefined}>
       <button
@@ -34,6 +36,7 @@ export default function ExpandRow({ panelId, open, onToggle, name, sub, amount, 
         </span>
         <span className={`${styles.amount} num`}>{amount}</span>
       </button>
+      {below}
 
       <div id={panelId} className={`${expand.expand}`} data-open={open ? '' : undefined} inert={!open}>
         <div className={expand.expandClip}>
