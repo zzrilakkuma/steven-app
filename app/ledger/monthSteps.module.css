@@ -225,7 +225,10 @@
 .noteLink {
   composes: press from '../_ui/controls.module.css';
   position: relative;
+  /* 負的上下外距把內距抵掉，行高不變 */
+  margin-block: calc(var(--md-sys-spacing-sm) * -1);
   padding: var(--md-sys-spacing-sm) var(--md-sys-spacing-2xs);
+  vertical-align: baseline;
   border: 0;
   border-radius: var(--md-sys-shape-corner-small);
   background: transparent;

@@ -26,10 +26,10 @@ function seed(...flags: string[]) {
   execFileSync('npx', ['tsx', path.resolve(__dirname, 'seed-dev.ts'), ...flags], { stdio: 'inherit', env: process.env })
 }
 
-async function shoot(page: Page, name: string) {
+async function shoot(page: Page, name: string, fullPage = false) {
   await page.evaluate(() => document.fonts.ready)
   const file = path.join(OUT_DIR, `${name}.png`)
-  await page.screenshot({ path: file })
+  await page.screenshot({ path: file, fullPage })
   console.log(file)
 }
 
@@ -39,7 +39,7 @@ async function open(page: Page, p: string) {
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important }' })
 }
 
-// 記帳的畫面狀態：這個月（全部沿用上月、一列展開、加一個、改完金額、頁尾、結好了）、走勢（一般、只有一個點、空）、
+// 記帳的畫面狀態：這個月（第 1 步全部沿用上月、一列展開、加一個、改完金額、復原小條疊在步驟列上、頁尾、第 2 步、第 3 步、結好了）、走勢（一般、只有一個點、空）、
 // 過去的月份（結好了、淨值為負、有返回）、固定支出（一般、展開、改金額、不付了、頁尾、空）、還沒有帳戶
 async function ledgerStates(page: Page) {
   seed()
@@ -48,7 +48,7 @@ async function ledgerStates(page: Page) {
   if (!(await page.getByText('甲銀行活存').count())) {
     throw new Error('/ledger 沒有假資料：dev server 沒有接在測試資料庫上（見 .env.example）')
   }
-  await shoot(page, 'ledger_carried')
+  await shoot(page, 'ledger_step_assets')
 
   await page.getByRole('button', { name: /^乙銀行薪轉戶/ }).click()
   await page.waitForTimeout(450) // 展開 300ms
@@ -68,18 +68,35 @@ async function ledgerStates(page: Page) {
   await page.waitForTimeout(450)
   await shoot(page, 'ledger_saved')
   await bank.getByRole('button', { name: /^甲銀行活存/ }).click() // 收起
-  await page.waitForTimeout(5600) // 復原小條 5 秒後收起，不然它會蓋住頁尾
 
-  // 頁尾：最後一列、「結好了」、底部導覽，誰也沒蓋住誰
+  // 復原小條和步驟列同時在：小條在步驟列上面，兩個都點得到
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(450)
+  await shoot(page, 'ledger_undo_over_stepbar')
+  const undoBox = await page.getByRole('status').getByText('已改金額').boundingBox()
+  const barBox = await page.getByRole('button', { name: '下一步：負債' }).boundingBox()
+  if (!undoBox || !barBox || undoBox.y + undoBox.height > barBox.y) throw new Error('復原小條沒有在步驟列上面')
+  await page.waitForTimeout(5600) // 復原小條 5 秒後收起
+
+  // 頁尾：最後一列、步驟列、底部導覽，誰也沒蓋住誰
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await page.waitForTimeout(300)
-  await shoot(page, 'ledger_bottom')
+  await shoot(page, 'ledger_step_assets_bottom')
+
+  // 換步驟只改網址（?step=），不回伺服器
+  await page.getByRole('button', { name: '下一步：負債' }).click()
+  await page.waitForURL(/step=liabilities/)
+  await shoot(page, 'ledger_step_liabilities')
+  await page.getByRole('button', { name: '下一步：看結果' }).click()
+  await page.waitForURL(/step=review/)
+  await shoot(page, 'ledger_step_review')
 
   await page.getByRole('button', { name: '結好了' }).click()
   await page.getByRole('status').getByText('這個月結好了').waitFor()
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(450)
   await shoot(page, 'ledger_closed')
+  await shoot(page, 'ledger_closed_full', true)
 
   // 走勢：十三個月、有空檔、淨值正負都有；點一個月進那個月（左上有返回），再返回走勢
   await open(page, '/ledger/trend')
