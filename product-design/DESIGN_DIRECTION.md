@@ -82,7 +82,7 @@
 | Token system in the target | none（尚無程式碼；技術選 Next.js，token 以 CSS 變數實作） |
 | Naming | `--md-ref-*` / `--md-sys-*` / `--md-comp-*` |
 | Figma naming | no Figma file |
-| Palette source | uiux-director color-check.mjs (approximation), 2026-12-11：`palette --primary #E0A63A --tertiary #7FA36B` |
+| Palette source | uiux-director color-check.mjs (approximation), 2026-12-11：`palette --primary #E0A63A --tertiary #7FA36B`；2026-12-18 加 `--extra liability=#6E8CA6` |
 
 ### Key Colors（關鍵色）
 
@@ -94,6 +94,7 @@
 | neutral | derived（帶蜂蜜色相的暖灰） | 暖色中性色，不用純灰 | confirmed |
 | neutral-variant | derived | | confirmed |
 | error | derived | | confirmed |
+| liability（擴充） | #6E8CA6（灰藍），只用於記帳的負債段落 | 「有的」是暖色、「欠的」是冷色；紅色只留給錯誤，蜂蜜黃底已代表已收藏 | confirmed |
 
 蜂蜜黃本身配白字只有 2.17:1、對淺色面 2.06:1，不能當按鈕色：按鈕與日期章用 primary tone 40 #7D5700（白字 6.49:1），蜂蜜黃系只用在圓點（tone 87 #FFD392）與 primary-container。
 
@@ -120,6 +121,8 @@
 | new / on-new | tertiary-container #C8EEB1 / #102000（13.28:1） | 「新」標籤（今天新出現的物件） | 比較頁 C | confirmed |
 | delisted | inverse-surface #352F28 / inverse-on-surface #F8EFE5（11.63:1）＋文字「已下架」 | 物件已從 591 消失 | 比較頁 C；研究：已下架要明確標示 | confirmed |
 | over-budget | on-surface-variant 文字＋ⓘ 圖示「加起來超過 18,000」 | 租金＋額外費用超過上限的提醒；不用 error 紅 | 比較頁 C；原則 4（安靜） | confirmed |
+| asset-container / on-asset-container | #FFE4C1（primary 92）/ #261900（14.02:1） | 記帳的資產段落：夾子的底色，另標「＋」；裡面的組與金額仍是純白面。只出現在記帳，不和 primary-container（已收藏）同畫面 | `decisions/2026-12-18-month-close-steps.html` | confirmed |
+| liability-container / on-liability-container | #CBE6FF（liability 90）/ #001E2F（13.29:1） | 記帳的負債段落：夾子的底色，另標「－」；和 asset-container 在三種色覺模擬下都分得開（CIEDE2000 25.4–31） | 同上 | confirmed |
 
 ### Typescale（字）
 
@@ -206,6 +209,7 @@
 | 進詳細頁／返回 | continuity | 前進向左滑入，返回向右 | `medium4` / `medium2`, decelerate / accelerate | 淡入淡出 `short4` | unconfirmed |
 | 載入中 | waiting | 300ms 內不顯示；之後顯示與列相同形狀的骨架 | — | 不變 | unconfirmed |
 | 新物件出現 | — | nothing：資料是開 app 時就有的，不做進場動畫 | — | — | confirmed |
+| 記帳月結換步驟（資產 → 負債 → 看結果） | — | nothing：換步驟算導覽，直接換、回到頁首；步驟列與底部按鈕只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）

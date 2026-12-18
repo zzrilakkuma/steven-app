@@ -1,0 +1,19 @@
+# Screen History（畫面歷史）
+
+<!--
+Written by uiux-director's scripts/screen-history.mjs: one row per screenshot kept after a screen changed. Rows are appended and never rewritten.
+- Screen, State, and Feature are named as EXPERIENCE_MAP.md names them; `default` is the state a screen opens in.
+- Change says what a viewer sees on this screenshot that differs from the one before it. Why it changed is in DECISION_LOG.md, in the entry of the same date and mode that names this screen.
+- Mode `baseline` is a screen as it was before its first recorded change; `rebuilt` is a screenshot made later from an old commit.
+- Commit is the project's commit when the screenshot was taken; a `+` after it means the change itself was not committed yet.
+- File is relative to this folder. This file is not read before UI work (uiux-director/references/screen-history.md › Reading The History).
+-->
+
+## Snapshots（畫面紀錄）
+
+| Date（日期） | Screen（畫面） | State（狀態） | Feature（功能） | Mode（模式） | Change（看得出來的改變） | Size（尺寸） | Commit | File（檔案） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | 記帳：這個月 | default | 記帳：月結 | baseline | 改動前的樣子：三行總額在上，所有組一頁到底 | 390×844 | d87d954+ | ledger-month/2026-12-18-1.png |
+| 2026-12-18 | 記帳：這個月 | default | 記帳：月結 | build | 月份下面多了三格步驟列，這一步只看資產，放在暖色的一夾裡，底部固定「下一步：負債」 | 390×844 | d87d954+ | ledger-month/2026-12-18-2.png |
+| 2026-12-18 | 記帳：這個月 | 結好了 | 記帳：月結 | baseline | 改動前的樣子：結好了之後與還沒結同一個排法 | 390×844 | d87d954+ | ledger-month/2026-12-18-3.png |
+| 2026-12-18 | 記帳：這個月 | 結好了 | 記帳：月結 | build | 頂端三行變成資產 − 負債 = 淨值的算式，下面資產與負債各一夾 | 390×844 | d87d954+ | ledger-month/2026-12-18-4.png |

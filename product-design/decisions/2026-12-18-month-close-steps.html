@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月結分步驟：參考圖（2026-12-18）</title>
+<link rel="stylesheet" href="../../app/tokens.css">
+<style>
+  /* 這一頁是參考圖，不是產品程式。畫面裡的值都引用 app/tokens.css；
+     下面四個顏色角色 2026-12-18 已核准，正式的值在 app/tokens.css；這一頁留著自己的一份，圖才不會跟著日後的改動變。 */
+  :root {
+    --md-sys-color-asset-container: #ffe4c1;        /* primary 92 */
+    --md-sys-color-on-asset-container: #261900;     /* primary 10 */
+    --md-sys-color-liability-container: #cbe6ff;    /* liability 90（key #6E8CA6） */
+    --md-sys-color-on-liability-container: #001e2f; /* liability 10 */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--md-sys-typescale-plain-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-surface-container);
+    padding: var(--md-sys-spacing-2xl);
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ── 看板本身 ── */
+  .board-head { max-width: 960px; margin-bottom: var(--md-sys-spacing-2xl); }
+  .board-head h1 { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 600; }
+  .board-head p, .notes li, .notes p { font-size: var(--md-sys-typescale-title-medium-size); line-height: 1.7; margin-top: var(--md-sys-spacing-xs); }
+  .status { color: var(--md-sys-color-on-surface-variant); }
+  .option { margin-top: var(--md-sys-spacing-2xl); padding-top: var(--md-sys-spacing-xl); border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .option > h2 { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 600; }
+  .tag { display: inline-block; vertical-align: middle; margin-inline-start: var(--md-sys-spacing-xs); padding: var(--md-sys-spacing-2xs) var(--md-sys-spacing-xs); border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: 600; }
+  .notes { max-width: 960px; }
+  .notes ul { padding-inline-start: 1.2em; }
+  .notes b { font-weight: 600; }
+  .frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--md-sys-spacing-2xl); margin-top: var(--md-sys-spacing-xl); }
+  figure { width: 390px; }
+  figcaption { margin-bottom: var(--md-sys-spacing-xs); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  figcaption small { display: block; font-weight: 400; font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); }
+
+  /* ── 手機畫面 ── */
+  .phone {
+    position: relative; width: 390px; height: 844px; overflow: hidden;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface);
+    background-image:
+      radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px)),
+      radial-gradient(circle, var(--md-comp-dot-color) var(--md-comp-dot-radius), transparent calc(var(--md-comp-dot-radius) + 1px));
+    background-size: var(--md-comp-dot-spacing) var(--md-comp-dot-spacing);
+    background-position: 0 0, calc(var(--md-comp-dot-spacing) / 2) calc(var(--md-comp-dot-spacing) / 2);
+  }
+  .phone.long { height: auto; }
+  .screen { display: flex; flex-direction: column; gap: var(--md-comp-group-gap); padding: var(--md-sys-spacing-md); padding-bottom: calc(var(--md-comp-bottom-nav-height) + var(--md-comp-touch-target) + var(--md-sys-spacing-2xl)); }
+  .phone.long .screen { padding-bottom: calc(var(--md-comp-bottom-nav-height) + var(--md-sys-spacing-xl)); }
+
+  .tabs { display: flex; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface); overflow: hidden; }
+  .tabs span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: var(--md-comp-touch-target); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); }
+  .tabs span + span { border-inline-start: 1px solid var(--md-sys-color-outline-variant); }
+  .tabs .on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 600; }
+
+  .card { background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); overflow: hidden; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal); }
+  .month { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 600; }
+  .state { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); }
+
+  /* 步驟列：1 資產 → 2 負債 → 3 看結果 */
+  .steps { display: flex; list-style: none; border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .steps li { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--md-sys-spacing-xs); min-height: var(--md-comp-touch-target); color: var(--md-sys-color-on-surface-variant); }
+  .steps li + li { border-inline-start: 1px solid var(--md-sys-color-outline-variant); }
+  .steps .n { display: inline-flex; align-items: center; justify-content: center; width: var(--md-comp-check-size); height: var(--md-comp-check-size); border-radius: var(--md-sys-shape-corner-full); border: var(--md-comp-check-border-width) solid currentColor; font-size: var(--md-sys-typescale-label-medium-size); line-height: 1; font-weight: 600; }
+  .steps .cur { color: var(--md-sys-color-on-surface); font-weight: 600; }
+  .steps .cur .n { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .steps .done { color: var(--md-sys-color-on-surface); }
+  .steps .done .n { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+  .tick { width: var(--md-comp-icon-size-small); height: var(--md-comp-icon-size-small); fill: none; stroke: currentColor; stroke-width: var(--md-comp-check-stroke-width); stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 段落：資產是暖色的一夾，負債是冷色的一夾；裡面的組與列仍是純白面 */
+  .side { border-radius: var(--md-sys-shape-corner-medium); padding: var(--md-sys-spacing-xs); display: flex; flex-direction: column; gap: var(--md-sys-spacing-xs); }
+  .side.asset { background: var(--md-sys-color-asset-container); color: var(--md-sys-color-on-asset-container); }
+  .side.liability { background: var(--md-sys-color-liability-container); color: var(--md-sys-color-on-liability-container); }
+  .sideHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--md-sys-spacing-xs); align-items: center; padding: var(--md-sys-spacing-2xs) var(--md-sys-spacing-2xs) 0; }
+  .sign { display: inline-flex; align-items: center; justify-content: center; width: var(--md-comp-check-size); height: var(--md-comp-check-size); border-radius: var(--md-sys-shape-corner-full); border: var(--md-comp-check-border-width) solid currentColor; font-size: var(--md-sys-typescale-title-medium-size); line-height: 1; font-weight: 600; }
+  .sideName { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  .sideTotal { text-align: end; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  .sideSub { grid-column: 2 / -1; display: flex; justify-content: space-between; gap: var(--md-sys-spacing-xs); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); padding-bottom: var(--md-sys-spacing-2xs); }
+  .side .card { border-radius: var(--md-sys-shape-corner-small); border-color: transparent; color: var(--md-sys-color-on-surface); }
+
+  .groupHead { display: flex; align-items: baseline; justify-content: space-between; padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  .groupHead span { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); font-weight: 400; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--md-sys-spacing-sm); min-height: var(--md-comp-touch-target); padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal); border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .row .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .row .sub { display: block; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  .row .amount { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; white-space: nowrap; }
+  .addRow { border-top: 1px solid var(--md-sys-color-outline-variant); min-height: var(--md-comp-touch-target); display: flex; align-items: center; padding-inline: var(--md-comp-group-padding-horizontal); color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; }
+  .emptyGroup .groupHead { color: var(--md-sys-color-on-surface-variant); }
+
+  /* 看結果：資產 − 負債 = 淨值 */
+  .sum { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sumLine { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: var(--md-sys-spacing-xs); padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal); }
+  .sumLine.asset { background: var(--md-sys-color-asset-container); color: var(--md-sys-color-on-asset-container); }
+  .sumLine.liability { background: var(--md-sys-color-liability-container); color: var(--md-sys-color-on-liability-container); }
+  .sumLine .label { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  .sumLine .value { text-align: end; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+  .sumLine .delta { grid-column: 2 / -1; text-align: end; font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  .sumLine.net { border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .sumLine.net .value { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); }
+  .sumLine.net .delta { color: var(--md-sys-color-on-surface-variant); }
+  .note { padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal); line-height: 24px; color: var(--md-sys-color-on-surface-variant); }
+  .note b { color: var(--md-sys-color-primary); font-weight: 600; }
+
+  /* 底部：步驟的上一步／下一步，在底部導覽上面 */
+  .bar { position: absolute; left: 0; right: 0; bottom: var(--md-comp-bottom-nav-height); display: flex; align-items: center; gap: var(--md-sys-spacing-xs); padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-md); background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .btn { flex: 1; display: flex; align-items: center; justify-content: center; min-height: var(--md-comp-touch-target); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; }
+  .btn.text { flex: none; background: transparent; color: var(--md-sys-color-primary); padding-inline: var(--md-sys-spacing-sm); }
+  .btn.inline { flex: none; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: var(--md-comp-bottom-nav-height); display: flex; background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .nav span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--md-sys-spacing-2xs); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  .nav .on { color: var(--md-sys-color-primary); font-weight: 600; }
+  .nav svg { width: var(--md-comp-icon-size); height: var(--md-comp-icon-size); fill: none; stroke: currentColor; stroke-width: var(--md-comp-icon-stroke-width); stroke-linecap: round; stroke-linejoin: round; }
+
+  /* B：一頁到底，收起來的段落只剩一行 */
+  .fold { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--md-sys-spacing-xs); align-items: center; min-height: var(--md-comp-touch-target); padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-sm); border-radius: var(--md-sys-shape-corner-medium); }
+  .fold.asset { background: var(--md-sys-color-asset-container); color: var(--md-sys-color-on-asset-container); }
+  .fold.liability { background: var(--md-sys-color-liability-container); color: var(--md-sys-color-on-liability-container); }
+  .fold.plain { background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); }
+  .fold .sideSub { padding-bottom: 0; }
+</style>
+</head>
+<body>
+
+<header class="board-head">
+  <h1>月結分步驟：兩種做法的參考圖</h1>
+  <p class="status">狀態：已選 A「一步一頁」，並同意新增資產、負債兩組顏色（Steven，2026-12-18）。畫面用產品現有的樣式與假資料畫成，390 寬；還不是做好的畫面。</p>
+  <p><b>建議選 A「一步一頁」。</b>每一步只看一邊，「下一步」固定在拇指旁邊，15 個資產帳戶不用捲到頁尾才能往下走；最後一步先把資產、負債、淨值排成一道算式給你看，再按「結好了」。結好之後回到一頁到底的樣子，資產和負債各是一夾。</p>
+</header>
+
+<section class="notes">
+  <p><b>兩種做法共用的三件事</b></p>
+  <ul>
+    <li><b>資產是暖色的一夾，負債是冷色的一夾。</b>夾子有顏色，裡面的組與金額仍在純白面上（原則 2）。除了顏色，資產標「＋」、負債標「－」，不看顏色也分得出來。</li>
+    <li><b>這需要新增兩組顏色</b>（資產、負債各一個底色和字色）。現有的蜂蜜黃底已經代表「已收藏／已選」，紅色只給錯誤用，所以不能借用。對比：深字在暖色底 14.0:1、在冷色底 13.3:1。</li>
+    <li><b>規則不變</b>：還標著「沿用上月」的帳戶不擋你往下一步，也不擋「結好了」；改金額、沒變、這個月沒有了、加一個，都跟現在一樣。</li>
+  </ul>
+</section>
+
+<!-- ═════════ A ═════════ -->
+<section class="option">
+  <h2>A　一步一頁<span class="tag">建議</span></h2>
+  <div class="notes">
+    <ul>
+      <li><b>使用者：</b>打開記帳先看到第 1 步「資產」；按「下一步」到負債，再到「看結果」，按「結好了」。從找房小報進來仍是 1 步，沒有超過次要功能的 3 步上限。</li>
+      <li><b>開發：</b>只改「記帳：這個月」這一個畫面。沿用現有的組、列、展開面板、復原小條；新的是步驟列、段落夾、底部的上一步／下一步。目前在第幾步記在網址上，不動資料與存檔邏輯。</li>
+      <li><b>原則：</b>原則 2（數字在純白面）、原則 3（結好了仍附復原）。動效照「原地、不飛來飛去」：換步驟不做滑動。</li>
+    </ul>
+  </div>
+  <div class="frames">
+
+    <figure id="a1">
+      <figcaption>A-1　第 1 步：資產<small>還沒結，剛改完一個帳戶</small></figcaption>
+      <div class="phone">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">還沒結</span></div>
+            <ol class="steps">
+              <li class="cur"><span class="n">1</span>資產</li>
+              <li><span class="n">2</span>負債</li>
+              <li><span class="n">3</span>看結果</li>
+            </ol>
+          </div>
+          <div class="side asset">
+            <div class="sideHead">
+              <span class="sign">＋</span><span class="sideName">資產</span><span class="sideTotal num">640,630</span>
+              <span class="sideSub"><span>10 個帳戶・9 個沿用上月</span><span class="num">比上次 +5,100</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">現金<span class="num">201,750</span></div>
+              <div class="row"><span><span class="name">錢包</span><span class="sub">沿用上月</span></span><span class="amount num">3,200</span></div>
+              <div class="row"><span><span class="name">甲銀行活存</span></span><span class="amount num">131,500</span></div>
+              <div class="row"><span><span class="name">乙銀行薪轉戶</span><span class="sub">沿用上月</span></span><span class="amount num">58,900</span></div>
+              <div class="row"><span><span class="name">零用金</span><span class="sub">沿用上月</span></span><span class="amount num">0</span></div>
+              <div class="row"><span><span class="name">丙銀行外幣綜合存款帳戶（美元與日圓合併計算，不含定存）</span><span class="sub">沿用上月</span></span><span class="amount num">8,150</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">投資<span class="num">382,500</span></div>
+              <div class="row"><span><span class="name">乙證券帳戶</span><span class="sub">沿用上月</span></span><span class="amount num">214,000</span></div>
+              <div class="row"><span><span class="name">退休基金</span><span class="sub">沿用上月</span></span><span class="amount num">168,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+          </div>
+        </div>
+        <div class="bar"><span class="btn">下一步：負債</span></div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+
+    <figure id="a2">
+      <figcaption>A-2　第 2 步：負債<small>資產那一步打勾，可以點回去</small></figcaption>
+      <div class="phone">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">還沒結</span></div>
+            <ol class="steps">
+              <li class="done"><span class="n"><svg class="tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>資產</li>
+              <li class="cur"><span class="n">2</span>負債</li>
+              <li><span class="n">3</span>看結果</li>
+            </ol>
+          </div>
+          <div class="side liability">
+            <div class="sideHead">
+              <span class="sign">－</span><span class="sideName">負債</span><span class="sideTotal num">880,800</span>
+              <span class="sideSub"><span>4 筆・1 筆沿用上月</span><span class="num">比上次 −17,800</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">貸款<span class="num">784,500</span></div>
+              <div class="row"><span><span class="name">甲信貸（原貸 600,000）</span></span><span class="amount num">372,000</span></div>
+              <div class="row"><span><span class="name">乙信貸</span></span><span class="amount num">412,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">分期<span class="num">16,300</span></div>
+              <div class="row"><span><span class="name">手機分期</span><span class="sub">還剩 7 期</span></span><span class="amount num">16,300</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">借款<span class="num">80,000</span></div>
+              <div class="row"><span><span class="name">跟家人借</span><span class="sub">沿用上月</span></span><span class="amount num">80,000</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card emptyGroup">
+              <div class="groupHead">其他<span class="num">0</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+          </div>
+        </div>
+        <div class="bar"><span class="btn text">上一步</span><span class="btn">下一步：看結果</span></div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+
+    <figure id="a3">
+      <figcaption>A-3　第 3 步：看結果<small>資產 − 負債 = 淨值，再按結好了</small></figcaption>
+      <div class="phone">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">還沒結</span></div>
+            <ol class="steps">
+              <li class="done"><span class="n"><svg class="tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>資產</li>
+              <li class="done"><span class="n"><svg class="tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>負債</li>
+              <li class="cur"><span class="n">3</span>看結果</li>
+            </ol>
+          </div>
+          <div class="card">
+            <div class="sum">
+              <div class="sumLine asset"><span class="sign">＋</span><span class="label">資產</span><span class="value num">640,630</span><span class="delta num">比上次 +5,100</span></div>
+              <div class="sumLine liability"><span class="sign">－</span><span class="label">負債</span><span class="value num">880,800</span><span class="delta num">比上次 −17,800</span></div>
+              <div class="sumLine net"><span class="sign">＝</span><span class="label">淨值</span><span class="value num">−240,170</span><span class="delta num">比上次 +22,900</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <p class="note">還有 10 個帳戶沿用上月的金額，會照沿用的算。要改的話回 <b>資產</b> 或 <b>負債</b>。</p>
+          </div>
+        </div>
+        <div class="bar"><span class="btn text">上一步</span><span class="btn">結好了</span></div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+
+    <figure id="a4">
+      <figcaption>A-4　結好了之後（整頁）<small>沒有步驟，一頁到底；過去的月份也是這個樣子</small></figcaption>
+      <div class="phone long">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">結好了</span></div>
+            <div class="sum">
+              <div class="sumLine asset"><span class="sign">＋</span><span class="label">資產</span><span class="value num">640,630</span><span class="delta num">比上次 +5,100</span></div>
+              <div class="sumLine liability"><span class="sign">－</span><span class="label">負債</span><span class="value num">880,800</span><span class="delta num">比上次 −17,800</span></div>
+              <div class="sumLine net"><span class="sign">＝</span><span class="label">淨值</span><span class="value num">−240,170</span><span class="delta num">比上次 +22,900</span></div>
+            </div>
+          </div>
+          <div class="side asset">
+            <div class="sideHead">
+              <span class="sign">＋</span><span class="sideName">資產</span><span class="sideTotal num">640,630</span>
+              <span class="sideSub"><span>10 個帳戶</span><span class="num">比上次 +5,100</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">現金<span class="num">201,750</span></div>
+              <div class="row"><span><span class="name">錢包</span></span><span class="amount num">3,200</span></div>
+              <div class="row"><span><span class="name">甲銀行活存</span></span><span class="amount num">131,500</span></div>
+              <div class="row"><span><span class="name">乙銀行薪轉戶</span></span><span class="amount num">58,900</span></div>
+              <div class="row"><span><span class="name">零用金</span></span><span class="amount num">0</span></div>
+              <div class="row"><span><span class="name">丙銀行外幣綜合存款帳戶（美元與日圓合併計算，不含定存）</span></span><span class="amount num">8,150</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">投資<span class="num">382,500</span></div>
+              <div class="row"><span><span class="name">乙證券帳戶</span></span><span class="amount num">214,000</span></div>
+              <div class="row"><span><span class="name">退休基金</span></span><span class="amount num">168,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">應收帳款<span class="num">20,000</span></div>
+              <div class="row"><span><span class="name">借朋友</span></span><span class="amount num">20,000</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">加密貨幣<span class="num">35,780</span></div>
+              <div class="row"><span><span class="name">錢包乙</span></span><span class="amount num">35,780</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">其他<span class="num">600</span></div>
+              <div class="row"><span><span class="name">預付交通卡</span></span><span class="amount num">600</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+          </div>
+          <div class="side liability">
+            <div class="sideHead">
+              <span class="sign">－</span><span class="sideName">負債</span><span class="sideTotal num">880,800</span>
+              <span class="sideSub"><span>4 筆</span><span class="num">比上次 −17,800</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">貸款<span class="num">784,500</span></div>
+              <div class="row"><span><span class="name">甲信貸（原貸 600,000）</span></span><span class="amount num">372,000</span></div>
+              <div class="row"><span><span class="name">乙信貸</span></span><span class="amount num">412,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">分期<span class="num">16,300</span></div>
+              <div class="row"><span><span class="name">手機分期</span><span class="sub">還剩 7 期</span></span><span class="amount num">16,300</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">借款<span class="num">80,000</span></div>
+              <div class="row"><span><span class="name">跟家人借</span></span><span class="amount num">80,000</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card emptyGroup">
+              <div class="groupHead">其他<span class="num">0</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═════════ B ═════════ -->
+<section class="option">
+  <h2>B　一頁到底，一段一段打開</h2>
+  <div class="notes">
+    <ul>
+      <li><b>使用者：</b>三段疊在同一頁，只有正在做的那段打開，做完收成一行並打勾。隨時看得到三段的總額，但資產那段有 10 幾列，要捲到段尾才按得到「資產看完了」。</li>
+      <li><b>開發：</b>同樣只改這一個畫面，沿用現有的原地展開；列的展開在段落的展開裡面，兩層展開。</li>
+      <li><b>怎麼選：</b>如果你月結時常常要在資產和負債之間來回對照 → 選 B，三段的數字一直都在。</li>
+    </ul>
+  </div>
+  <div class="frames">
+
+    <figure id="b1">
+      <figcaption>B-1　正在做資產（整頁）<small>負債與看結果收成一行</small></figcaption>
+      <div class="phone long">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">還沒結・第 1 步，共 3 步</span></div>
+          </div>
+          <div class="side asset">
+            <div class="sideHead">
+              <span class="sign">＋</span><span class="sideName">資產</span><span class="sideTotal num">640,630</span>
+              <span class="sideSub"><span>10 個帳戶・9 個沿用上月</span><span class="num">比上次 +5,100</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">現金<span class="num">201,750</span></div>
+              <div class="row"><span><span class="name">錢包</span><span class="sub">沿用上月</span></span><span class="amount num">3,200</span></div>
+              <div class="row"><span><span class="name">甲銀行活存</span></span><span class="amount num">131,500</span></div>
+              <div class="row"><span><span class="name">乙銀行薪轉戶</span><span class="sub">沿用上月</span></span><span class="amount num">58,900</span></div>
+              <div class="row"><span><span class="name">零用金</span><span class="sub">沿用上月</span></span><span class="amount num">0</span></div>
+              <div class="row"><span><span class="name">丙銀行外幣綜合存款帳戶（美元與日圓合併計算，不含定存）</span><span class="sub">沿用上月</span></span><span class="amount num">8,150</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">投資<span class="num">382,500</span></div>
+              <div class="row"><span><span class="name">乙證券帳戶</span><span class="sub">沿用上月</span></span><span class="amount num">214,000</span></div>
+              <div class="row"><span><span class="name">退休基金</span><span class="sub">沿用上月</span></span><span class="amount num">168,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">應收帳款<span class="num">20,000</span></div>
+              <div class="row"><span><span class="name">借朋友</span><span class="sub">沿用上月</span></span><span class="amount num">20,000</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">加密貨幣<span class="num">35,780</span></div>
+              <div class="row"><span><span class="name">錢包乙</span><span class="sub">沿用上月</span></span><span class="amount num">35,780</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">其他<span class="num">600</span></div>
+              <div class="row"><span><span class="name">預付交通卡</span><span class="sub">沿用上月</span></span><span class="amount num">600</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <span class="btn">資產看完了，下一步</span>
+          </div>
+          <div class="fold liability">
+            <span class="sign">－</span><span class="sideName">負債</span><span class="sideTotal num">898,600</span>
+            <span class="sideSub"><span>第 2 步・4 筆都沿用上月</span><span class="num">比上次 0</span></span>
+          </div>
+          <div class="fold plain">
+            <span class="sign">＝</span><span class="sideName">看結果</span><span></span>
+            <span class="sideSub"><span>第 3 步・資產和負債看完再結</span></span>
+          </div>
+        </div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+
+    <figure id="b2">
+      <figcaption>B-2　資產做完，正在做負債（整頁）<small>資產收成一行並打勾</small></figcaption>
+      <div class="phone long">
+        <div class="screen">
+          <div class="tabs"><span class="on">這個月</span><span>走勢</span><span>固定支出</span></div>
+          <div class="card">
+            <div class="head"><span class="month num">2026/12</span><span class="state">還沒結・第 2 步，共 3 步</span></div>
+          </div>
+          <div class="fold asset">
+            <span class="sign"><svg class="tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="sideName">資產</span><span class="sideTotal num">640,630</span>
+            <span class="sideSub"><span>看完了・點一下再打開</span><span class="num">比上次 +5,100</span></span>
+          </div>
+          <div class="side liability">
+            <div class="sideHead">
+              <span class="sign">－</span><span class="sideName">負債</span><span class="sideTotal num">880,800</span>
+              <span class="sideSub"><span>4 筆・1 筆沿用上月</span><span class="num">比上次 −17,800</span></span>
+            </div>
+            <div class="card">
+              <div class="groupHead">貸款<span class="num">784,500</span></div>
+              <div class="row"><span><span class="name">甲信貸（原貸 600,000）</span></span><span class="amount num">372,000</span></div>
+              <div class="row"><span><span class="name">乙信貸</span></span><span class="amount num">412,500</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">分期<span class="num">16,300</span></div>
+              <div class="row"><span><span class="name">手機分期</span><span class="sub">還剩 7 期</span></span><span class="amount num">16,300</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card">
+              <div class="groupHead">借款<span class="num">80,000</span></div>
+              <div class="row"><span><span class="name">跟家人借</span><span class="sub">沿用上月</span></span><span class="amount num">80,000</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <div class="card emptyGroup">
+              <div class="groupHead">其他<span class="num">0</span></div>
+              <div class="addRow">加一個</div>
+            </div>
+            <span class="btn">負債看完了，下一步</span>
+          </div>
+          <div class="fold plain">
+            <span class="sign">＝</span><span class="sideName">看結果</span><span></span>
+            <span class="sideSub"><span>第 3 步・資產和負債看完再結</span></span>
+          </div>
+        </div>
+        <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>找房</span><span class="on"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>記帳</span></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="option notes">
+  <p><b>來源與限制</b></p>
+  <ul>
+    <li>這次沒有去看其他產品怎麼做分步驟結算，兩種做法是從產品現有的樣式與原則推出來的。</li>
+    <li>帳戶名稱與金額是測試用的假資料（`scripts/seed-dev.ts`），不是真實帳戶。</li>
+    <li>顏色數值由 uiux-director color-check.mjs 算出（近似值）；負債的冷色以 #6E8CA6 為基準色，2026-12-18 由 Steven 同意，已寫進 `DESIGN_DIRECTION.md` › Extension Roles。</li>
+    <li>圖是靜態的：換步驟、打勾的動效還沒做，做的時候照設計方向的動效（原地、不回彈、離場較短）。</li>
+  </ul>
+</section>
+
+</body>
+</html>

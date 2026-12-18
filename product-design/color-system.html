@@ -139,6 +139,10 @@
     --md-sys-color-scrim: #000000;
     --md-sys-color-shadow: #000000;
     --md-sys-color-dot: #ffd392;
+    --md-sys-color-asset-container: #ffe4c1;
+    --md-sys-color-on-asset-container: #261900;
+    --md-sys-color-liability-container: #cbe6ff;
+    --md-sys-color-on-liability-container: #001e2f;
   }
   .preview-label { margin: 0 0 6px; color: var(--page-muted); font-size: 13px; font-weight: 600; }
   .demo {
@@ -172,6 +176,14 @@
   .demo-input { margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); font-size: 14px; }
   .demo-actions { display: flex; gap: 8px; }
   .demo-button { flex: 1; padding: 10px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .ledger-demo { margin-top: 16px; background-color: var(--md-sys-color-surface-container-lowest); }
+  .seg { margin-bottom: 12px; padding: 12px; border-radius: 12px; }
+  .seg--asset { background: var(--md-sys-color-asset-container); color: var(--md-sys-color-on-asset-container); }
+  .seg--liability { background: var(--md-sys-color-liability-container); color: var(--md-sys-color-on-liability-container); }
+  .seg-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  .seg-card { padding: 8px 12px; border-radius: 8px; background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
+  .seg-card .demo-row { padding: 6px 0; }
+  .seg-note { margin: 8px 0 0; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
   .demo-button--tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 
   @media (max-width: 599px) {
@@ -193,7 +205,7 @@
       <dt>依據</dt><dd>DESIGN_DIRECTION.md（2026-12-11 確認的方向 C「今天的小報」）</dd>
       <dt>色階來源</dt><dd>uiux-director color-check.mjs（以 CIELAB LCh 近似 HCT：tone 精確，色相與彩度可能和 Material Theme Builder 略有差異）</dd>
       <dt>深色模式</dt><dd>不使用（PM 決定：白底黃圓點是 app 的個性，深色之後再說）</dd>
-      <dt>產生日期</dt><dd>2026-12-11</dd>
+      <dt>產生日期</dt><dd>2026-12-18（新增記帳用的資產／負債延伸色，PM Steven 2026-12-18 核准）</dd>
     </dl>
     <p class="notice">蜂蜜黃 #e0a63a 不能當操作色，按鈕與日期章用 primary tone 40 #7d5700。</p>
   </header>
@@ -227,6 +239,15 @@
           <p>放在白上 1.4:1，純裝飾，沒有任何文字或數字依賴它。</p>
         </div>
       </div>
+      <div class="panel key">
+        <span class="key-swatch key-swatch--pair"><span style="background: #6e8ca6"></span><span style="background: #cbe6ff"></span></span>
+        <div>
+          <h3>liability 負債色 <code>#6e8ca6</code>（冷灰藍）</h3>
+          <p>來源：2026-12-18 PM 核准。「有的」是暖色、「欠的」是冷色；紅色只留給錯誤，蜂蜜黃底已代表已收藏／已選，所以負債不用紅也不用黃。只用在記帳頁的負債段落，用 liability-container <code>#cbe6ff</code>（tone 90）加 <code>#001e2f</code>（tone 10）文字。</p>
+          <p class="muted">色相 256.7° · 彩度 17.6</p>
+          <p>資產段落沒有新的主色：asset-container <code>#ffe4c1</code> 取 primary 色階的 tone 92，文字用 primary tone 10 <code>#261900</code>。非顏色線索：資產標「＋」、負債標「－」。</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -235,8 +256,8 @@
     <p class="section-note">每個顏色從黑（0）到白（100）的明度階。tone 就是人眼感受到的亮度，兩個顏色差 40 左右約 3:1、差 50 左右約 4.5:1，實際數字看下方的對比表。</p>
     <div class="panel tones-wrap">
       <div class="palette">
-        <p class="palette-name">primary（主色）<span class="palette-meta">色相 79.4° · 彩度 62.3 · 來源 #e0a63a</span></p>
-        <ol class="tones">
+        <p class="palette-name">primary（主色）<span class="palette-meta">色相 79.4° · 彩度 62.3 · 來源 #e0a63a · tone 92 #ffe4c1 是記帳頁的 asset-container</span></p>
+        <ol class="tones" style="grid-template-columns: repeat(14, minmax(56px, 1fr))">
           <li class="tone" style="background: #000000; color: #ffffff"><span class="tone-num">0</span><span class="tone-hex">#000000</span></li>
           <li class="tone" style="background: #261900; color: #ffffff"><span class="tone-num">10</span><span class="tone-hex">#261900</span></li>
           <li class="tone" style="background: #422d00; color: #ffffff"><span class="tone-num">20</span><span class="tone-hex">#422d00</span></li>
@@ -247,6 +268,7 @@
           <li class="tone" style="background: #daa135; color: #1d1d1b"><span class="tone-num">70</span><span class="tone-hex">#daa135</span></li>
           <li class="tone" style="background: #f9bc50; color: #1d1d1b"><span class="tone-num">80</span><span class="tone-hex">#f9bc50</span></li>
           <li class="tone" style="background: #ffddaf; color: #1d1d1b"><span class="tone-num">90</span><span class="tone-hex">#ffddaf</span></li>
+          <li class="tone" style="background: #ffe4c1; color: #1d1d1b"><span class="tone-num">92</span><span class="tone-hex">#ffe4c1</span></li>
           <li class="tone" style="background: #ffeed9; color: #1d1d1b"><span class="tone-num">95</span><span class="tone-hex">#ffeed9</span></li>
           <li class="tone" style="background: #fffcf8; color: #1d1d1b"><span class="tone-num">99</span><span class="tone-hex">#fffcf8</span></li>
           <li class="tone" style="background: #ffffff; color: #1d1d1b"><span class="tone-num">100</span><span class="tone-hex">#ffffff</span></li>
@@ -361,6 +383,24 @@
           <li class="tone" style="background: #ffffff; color: #1d1d1b"><span class="tone-num">100</span><span class="tone-hex">#ffffff</span></li>
         </ol>
       </div>
+      <div class="palette">
+        <p class="palette-name">liability（負債，延伸色）<span class="palette-meta">色相 256.7° · 彩度 17.6 · 來源 #6e8ca6 · tone 90 是 liability-container</span></p>
+        <ol class="tones">
+          <li class="tone" style="background: #000000; color: #ffffff"><span class="tone-num">0</span><span class="tone-hex">#000000</span></li>
+          <li class="tone" style="background: #001e2f; color: #ffffff"><span class="tone-num">10</span><span class="tone-hex">#001e2f</span></li>
+          <li class="tone" style="background: #103349; color: #ffffff"><span class="tone-num">20</span><span class="tone-hex">#103349</span></li>
+          <li class="tone" style="background: #2b4a61; color: #ffffff"><span class="tone-num">30</span><span class="tone-hex">#2b4a61</span></li>
+          <li class="tone" style="background: #43627a; color: #ffffff"><span class="tone-num">40</span><span class="tone-hex">#43627a</span></li>
+          <li class="tone" style="background: #5c7a94; color: #ffffff"><span class="tone-num">50</span><span class="tone-hex">#5c7a94</span></li>
+          <li class="tone" style="background: #7694ae; color: #1d1d1b"><span class="tone-num">60</span><span class="tone-hex">#7694ae</span></li>
+          <li class="tone" style="background: #90afca; color: #1d1d1b"><span class="tone-num">70</span><span class="tone-hex">#90afca</span></li>
+          <li class="tone" style="background: #accae6; color: #1d1d1b"><span class="tone-num">80</span><span class="tone-hex">#accae6</span></li>
+          <li class="tone" style="background: #cbe6ff; color: #1d1d1b"><span class="tone-num">90</span><span class="tone-hex">#cbe6ff</span></li>
+          <li class="tone" style="background: #e5f2ff; color: #1d1d1b"><span class="tone-num">95</span><span class="tone-hex">#e5f2ff</span></li>
+          <li class="tone" style="background: #fafcff; color: #1d1d1b"><span class="tone-num">99</span><span class="tone-hex">#fafcff</span></li>
+          <li class="tone" style="background: #ffffff; color: #1d1d1b"><span class="tone-num">100</span><span class="tone-hex">#ffffff</span></li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -393,6 +433,10 @@
           <tr><td><code>delisted（inverse-surface）</code></td><td><span class="role-swatch" style="background: #352f28"></span><code>#352f28</code></td><td>「已下架」標籤的底色，加文字「已下架」；復原小條也用它</td></tr>
           <tr><td><code>on-delisted（inverse-on-surface）</code></td><td><span class="role-swatch" style="background: #f8efe5"></span><code>#f8efe5</code></td><td>「已下架」標籤與復原小條上的文字</td></tr>
           <tr><td><code>over-budget</code></td><td><span class="role-swatch" style="background: #4e453b"></span><code>#4e453b</code></td><td>沒有專屬顏色：on-surface-variant 文字加 ⓘ 圖示「加起來超過 18,000」，不用 error 紅</td></tr>
+          <tr><td><code>asset-container</code></td><td><span class="role-swatch" style="background: #ffe4c1"></span><code>#ffe4c1</code></td><td>記帳頁資產段落的底色（延伸角色；取 primary tone 92）。資產標「＋」。只出現在記帳頁，不會出現在找房畫面：找房的已收藏列用 primary-container #ffddaf，兩者單靠顏色分不出來，所以不同時出現</td></tr>
+          <tr><td><code>on-asset-container</code></td><td><span class="role-swatch" style="background: #261900"></span><code>#261900</code></td><td>資產段落上的文字（延伸角色；primary tone 10）</td></tr>
+          <tr><td><code>liability-container</code></td><td><span class="role-swatch" style="background: #cbe6ff"></span><code>#cbe6ff</code></td><td>記帳頁負債段落的底色（延伸角色；liability tone 90）。負債標「－」。只出現在記帳頁</td></tr>
+          <tr><td><code>on-liability-container</code></td><td><span class="role-swatch" style="background: #001e2f"></span><code>#001e2f</code></td><td>負債段落上的文字（延伸角色；liability tone 10）</td></tr>
         </tbody>
       </table>
     </div>
@@ -400,7 +444,7 @@
 
   <section aria-labelledby="contrast-title">
     <h2 id="contrast-title">看不看得清楚</h2>
-    <p class="section-note">WCAG 2.x AA：一般文字至少 4.5:1，大字與輸入框邊線、有意義的圖示至少 3:1。數字由 color-check.mjs 計算。script 預設的 dot 角色（tone 40）與方向文件的 dot（tone 87）不同，所以預設 dot 的三組配對沒有列。最後兩列是蜂蜜黃本色，保留在頁面上當作它不能當操作色的證據。</p>
+    <p class="section-note">WCAG 2.x AA：一般文字至少 4.5:1，大字與輸入框邊線、有意義的圖示至少 3:1。數字由 color-check.mjs 計算。script 預設的 dot 角色（tone 40）與方向文件的 dot（tone 87）不同，所以預設 dot 的三組配對沒有列。記帳頁新增的資產、負債段落共六組配對（含段落內的次要字與連結色，白色卡片內的文字沿用上面既有的列）。最後兩列是蜂蜜黃本色，保留在頁面上當作它不能當操作色的證據。</p>
     <div class="theme-tables">
       <div>
         <h3>淺色</h3>
@@ -436,6 +480,12 @@
           <tr><td><span class="sample" style="background: #ffffff; color: #b4271f">Aa 文字</span></td><td><code>error</code></td><td><code>surface-container-lowest</code></td><td class="num">6.46:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
           <tr><td><span class="sample" style="background: #ffffff; color: #cfc5b8">Aa 文字</span></td><td><code>outline-variant</code></td><td><code>surface-container-lowest</code></td><td class="num">1.7:1</td><td>無（分隔線，裝飾）</td><td><span class="tag tag--weak">裝飾，免檢</span></td></tr>
           <tr><td><span class="sample" style="background: #ffffff; color: #ffd392">Aa 文字</span></td><td><code>dot</code></td><td><code>surface-container-lowest</code></td><td class="num">1.4:1</td><td>無（背景圓點，純裝飾）</td><td><span class="tag tag--weak">裝飾，免檢</span></td></tr>
+          <tr><td><span class="sample" style="background: #ffe4c1; color: #261900">Aa 文字</span></td><td><code>on-asset-container</code></td><td><code>asset-container</code></td><td class="num">14.02:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
+          <tr><td><span class="sample" style="background: #cbe6ff; color: #001e2f">Aa 文字</span></td><td><code>on-liability-container</code></td><td><code>liability-container</code></td><td class="num">13.29:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
+          <tr><td><span class="sample" style="background: #ffe4c1; color: #4e453b">Aa 文字</span></td><td><code>on-surface-variant</code></td><td><code>asset-container</code></td><td class="num">7.65:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
+          <tr><td><span class="sample" style="background: #cbe6ff; color: #4e453b">Aa 文字</span></td><td><code>on-surface-variant</code></td><td><code>liability-container</code></td><td class="num">7.28:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
+          <tr><td><span class="sample" style="background: #ffe4c1; color: #7d5700">Aa 文字</span></td><td><code>primary</code></td><td><code>asset-container</code></td><td class="num">5.29:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
+          <tr><td><span class="sample" style="background: #cbe6ff; color: #7d5700">Aa 文字</span></td><td><code>primary</code></td><td><code>liability-container</code></td><td class="num">5.04:1</td><td>4.5:1 文字</td><td><span class="tag tag--pass">通過</span></td></tr>
           <tr><td><span class="sample" style="background: #e0a63a; color: #ffffff">Aa 文字</span></td><td><code>white</code></td><td><code>蜂蜜黃 #e0a63a</code></td><td class="num">2.17:1</td><td>4.5:1 文字</td><td><span class="tag tag--fail">未通過，不當操作色</span></td></tr>
           <tr><td><span class="sample" style="background: #fff8f0; color: #e0a63a">Aa 文字</span></td><td><code>蜂蜜黃 #e0a63a</code></td><td><code>surface</code></td><td class="num">2.06:1</td><td>4.5:1 文字</td><td><span class="tag tag--fail">未通過，不當操作色</span></td></tr>
             </tbody>
@@ -447,7 +497,7 @@
 
   <section aria-labelledby="cvd-title">
     <h2 id="cvd-title">色盲的人看得出差別嗎</h2>
-    <p class="section-note">模擬紅色盲、綠色盲、藍色盲看到的樣子，比較兩個顏色的色差（CIEDE2000）：20 以上分得出來，10 到 20 勉強，10 以下分不出來。這是常用的經驗值。比對的是 primary、new、delisted、error 四個會同時出現的顏色。</p>
+    <p class="section-note">模擬紅色盲、綠色盲、藍色盲看到的樣子，比較兩個顏色的色差（CIEDE2000）：20 以上分得出來，10 到 20 勉強，10 以下分不出來。這是常用的經驗值。上半比對 primary、new、delisted、error 四個會同時出現的顏色；後六組是記帳頁新增的 asset-container、liability-container，與找房畫面的 primary-container、new 互相比對。</p>
     <div class="panel">
       <div class="cvd-row">
         <p class="cvd-title">primary ／ new　<span class="tag tag--pass">分得出來</span></p>
@@ -505,12 +555,71 @@
         </div>
         <p class="cue">非顏色線索：「已下架」一定寫出文字，錯誤一定是有文字的訊息塊。</p>
       </div>
+      <div class="cvd-row">
+        <p class="cvd-title">asset-container／liability-container　<span class="tag tag--pass">分得出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #ffe4c1"></span><span style="background: #cbe6ff"></span></div><p class="cvd-delta">色差 27.6</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #efe4bf"></span><span style="background: #dce6ff"></span></div><p class="cvd-delta">色差 25.4</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #f5ebc2"></span><span style="background: #d6e0ff"></span></div><p class="cvd-delta">色差 28.9</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #ffddda"></span><span style="background: #bdecee"></span></div><p class="cvd-delta">色差 31</p><span class="tag tag--pass">分得出來</span></div>
+        </div>
+        <p class="cue">非顏色線索：資產標「＋」、負債標「－」，兩段各有段標題。</p>
+      </div>
+      <div class="cvd-row">
+        <p class="cvd-title">asset-container／primary-container　<span class="tag tag--fail">分不出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #ffe4c1"></span><span style="background: #ffddaf"></span></div><p class="cvd-delta">色差 3.4</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #efe4bf"></span><span style="background: #eaddac"></span></div><p class="cvd-delta">色差 3.5</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #f5ebc2"></span><span style="background: #f2e5b0"></span></div><p class="cvd-delta">色差 3.3</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #ffddda"></span><span style="background: #ffd4d1"></span></div><p class="cvd-delta">色差 3</p><span class="tag tag--fail">分不出來</span></div>
+        </div>
+        <p class="cue">兩個顏色在任何視覺下都分不出來。處理方式：asset-container 只出現在記帳頁、primary-container 只出現在找房畫面，兩者不同時出現；資產段落另有「＋」與段標題，已收藏另有「已收藏」文字。</p>
+      </div>
+      <div class="cvd-row">
+        <p class="cvd-title">asset-container／new　<span class="tag tag--fail">分不出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #ffe4c1"></span><span style="background: #c8eeb1"></span></div><p class="cvd-delta">色差 20.4</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #efe4bf"></span><span style="background: #f3e5ad"></span></div><p class="cvd-delta">色差 4.7</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #f5ebc2"></span><span style="background: #ede2b4"></span></div><p class="cvd-delta">色差 2.4</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #ffddda"></span><span style="background: #c9e9de"></span></div><p class="cvd-delta">色差 29.5</p><span class="tag tag--pass">分得出來</span></div>
+        </div>
+        <p class="cue">紅色盲與綠色盲分不出來。處理方式：「新」標籤一定寫出文字「新」，且只在找房畫面；資產段落標「＋」。</p>
+      </div>
+      <div class="cvd-row">
+        <p class="cvd-title">liability-container／primary-container　<span class="tag tag--pass">分得出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #cbe6ff"></span><span style="background: #ffddaf"></span></div><p class="cvd-delta">色差 30.7</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #dce6ff"></span><span style="background: #eaddac"></span></div><p class="cvd-delta">色差 30</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #d6e0ff"></span><span style="background: #f2e5b0"></span></div><p class="cvd-delta">色差 31.7</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #bdecee"></span><span style="background: #ffd4d1"></span></div><p class="cvd-delta">色差 33.7</p><span class="tag tag--pass">分得出來</span></div>
+        </div>
+      </div>
+      <div class="cvd-row">
+        <p class="cvd-title">liability-container／new　<span class="tag tag--fail">分不出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #cbe6ff"></span><span style="background: #c8eeb1"></span></div><p class="cvd-delta">色差 31.3</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #dce6ff"></span><span style="background: #f3e5ad"></span></div><p class="cvd-delta">色差 31.5</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #d6e0ff"></span><span style="background: #ede2b4"></span></div><p class="cvd-delta">色差 30.2</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #bdecee"></span><span style="background: #c9e9de"></span></div><p class="cvd-delta">色差 6.1</p><span class="tag tag--fail">分不出來</span></div>
+        </div>
+        <p class="cue">藍色盲分不出來。處理方式：「新」標籤一定寫出文字，且只在找房畫面；負債段落標「－」，兩者不同畫面。</p>
+      </div>
+      <div class="cvd-row">
+        <p class="cvd-title">primary-container／new　<span class="tag tag--fail">分不出來</span></p>
+        <div class="cvd-grid">
+          <div class="cvd-cell"><p class="cvd-label">一般視覺</p><div class="cvd-pair"><span style="background: #ffddaf"></span><span style="background: #c8eeb1"></span></div><p class="cvd-delta">色差 21</p><span class="tag tag--pass">分得出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">紅色盲</p><div class="cvd-pair"><span style="background: #eaddac"></span><span style="background: #f3e5ad"></span></div><p class="cvd-delta">色差 2.3</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">綠色盲</p><div class="cvd-pair"><span style="background: #f2e5b0"></span><span style="background: #ede2b4"></span></div><p class="cvd-delta">色差 1.8</p><span class="tag tag--fail">分不出來</span></div>
+          <div class="cvd-cell"><p class="cvd-label">藍色盲</p><div class="cvd-pair"><span style="background: #ffd4d1"></span><span style="background: #c9e9de"></span></div><p class="cvd-delta">色差 32.4</p><span class="tag tag--pass">分得出來</span></div>
+        </div>
+        <p class="cue">紅色盲與綠色盲分不出來（既有的找房畫面）。處理方式：「已收藏」與「新」都一定寫出文字，不只靠顏色。</p>
+      </div>
     </div>
   </section>
 
   <section aria-labelledby="preview-title">
     <h2 id="preview-title">實際看起來</h2>
-    <p class="section-note">找房清單，每天的第一個畫面，只換角色的值。範例資料僅供比較，不是真實物件。</p>
+    <p class="section-note">找房清單，每天的第一個畫面，只換角色的值。範例資料僅供比較，不是真實物件。下方另有記帳頁的資產、負債兩段。</p>
     <div class="previews">
       <div class="preview--light">
         <p class="preview-label">淺色</p>
@@ -532,6 +641,19 @@
           <div class="demo-actions"><button class="demo-button" type="button">儲存備註</button><button class="demo-button demo-button--tonal" type="button">不要</button></div>
         </div>
         <!-- preview:end -->
+        <p class="preview-label" style="margin-top: 20px">記帳頁：資產與負債（asset-container、liability-container 只在記帳頁）</p>
+        <div class="demo ledger-demo">
+          <div class="seg seg--asset">
+            <p class="seg-head"><span>＋ 資產</span><span>NT$ 1,250,000</span></p>
+            <div class="seg-card"><ul class="demo-rows"><li class="demo-row"><span class="demo-name">活存</span><span class="demo-price">320,000</span></li><li class="demo-row"><span class="demo-name">股票</span><span class="demo-price">930,000</span></li></ul></div>
+            <p class="seg-note">有的，往上加</p>
+          </div>
+          <div class="seg seg--liability">
+            <p class="seg-head"><span>－ 負債</span><span>NT$ 180,000</span></p>
+            <div class="seg-card"><ul class="demo-rows"><li class="demo-row"><span class="demo-name">信用卡</span><span class="demo-price">24,000</span></li><li class="demo-row"><span class="demo-name">信貸</span><span class="demo-price">156,000</span></li></ul></div>
+            <p class="seg-note">欠的，往下減</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>

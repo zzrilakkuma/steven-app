@@ -37,6 +37,7 @@ Designer: none
 | 2026-12-15 | build | 找房條件放寬：不再要求「租金補貼」標記；獨立套房可開伙的也收，列上格局的位置寫「獨立套房」，設定頁的找房條件跟著改：`PRODUCT_BRIEF.md` › Search Criteria（類型與格局、租補） | 照原條件 591 上只有 3 間符合，Steven 覺得太少 | PM in the conversation（兩項條件）；unconfirmed（列上「獨立套房」的寫法，照原則 5 用 591 的類型名稱） |
 | 2026-12-16 | build | 找房條件整份重訂：改以車站 800 公尺內為準，租金含管理費，沒電梯只收 3 樓以下，頂加、分租、已租出不收，套房 12 坪以上且不必可開伙，列上加「對外窗要問」：`PRODUCT_BRIEF.md` › Search Criteria | Steven 在南港、女友在汐止上班；舊條件放進分租、變相頂加和機場旁的物件，卻擋掉車站旁的電梯房 | PM in the conversation；unconfirmed（「對外窗要問」的寫法、每坪 400 元門檻） |
 | 2026-12-17 | build | 找房位置加入內湖靠南港的一帶（東湖、葫洲捷運站 800 公尺內），小報多一組「內湖」，排在汐止後面、信義前面：`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Design concept | PM 原話「把內湖靠近南港的區域也找進來」；文湖線到南港展覽館只有兩三站 | PM in the conversation；unconfirmed（以東湖、葫洲為界、組的順序） |
+| 2026-12-18 | build | 記帳月結改成分三步（資產 → 負債 → 看結果），資產與負債各用一種顏色的段落：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Key Colors、Extension Roles（asset-container、liability-container）、Motion；選自 `decisions/2026-12-18-month-close-steps.html` 的 A | Steven 要用步驟的方式結算，並且一眼分得出資產和負債；現有的蜂蜜黃底代表已收藏、紅色只給錯誤，所以新增兩組顏色 | PM in the conversation（選 A、新增兩組顏色）；unconfirmed（文案、空狀態、載入、換步驟不做動效） |
 | 2026-12-18 | build | 找房條件改成只看南港車站一帶（直線 1.5 公里內），租金含管理費上限 22,000，沒電梯收到 4 樓，1房2廳也收，591 沒給座標的南港區刊登照推並標「位置要查」，列上改寫離南港車站的距離：`PRODUCT_BRIEF.md` › Search Criteria | 兩天只有 13 間新刊登、沒有一間過關；18,000 以內整個南港區只有 3 間。PM 原話「把地點範圍限縮南港車站一帶，其他條件嘗試放寬」，不收南港整區（太遠） | PM in the conversation；unconfirmed（1.5 公里、「位置要查」的寫法、小報仍分五組） |
 
 ## Open Questions（待確認）
@@ -53,6 +54,7 @@ Designer: none
 | 2026-12-15 | 走勢與固定支出做出來時 agent 自己決定的項目還沒確認（見同日 build 紀錄）：過去月份的切換標在走勢、「不付了」這個月仍計入、舊金額只留小字「之前」、已結束的一組變淡到 0.45（對比偏低） | `EXPERIENCE_MAP.md` › Screens And States › 記帳：走勢、某個月的快照、固定支出 | PM |
 | 2026-12-15 | 獨立套房在列上沒有格局，先在格局的位置寫 591 的類型名稱「獨立套房」，沒有另外做標籤 | `lib/hunt/view.ts` › toRowView；`PRODUCT_BRIEF.md` › Search Criteria › 類型與格局 | PM |
 | 2026-12-16 | 這間是 Steven 自己住還是兩個人住？一起住的話套房門檻建議 15 坪、優先 2 房；另外「對外窗要問」的寫法與每坪 400 元的分租門檻是 agent 定的 | `PRODUCT_BRIEF.md` › Search Criteria › 坪數、分租與已租出、對外窗 | PM |
+| 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 
 ## Resolved Questions（已解決）
 
