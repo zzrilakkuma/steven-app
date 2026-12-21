@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache'
 import { deviceName } from '@/lib/device'
 import { SESSION_COOKIE, requireSession } from '@/lib/auth/session'
 import { parseSubscription, removeSubscription, saveSubscription } from '@/lib/push/subscriptions'
+import { sendTestPush } from '@/lib/push/test'
+import { webPushSender } from '@/lib/push/webpush'
 import { setSearchPaused } from '@/lib/settings'
 import { getDb } from '@/lib/server/db'
 
@@ -38,6 +40,23 @@ export async function unsubscribeAction(endpoint: string): Promise<ActionResult>
   await requireSession()
   if (typeof endpoint !== 'string' || !endpoint.startsWith('https://')) return { ok: false }
   return run('unsubscribe', () => removeSubscription(getDb(), endpoint))
+}
+
+export type TestPushResult = { ok: true } | { ok: false; reason: 'gone' | 'nokey' | 'failed' }
+
+/** 送一則測試通知給這台（依 endpoint）；伺服器沒有 VAPID 私鑰時回 nokey。 */
+export async function testPushAction(endpoint: string): Promise<TestPushResult> {
+  await requireSession()
+  if (typeof endpoint !== 'string' || !endpoint.startsWith('https://')) return { ok: false, reason: 'failed' }
+  const send = webPushSender()
+  if (!send) return { ok: false, reason: 'nokey' }
+  try {
+    const r = await sendTestPush(getDb(), endpoint, send, new Date())
+    return r === 'ok' ? { ok: true } : { ok: false, reason: r }
+  } catch (e) {
+    console.error('test push failed', e)
+    return { ok: false, reason: 'failed' }
+  }
 }
 
 export async function pauseAction(paused: boolean): Promise<ActionResult> {

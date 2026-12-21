@@ -1,18 +1,17 @@
-// 對所有訂閱送一則測試通知：npm run test-push
+// 對所有訂閱送一則測試通知：npm run test-push（app 的設定頁也能送，但只送給那一台）
 // 讀 DATABASE_URL 與 VAPID_*；endpoint 只印前 32 字（repo 公開，log 也可能被貼出去）。
 import { existsSync } from 'node:fs'
-import * as webpush from 'web-push'
 import { createDb } from '@/db/client'
 import { pushSubscriptions } from '@/db/schema'
-
-const PAYLOAD = JSON.stringify({ title: '測試通知', body: '看得到這則就設定好了', url: '/hunt' })
+import { TEST_PAYLOAD } from '@/lib/push/test'
+import { webPushSender } from '@/lib/push/webpush'
 
 async function main(): Promise<number> {
   if (existsSync('.env.local')) process.loadEnvFile('.env.local')
-  const { DATABASE_URL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env
+  const { DATABASE_URL } = process.env
   if (!DATABASE_URL) throw new Error('DATABASE_URL is not set')
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !VAPID_SUBJECT) throw new Error('VAPID_* is not set')
-  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
+  const send = webPushSender()
+  if (!send) throw new Error('VAPID_* is not set')
 
   const db = createDb(DATABASE_URL)
   const subs = await db.select().from(pushSubscriptions)
@@ -24,8 +23,7 @@ async function main(): Promise<number> {
   for (const s of subs) {
     let status: number | string
     try {
-      status = (await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, PAYLOAD))
-        .statusCode
+      status = (await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, TEST_PAYLOAD)).statusCode
     } catch (e) {
       status = (e as { statusCode?: number }).statusCode ?? 'network error'
     }

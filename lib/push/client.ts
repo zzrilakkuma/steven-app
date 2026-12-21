@@ -1,5 +1,5 @@
 // 瀏覽器端的推播工具（只在 client component 裡呼叫）。
-import { subscribeAction, unsubscribeAction } from '@/app/settings/actions'
+import { subscribeAction, testPushAction, unsubscribeAction, type TestPushResult } from '@/app/settings/actions'
 
 const SW_URL = '/sw.js'
 
@@ -85,5 +85,17 @@ export async function resyncSubscription(): Promise<boolean> {
     return (await subscribeAction(sub.toJSON())).ok
   } catch {
     return false
+  }
+}
+
+/** 送一則測試通知給這台。先把訂閱再存一次，伺服器清掉過也送得到。 */
+export async function sendTestToThisDevice(): Promise<TestPushResult> {
+  try {
+    const sub = await currentSubscription()
+    if (!sub) return { ok: false, reason: 'gone' }
+    await resyncSubscription()
+    return await testPushAction(sub.endpoint)
+  } catch {
+    return { ok: false, reason: 'failed' }
   }
 }

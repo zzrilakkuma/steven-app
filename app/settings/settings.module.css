@@ -241,3 +241,20 @@
   height: var(--md-comp-switch-thumb-size-on);
   background: var(--md-sys-color-on-primary);
 }
+
+/* 按鈕列放在別的列下面時（測試通知）要留著分隔線：buttonRow 的 border: 0 會蓋掉它 */
+.sheet > * + .buttonRow {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+/* 按鈕列下面還有一行結果（測試通知）：上下疊，沒有結果時那行不佔空間 */
+.stackRow {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--md-sys-spacing-2xs);
+}
+
+.stackRow .hint:empty {
+  display: none;
+}

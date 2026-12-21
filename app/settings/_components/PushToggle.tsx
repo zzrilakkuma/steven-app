@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { currentSubscription, permission, resyncSubscription, subscribe, unsubscribe } from '@/lib/push/client'
 import styles from '../settings.module.css'
 import Switch from './Switch'
+import TestPushRow from './TestPushRow'
 
 type State = 'checking' | 'unsupported' | 'denied' | 'nokey' | 'on' | 'off'
 
@@ -16,7 +17,7 @@ const HINT: Record<State, string> = {
   unsupported: '這台收不到通知：需要 iOS 16.4 以上，並從主畫面打開',
 }
 
-/** 這台的通知：開＝訂閱，關＝退訂並刪掉這台的訂閱。權限被拒時停用。 */
+/** 這台的通知：開＝訂閱（開著時下面多一列「送一則測試通知」），關＝退訂並刪掉這台的訂閱。權限被拒時停用。 */
 export default function PushToggle({ vapidPublicKey }: { vapidPublicKey: string }) {
   const [state, setState] = useState<State>('checking')
   const [pending, setPending] = useState(false)
@@ -57,23 +58,26 @@ export default function PushToggle({ vapidPublicKey }: { vapidPublicKey: string 
   }
 
   return (
-    <div className={styles.row}>
-      <div className={styles.rowText}>
-        <p id="push-label" className={styles.label}>
-          這台的通知
-        </p>
-        <p id="push-hint" className={styles.hint} role={error ? 'alert' : undefined}>
-          {error ?? HINT[state]}
-        </p>
+    <>
+      <div className={styles.row}>
+        <div className={styles.rowText}>
+          <p id="push-label" className={styles.label}>
+            這台的通知
+          </p>
+          <p id="push-hint" className={styles.hint} role={error ? 'alert' : undefined}>
+            {error ?? HINT[state]}
+          </p>
+        </div>
+        <Switch
+          checked={state === 'on'}
+          busy={pending}
+          disabled={state === 'checking' || state === 'denied' || state === 'nokey' || state === 'unsupported'}
+          labelledBy="push-label"
+          describedBy="push-hint"
+          onChange={change}
+        />
       </div>
-      <Switch
-        checked={state === 'on'}
-        busy={pending}
-        disabled={state === 'checking' || state === 'denied' || state === 'nokey' || state === 'unsupported'}
-        labelledBy="push-label"
-        describedBy="push-hint"
-        onChange={change}
-      />
-    </div>
+      {state === 'on' && <TestPushRow />}
+    </>
   )
 }
