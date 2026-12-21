@@ -39,6 +39,9 @@ export default function LoginForm({ next }: { next: string }) {
       <Link className={styles.link} href={`/login/setup?next=${encodeURIComponent(next)}`}>
         這台還沒有 passkey？去設定
       </Link>
+      <Link className={styles.link} href={`/login/password?next=${encodeURIComponent(next)}`}>
+        passkey 用不了？用密碼登入
+      </Link>
     </div>
   )
 }
