@@ -14,9 +14,6 @@ Designer: none
 
 | Date | Mode | Change | Reason | Confirmed by |
 | --- | --- | --- | --- | --- |
-| 2026-12-11 | discover | 寫入 `PRODUCT_BRIEF.md` 全文（使用者、目的、找房條件、核心任務、成功指標、不做的事、參考），核心任務抄入 `EXPERIENCE_MAP.md` › Core Tasks 與 Navigation Model | 訪談與拷問問完，PM 確認摘要；第一印象原話：「白色底搭配黃色圓點，懶洋洋可愛，有許多可愛的小細節，日式的可愛放鬆感」 | PM in the conversation |
-| 2026-12-11 | discover | 研究摘要寫入 `PRODUCT_BRIEF.md` › Research Summary | PM 確認研究摘要：照 591 卡片順序、可愛靠微動效、已下架要標示、卡片標籤精簡 | PM in the conversation |
-| 2026-12-11 | discover | 只做淺色、不做深色模式；比較頁字型用 jf open 粉圓 v2.1（`product-design/fonts/`，SIL OFL 1.1，4.9 MB） | 白底黃圓點是 app 的個性，深色之後再說；iPhone 沒有內建繁體圓體，需載入字型才看得到真實效果 | PM in the conversation |
 | 2026-12-11 | discover | 寫入 `DESIGN_DIRECTION.md` 全文，選自 `direction-comparison.html` 方向 C「今天的小報」（未混）；設計原則五條確認；比較頁標記已選 | PM 在比較頁選 C，原則回答「都可以」，沒有其他參考 | PM via comparison page |
 | 2026-12-11 | discover | 寫入 `EXPERIENCE_MAP.md` 的導覽、核心任務路徑、功能清單與畫面狀態；列加照片小方圖（`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Content）；產生 `color-system.html`；建 `CLAUDE.md` 指向設計文件 | PM 確認畫面規劃、深度門檻與列上放縮圖，選擇建 CLAUDE.md | PM in the conversation |
 | 2026-12-11 | feature-change | 新增「之前」切換（secondary，小報頂端，1 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States | PM 決定小報只放今天的，前幾天沒處理的收進「之前」 | PM in the conversation |
@@ -44,6 +41,7 @@ Designer: none
 | 2026-12-18 | feature-change | 找房小報拿掉地區分組，改成一份清單（新的在前），清單上方加排序：最新、租金低、坪數大、離車站近；列上不再寫行政區：`DESIGN_DIRECTION.md` › Concept And Signature（識別點「地區組標題與數量」拿掉）、`EXPERIENCE_MAP.md` › Feature Registry（排序） | PM 原話「把那個分類拿掉…我只要看通通符合我條件的就好…以先後順序幫我列下來，然後可以讓我做一個條件的排列」；現在只看南港車站一帶，地區組幾乎都是 0 | PM in the conversation；unconfirmed（排序的四個選項與寫法、今天與之前是否合併） |
 | 2026-12-18 | feature-change | 找房小報的「今天」與「之前」合成一張清單，頂端只剩「全部／收藏」；每列加標籤寫哪一天找到的（「12/18 找到」），照日期新的在前：`EXPERIENCE_MAP.md` › Feature Registry › 之前（removed）、Screens And States | PM 原話「不用分成兩張了，就合成一張清單…用日期的標籤來分，看是哪一天找到的」 | PM in the conversation；unconfirmed（分頁叫「全部」、標籤寫「M/D 找到」、收藏的留在全部直到下架） |
 | 2026-12-18 | build | 找房位置從離南港車站 1.5 公里放寬到 2 公里：`PRODUCT_BRIEF.md` › Search Criteria › 位置 | 1.5 公里圈內 22,000 以下只有 4 間、符合的 2 間；放到 2 公里多 4 間左右。PM：「好試試看」 | PM in the conversation |
+| 2026-12-21 | feature-change | 設定頁「這台的通知」開著時，下面多一列「送一則測試通知」，只送給這一台，結果寫在按鈕下面（送出了／訂閱不見了，關掉再打開／伺服器缺少金鑰／沒送出）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 設定 | 原本只能在電腦上跑 `npm run test-push`；owner 要在 app 裡自己確認通知會到（coordinator 轉達的需求）。版面照設定頁既有的按鈕列（登出），結果寫在按鈕下面照原則 4（安靜，不跳視窗） | owner via coordinator；unconfirmed（文案、只在開著時出現） |
 
 ## Open Questions（待確認）
 
@@ -62,6 +60,7 @@ Designer: none
 | 2026-12-18 | 負債列的「到銀行查」寫法與位置、欄位名稱「原貸金額」「查詢網址」、國泰的網址套用到所有名稱以「國泰信貸」開頭的帳戶，還沒確認；結帳日的寫法（「12/18 結好了」「10/15 結」）與匯入的舊月份要不要補真正的結帳日也還沒決定；另外，月結分步驟做出來時 agent 自己決定的項目也還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
+| 2026-12-21 | 「送一則測試通知」的文案、放在開關下面且只在通知開著時出現、四種結果的說法，還沒確認 | `EXPERIENCE_MAP.md` › Screens And States › 設定 | PM |
 
 ## Resolved Questions（已解決）
 

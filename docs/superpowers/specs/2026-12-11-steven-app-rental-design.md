@@ -193,6 +193,7 @@ Neon Postgres ←────────────────→ Next.js（V
 - **點通知：** 打開 app 的找房小報，並捲到那一列。
 - **送失敗：** 收到 404 或 410 就刪除那個 subscription。其他錯誤累加 `failed_count`。
 - **防重複：** 推播成功才寫 `notified_at`。寫入跟送出放在同一個流程，下一輪重跑時不會重推已經寫過的物件。
+- **測試通知（2026-12-21）：** 設定頁通知開著時可以按「送一則測試通知」，由 Vercel 上的 server action 送給這一台（依 endpoint），內容跟 `npm run test-push` 一樣。所以 Vercel 也要有 `VAPID_PRIVATE_KEY` 與 `VAPID_SUBJECT`；公鑰沿用 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`。
 
 ## 10. 網頁 app
 
