@@ -44,7 +44,7 @@ export async function verifySession(token: string | undefined, secret: string | 
   return safeEqual(parts[2], await mac(secret, `${parts[0]}.${parts[1]}`))
 }
 
-const PUBLIC_EXACT = new Set(['/login', '/login/setup', '/manifest.webmanifest', '/sw.js', '/favicon.ico'])
+const PUBLIC_EXACT = new Set(['/login', '/login/setup', '/login/password', '/manifest.webmanifest', '/sw.js', '/favicon.ico'])
 const PUBLIC_PREFIX = ['/apple-icon', '/icons/', '/fonts/', '/_next/']
 
 export function isPublicPath(pathname: string): boolean {

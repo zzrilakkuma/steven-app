@@ -36,7 +36,7 @@ describe('session token', () => {
 })
 
 describe('isPublicPath', () => {
-  it.each(['/login', '/login/setup', '/manifest.webmanifest', '/sw.js', '/apple-icon.png', '/icons/a.png', '/fonts/huninn-subset.woff2', '/_next/static/x.js', '/favicon.ico'])(
+  it.each(['/login', '/login/setup', '/login/password', '/manifest.webmanifest', '/sw.js', '/apple-icon.png', '/icons/a.png', '/fonts/huninn-subset.woff2', '/_next/static/x.js', '/favicon.ico'])(
     '%s is public',
     (p) => expect(isPublicPath(p)).toBe(true),
   )

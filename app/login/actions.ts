@@ -21,7 +21,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE_S, secretOk, signSession } from '@/lib/
 import { deviceName } from '@/lib/device'
 import { getDb } from '@/lib/server/db'
 
-// 這四個 Server Action 是登入本身，所以不呼叫 requireSession()（其他的都要）。
+// 這五個 Server Action 是登入本身，所以不呼叫 requireSession()（其他的都要）。
 // 失敗一律回值、不傳錯誤細節；細節只進 console.error。
 
 type Failed = { ok: false }
@@ -93,23 +93,50 @@ export async function finishUnlock(response: unknown, next: unknown): Promise<Fa
   redirect(safeNext(next))
 }
 
+type PasswordFailed = { ok: false; reason: 'password' | 'closed' }
+const CLOSED: PasswordFailed = { ok: false, reason: 'closed' }
+
+/** 設定密碼：`APP_PASSWORD_HASH` 沒設就是 closed（不開放），對不上就是 password。 */
+async function checkPassword(password: unknown): Promise<PasswordFailed | null> {
+  const hash = process.env.APP_PASSWORD_HASH
+  if (!hash) return CLOSED
+  if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, hash))) {
+    return { ok: false, reason: 'password' }
+  }
+  return null
+}
+
+/** passkey 用不了時的備用：輸入設定密碼直接登入，不建 passkey。 */
+export async function passwordLogin(password: unknown, next: unknown): Promise<PasswordFailed> {
+  const secret = sessionSecret()
+  if (!secret) return CLOSED
+  let failed: PasswordFailed | null
+  try {
+    failed = await checkPassword(password)
+  } catch (e) {
+    console.error('passwordLogin failed', e)
+    failed = CLOSED
+  }
+  if (failed) return failed
+  await setSession(secret)
+  redirect(safeNext(next))
+}
+
 export async function startSetup(
   password: unknown,
-): Promise<{ ok: true; options: PublicKeyCredentialCreationOptionsJSON } | { ok: false; reason: 'password' | 'closed' }> {
+): Promise<{ ok: true; options: PublicKeyCredentialCreationOptionsJSON } | PasswordFailed> {
   try {
-    const hash = process.env.APP_PASSWORD_HASH
     const secret = sessionSecret()
     const rp = await currentRp()
-    if (!hash || !secret || !rp) return { ok: false, reason: 'closed' }
-    if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, hash))) {
-      return { ok: false, reason: 'password' }
-    }
+    if (!secret || !rp) return CLOSED
+    const failed = await checkPassword(password)
+    if (failed) return failed
     const options = await registrationOptions(rp, await listPasskeys(getDb(), rp.id))
     await issueChallenge('reg', options.challenge, secret)
     return { ok: true, options }
   } catch (e) {
     console.error('startSetup failed', e)
-    return { ok: false, reason: 'closed' }
+    return CLOSED
   }
 }
 
