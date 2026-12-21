@@ -97,13 +97,41 @@ async function ledgerStates(page: Page) {
     throw new Error(`到銀行查的連結不對：${JSON.stringify(attrs)}`)
   }
   const loanB = page.locator('li', { has: page.getByRole('button', { name: /^乙信貸/ }) })
+  // 還款進度：甲信貸三樣都填了；乙信貸只有原貸，期數與還清月份寫「待填」；手機分期沒有原貸；跟家人借（借款）不顯示
+  const phone = page.locator('li', { has: page.getByRole('button', { name: /^手機分期/ }) })
+  const family = page.locator('li', { has: page.getByRole('button', { name: /^跟家人借/ }) })
+  const progressOf = async (row: typeof loanA) => (await row.locator('p').first().textContent()) ?? ''
+  const expected: [typeof loanA, RegExp][] = [
+    [loanA, /^已還 \d+%・剩 \d+ 期・2031\/02 還清$/],
+    [loanB, /^已還 \d+%・剩幾期待填・還清月份待填$/],
+    [phone, /^已還待填・剩 \d+ 期・2027\/08 還清$/],
+  ]
+  for (const [row, re] of expected) {
+    const text = await progressOf(row)
+    if (!re.test(text)) throw new Error(`還款進度不對：${text}`)
+  }
+  if (await family.getByText(/已還/).count()) throw new Error('借款不該有還款進度')
   if (await loanB.getByRole('link').count()) throw new Error('乙信貸不該有連結')
   if (!(await loanB.getByText('原貸 500,000').count())) throw new Error('乙信貸少了「原貸 500,000」')
   await loanB.getByRole('button', { name: /^乙信貸/ }).click()
   await page.waitForTimeout(450)
-  await loanB.getByLabel('原貸金額').evaluate((el) => el.scrollIntoView({ block: 'start' })) // 兩個新欄位都要在畫面裡
+  await loanB.getByLabel('原貸金額').evaluate((el) => el.scrollIntoView({ block: 'start' })) // 新欄位都要在畫面裡
   await page.evaluate(() => window.scrollBy(0, -120))
   await shoot(page, 'ledger_loan_expanded')
+  // 填期數與第一期：離開輸入框就存，進度那行跟著換
+  await loanB.getByLabel('總共幾期').fill('0')
+  await loanB.getByLabel('原貸金額').focus()
+  await loanB.getByText('期數要寫 1 到 600 的整數，例如 84').waitFor()
+  await shoot(page, 'ledger_loan_term_invalid')
+  await loanB.getByLabel('總共幾期').fill('60')
+  await loanB.getByLabel('第一期是哪個月').fill('2026-01')
+  await loanB.getByLabel('原貸金額').focus()
+  await loanB.getByText(/^已還 \d+%・剩 49 期・2030\/12 還清$/).waitFor()
+  await loanB.evaluate((el) => el.scrollIntoView({ block: 'start' })) // 列頭與進度那行都在畫面裡
+  await page.evaluate(() => window.scrollBy(0, -80))
+  await shoot(page, 'ledger_loan_progress_filled')
+  await page.getByRole('button', { name: '復原' }).click()
+  await loanB.getByText(/剩幾期待填/).waitFor()
   await loanB.getByLabel('查詢網址').fill('javascript:alert(1)')
   await loanB.getByLabel('原貸金額').focus() // 離開網址框就檢查
   await loanB.getByText('網址要用 https:// 開頭').waitFor()
