@@ -3,25 +3,42 @@
 import { useEffect, useRef, useState } from 'react'
 import controls from '../../_ui/controls.module.css'
 import { ExternalLinkIcon } from '../../hunt/_components/icons'
-import { parseLookupUrl } from '@/lib/ledger/accountDetails'
+import { parseLookupUrl, type AccountDetails } from '@/lib/ledger/accountDetails'
 import { formatAmount, parseAmount } from '@/lib/ledger/format'
 import { NOTE_MAX, URL_MAX } from '@/lib/ledger/limits'
+import { parseFirstMonth, parseTerm } from '@/lib/ledger/loanProgress'
 import type { MonthRow } from '@/lib/ledger/monthView'
 import styles from '../ledger.module.css'
 import ExpandRow from './ExpandRow'
+import LoanProgressLine from './LoanProgressLine'
 
 /** 每個動作回報有沒有存到；失敗時列自己決定怎麼說，輸入框的字不動。 */
 export type RowOps = {
   save: (accountId: number, amount: number, note: string | null) => Promise<boolean>
   unchanged: (accountId: number) => Promise<boolean>
   remove: (accountId: number) => Promise<boolean>
-  details: (accountId: number, lookupUrl: string | null, originalAmount: number | null) => Promise<boolean>
+  details: (accountId: number, details: AccountDetails) => Promise<boolean>
 }
 
-type Props = { row: MonthRow; open: boolean; onToggle: () => void; onCollapse: () => void; ops: RowOps; loan?: boolean }
+type Props = {
+  row: MonthRow
+  /** 'YYYY-MM-01', the month on screen: remaining installments count from it. */
+  month: string
+  open: boolean
+  onToggle: () => void
+  onCollapse: () => void
+  ops: RowOps
+  /** A liability: it gets the loan fields in its panel. */
+  loan?: boolean
+  /** Show the 還款進度 line under the row. */
+  progress?: boolean
+}
+
+const termText = (n: number | null) => (n === null ? '' : String(n))
+const monthText = (m: string | null) => (m === null ? '' : m.slice(0, 7))
 
 /** 一個帳戶一列；點一下原地展開：金額、備註、「沒變」、「這個月沒有了」。離開輸入框就存。 */
-export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan = false }: Props) {
+export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops, loan = false, progress = false }: Props) {
   const panelId = `ledger-panel-${row.accountId}`
   const [amountText, setAmountText] = useState(String(row.amount))
   const [noteText, setNoteText] = useState(row.note ?? '')
@@ -31,6 +48,10 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
   const [urlText, setUrlText] = useState(row.lookupUrl ?? '')
   const [badOriginal, setBadOriginal] = useState(false)
   const [badUrl, setBadUrl] = useState(false)
+  const [termInput, setTermInput] = useState(termText(row.termMonths))
+  const [firstInput, setFirstInput] = useState(monthText(row.firstPaymentMonth))
+  const [badTerm, setBadTerm] = useState(false)
+  const [badFirst, setBadFirst] = useState(false)
   const [detailsFailed, setDetailsFailed] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
 
@@ -46,9 +67,13 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
     if (detailsFailed || panel.current?.contains(document.activeElement)) return
     setOriginalText(row.originalAmount === null ? '' : String(row.originalAmount))
     setUrlText(row.lookupUrl ?? '')
+    setTermInput(termText(row.termMonths))
+    setFirstInput(monthText(row.firstPaymentMonth))
     setBadOriginal(false)
     setBadUrl(false)
-  }, [row.originalAmount, row.lookupUrl, detailsFailed])
+    setBadTerm(false)
+    setBadFirst(false)
+  }, [row.originalAmount, row.lookupUrl, row.termMonths, row.firstPaymentMonth, detailsFailed])
 
   async function commit(force = false) {
     const amount = parseAmount(amountText)
@@ -66,12 +91,22 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
   async function commitDetails(force = false) {
     const original = originalText.trim() === '' ? null : parseAmount(originalText)
     const url = parseLookupUrl(urlText)
-    setBadOriginal(originalText.trim() !== '' && original === null)
+    const termMonths = parseTerm(termInput)
+    const firstPaymentMonth = parseFirstMonth(firstInput)
+    const originalBad = originalText.trim() !== '' && original === null
+    setBadOriginal(originalBad)
     setBadUrl(url.kind === 'invalid')
-    if ((originalText.trim() !== '' && original === null) || url.kind === 'invalid') return
-    const lookupUrl = url.kind === 'ok' ? url.url : null
-    if (!force && !detailsFailed && original === row.originalAmount && lookupUrl === row.lookupUrl) return
-    const ok = await ops.details(row.accountId, lookupUrl, original)
+    setBadTerm(termMonths === undefined)
+    setBadFirst(firstPaymentMonth === undefined)
+    if (originalBad || url.kind === 'invalid' || termMonths === undefined || firstPaymentMonth === undefined) return
+    const next: AccountDetails = { lookupUrl: url.kind === 'ok' ? url.url : null, originalAmount: original, termMonths, firstPaymentMonth }
+    const same =
+      next.originalAmount === row.originalAmount &&
+      next.lookupUrl === row.lookupUrl &&
+      next.termMonths === row.termMonths &&
+      next.firstPaymentMonth === row.firstPaymentMonth
+    if (!force && !detailsFailed && same) return
+    const ok = await ops.details(row.accountId, next)
     setDetailsFailed(!ok)
   }
 
@@ -94,7 +129,10 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
       amount={formatAmount(row.amount)}
       panelRef={panel}
       below={
-        loan && row.lookupUrl ? (
+        progress || (loan && row.lookupUrl) ? (
+          <>
+            {progress && <LoanProgressLine row={row} month={month} />}
+            {loan && row.lookupUrl && (
           <a
             className={`${controls.textButton} ${controls.press} ${styles.lookupLink}`}
             href={row.lookupUrl}
@@ -104,6 +142,8 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
             到銀行查
             <ExternalLinkIcon className={styles.lookupIcon} />
           </a>
+            )}
+          </>
         ) : null
       }
     >
@@ -149,6 +189,35 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             />
           </label>
+          <div className={styles.fieldPair}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>總共幾期</span>
+              <input
+                className={`${styles.input} ${styles.inputAmount} num`}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="例如 84"
+                value={termInput}
+                aria-invalid={badTerm || undefined}
+                onChange={(e) => setTermInput(e.target.value)}
+                onBlur={() => commitDetails()}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>第一期是哪個月</span>
+              <input
+                className={`${styles.input} num`}
+                type="month"
+                autoComplete="off"
+                value={firstInput}
+                aria-invalid={badFirst || undefined}
+                onChange={(e) => setFirstInput(e.target.value)}
+                onBlur={() => commitDetails()}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </label>
+          </div>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>查詢網址</span>
             <input
@@ -170,6 +239,16 @@ export default function BalanceRow({ row, open, onToggle, onCollapse, ops, loan 
           {badOriginal && (
             <p className={styles.hint} role="alert">
               原貸金額要寫整數，例如 950000
+            </p>
+          )}
+          {badTerm && (
+            <p className={styles.hint} role="alert">
+              期數要寫 1 到 600 的整數，例如 84
+            </p>
+          )}
+          {badFirst && (
+            <p className={styles.hint} role="alert">
+              第一期要選年和月，例如 2024 年 3 月
             </p>
           )}
           {badUrl && (

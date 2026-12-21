@@ -7,6 +7,7 @@ import { attempt } from '../../_ui/attempt'
 import { useUndo } from '../../_ui/UndoBar'
 import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import { taipeiDate } from '@/lib/time'
+import { showsProgress } from '@/lib/ledger/loanProgress'
 import { applyEdit, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
@@ -66,9 +67,9 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
         if (!res.ok) undo.fail()
         return res.ok
       }),
-    details: (accountId, lookupUrl, originalAmount) =>
-      perform({ type: 'details', accountId, lookupUrl, originalAmount }, async () => {
-        const res = await attempt(() => saveAccountDetailsAction(accountId, lookupUrl, originalAmount))
+    details: (accountId, details) =>
+      perform({ type: 'details', accountId, ...details }, async () => {
+        const res = await attempt(() => saveAccountDetailsAction(accountId, details))
         if (res.ok) undo.offer('已改帳戶資料', () => attempt(() => undoAccountDetailsAction(accountId, res.prev)))
         return res.ok
       }),
@@ -124,7 +125,9 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
                 onToggle={() => toggle(`row-${r.accountId}`)}
                 onCollapse={() => setOpen(null)}
                 ops={ops}
+                month={month}
                 loan={g.side === 'liability'}
+                progress={showsProgress(g, r)}
               />
             ))}
           </ul>

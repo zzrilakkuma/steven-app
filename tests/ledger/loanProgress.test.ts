@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isFirstMonth, isTerm, loanProgress, parseFirstMonth, parseTerm, progressParts } from '@/lib/ledger/loanProgress'
+import { isFirstMonth, isTerm, loanProgress, parseFirstMonth, parseTerm, progressParts, showsProgress } from '@/lib/ledger/loanProgress'
 
 const loan = { amount: 380000, originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' }
 
@@ -61,5 +61,19 @@ describe('parseTerm and parseFirstMonth', () => {
   it('guards the server side the same way', () => {
     expect([isTerm(null), isTerm(84), isTerm(0), isTerm(601), isTerm(1.5), isTerm('84')]).toEqual([true, true, false, false, false, false])
     expect([isFirstMonth(null), isFirstMonth('2024-03-01'), isFirstMonth('2024-03-02'), isFirstMonth('2024-03'), isFirstMonth(3)]).toEqual([true, true, false, false, false])
+  })
+})
+
+describe('showsProgress', () => {
+  const none = { originalAmount: null, termMonths: null }
+  it('shows on every loan and installment row, filled in or not', () => {
+    expect(showsProgress({ side: 'liability', category: '貸款' }, none)).toBe(true)
+    expect(showsProgress({ side: 'liability', category: '分期' }, none)).toBe(true)
+  })
+  it('stays off other liabilities until something is filled in, and off assets always', () => {
+    expect(showsProgress({ side: 'liability', category: '借款' }, none)).toBe(false)
+    expect(showsProgress({ side: 'liability', category: '借款' }, { ...none, termMonths: 12 })).toBe(true)
+    expect(showsProgress({ side: 'liability', category: '其他' }, { ...none, originalAmount: 5000 })).toBe(true)
+    expect(showsProgress({ side: 'asset', category: '貸款' }, { originalAmount: 1, termMonths: 1 })).toBe(false)
   })
 })

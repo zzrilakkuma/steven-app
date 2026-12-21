@@ -16,6 +16,7 @@ afterAll(async () => {
 })
 
 const SEEN = new Date('2026-10-20T04:00:00Z')
+const EMPTY = { lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null }
 const file = path.resolve(__dirname, '../../drizzle/0009_ledger_account_lookup_url_original_amount.sql')
 // Everything after the marker comment is the backfill; run it the way drizzle does, one statement at a time.
 const backfill = readFileSync(file, 'utf8')
@@ -100,19 +101,28 @@ describe('saveAccountDetails', () => {
     const [s] = await ctx.db.insert(ledgerSnapshots).values({ month: '2026-12-01' }).returning()
     await ctx.db.insert(ledgerBalances).values({ snapshotId: s.id, accountId: a.id, amount: 10, confirmedAt: SEEN })
 
-    const prev = await saveAccountDetails(ctx.db, a.id, { lookupUrl: 'https://example.com/x', originalAmount: 600000 })
-    expect(prev).toEqual({ lookupUrl: null, originalAmount: null })
+    const next = { lookupUrl: 'https://example.com/x', originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' }
+    const prev = await saveAccountDetails(ctx.db, a.id, next)
+    expect(prev).toEqual(EMPTY)
     const view = await loadMonthView(ctx.db, '2026-12-01')
     const row = view.groups.flatMap((g) => g.rows)[0]
-    expect(row).toMatchObject({ lookupUrl: 'https://example.com/x', originalAmount: 600000, state: 'confirmed' })
+    expect(row).toMatchObject({ ...next, state: 'confirmed' })
 
-    expect(await saveAccountDetails(ctx.db, a.id, prev)).toEqual({ lookupUrl: 'https://example.com/x', originalAmount: 600000 })
+    expect(await saveAccountDetails(ctx.db, a.id, prev)).toEqual(next)
+    expect(await saveAccountDetails(ctx.db, a.id, EMPTY)).toEqual(EMPTY)
   })
 
-  it('refuses a bad link, a bad amount and an unknown account', async () => {
+  it('refuses a bad link, amount, term or first month, and an unknown account', async () => {
     const [a] = await ctx.db.insert(ledgerAccounts).values({ side: 'liability', category: '貸款', name: '甲信貸' }).returning()
-    await expect(saveAccountDetails(ctx.db, a.id, { lookupUrl: 'javascript:alert(1)', originalAmount: null })).rejects.toThrow()
-    await expect(saveAccountDetails(ctx.db, a.id, { lookupUrl: null, originalAmount: -1 })).rejects.toThrow()
-    await expect(saveAccountDetails(ctx.db, 9999, { lookupUrl: null, originalAmount: null })).rejects.toThrow()
+    await expect(saveAccountDetails(ctx.db, a.id, { ...EMPTY, lookupUrl: 'javascript:alert(1)' })).rejects.toThrow()
+    await expect(saveAccountDetails(ctx.db, a.id, { ...EMPTY, originalAmount: -1 })).rejects.toThrow()
+    await expect(saveAccountDetails(ctx.db, a.id, { ...EMPTY, termMonths: 0 })).rejects.toThrow()
+    await expect(saveAccountDetails(ctx.db, a.id, { ...EMPTY, firstPaymentMonth: '2024-03-15' })).rejects.toThrow()
+    await expect(saveAccountDetails(ctx.db, 9999, EMPTY)).rejects.toThrow()
+  })
+
+  it('keeps the term and first month checks in the database too', async () => {
+    await expect(ctx.db.insert(ledgerAccounts).values({ side: 'liability', category: '貸款', name: '乙', termMonths: 601 })).rejects.toThrow()
+    await expect(ctx.db.insert(ledgerAccounts).values({ side: 'liability', category: '貸款', name: '丙', firstPaymentMonth: '2024-03-02' })).rejects.toThrow()
   })
 })

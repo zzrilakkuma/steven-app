@@ -168,6 +168,10 @@ export const ledgerAccounts = pgTable(
     lookupUrl: text('lookup_url'),
     /** What a loan started at (原貸). */
     originalAmount: integer('original_amount'),
+    /** How many monthly installments a loan has in total (期數). */
+    termMonths: integer('term_months'),
+    /** The month of a loan's first installment, 'YYYY-MM-01'. */
+    firstPaymentMonth: date('first_payment_month'),
     sortOrder: integer('sort_order').notNull().default(0),
     archivedAt: ts('archived_at'),
     createdAt: ts('created_at').notNull().defaultNow(),
@@ -175,6 +179,8 @@ export const ledgerAccounts = pgTable(
   (t) => [
     unique('ledger_accounts_side_name_key').on(t.side, t.name),
     check('ledger_accounts_side_check', sql`${t.side} in ('asset','liability')`),
+    check('ledger_accounts_term_months_check', sql`${t.termMonths} between 1 and 600`),
+    check('ledger_accounts_first_payment_month_check', sql`extract(day from ${t.firstPaymentMonth}) = 1`),
   ],
 )
 
