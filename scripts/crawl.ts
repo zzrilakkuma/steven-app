@@ -1,12 +1,12 @@
 import { existsSync } from 'node:fs'
 import { desc, eq } from 'drizzle-orm'
-import * as webpush from 'web-push'
 import { createDb } from '@/db/client'
 import { crawlRuns } from '@/db/schema'
 import { BlockedError, politeFetcher, type Fetcher } from '@/lib/591/search'
 import { ranTooRecently } from '@/lib/crawl/minInterval'
 import { runCrawl } from '@/lib/crawl/runCrawl'
-import { sendPushes, type SendFn } from '@/lib/notify/send'
+import { sendPushes } from '@/lib/notify/send'
+import { webPushSender } from '@/lib/push/webpush'
 
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
@@ -32,21 +32,6 @@ const realFetch: Fetcher = async (url) => {
   }
 }
 
-function realSend(): SendFn | null {
-  const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !VAPID_SUBJECT) return null
-  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
-  return async (sub, payload) => {
-    try {
-      const r = await webpush.sendNotification(sub, payload)
-      return { statusCode: r.statusCode }
-    } catch (e) {
-      const statusCode = (e as { statusCode?: number }).statusCode
-      throw statusCode ? { statusCode } : e
-    }
-  }
-}
-
 async function main(): Promise<number> {
   if (existsSync('.env.local')) process.loadEnvFile('.env.local')
   const url = process.env.DATABASE_URL
@@ -60,7 +45,7 @@ async function main(): Promise<number> {
     }
     const result = await runCrawl({ db, fetchHtml: politeFetcher(realFetch, sleep, Math.random), now: () => new Date() })
     let pushed = 0
-    const send = realSend()
+    const send = webPushSender()
     if (result.pushes.length > 0) {
       if (send) pushed = (await sendPushes(db, result.pushes, send, new Date())).sent
       else console.log('VAPID not configured; pushes kept for later')

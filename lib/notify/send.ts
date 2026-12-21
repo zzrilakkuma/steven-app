@@ -1,18 +1,10 @@
-import { eq, sql } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { pushSubscriptions } from '@/db/schema'
 import { markNotified } from '@/lib/crawl/runCrawl'
+import { deliver, type SendFn } from '@/lib/push/deliver'
 import type { NotifyEvent, PushMessage } from '@/lib/notify/plan'
 
-export type SendFn = (
-  sub: { endpoint: string; keys: { p256dh: string; auth: string } },
-  payload: string,
-) => Promise<{ statusCode: number }>
-
 const MAX_BODY = 400
-
-const statusOf = (e: unknown): number | null =>
-  typeof e === 'object' && e !== null && 'statusCode' in e && typeof e.statusCode === 'number' ? e.statusCode : null
 
 /** 每則送給所有 subscription；任一台成功才 markNotified。沒有 subscription 時不動（等訂閱後補送）。 */
 export async function sendPushes(
@@ -30,24 +22,9 @@ export async function sendPushes(
     let delivered = false
     for (const s of subs) {
       if (dead.has(s.id)) continue
-      let code: number
-      try {
-        code = (await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload)).statusCode
-      } catch (e) {
-        code = statusOf(e) ?? 0
-      }
-      if (code >= 200 && code < 300) {
-        delivered = true
-        await db.update(pushSubscriptions).set({ lastSuccessAt: now }).where(eq(pushSubscriptions.id, s.id))
-      } else if (code === 404 || code === 410) {
-        dead.add(s.id)
-        await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, s.id))
-      } else {
-        await db
-          .update(pushSubscriptions)
-          .set({ failedCount: sql`${pushSubscriptions.failedCount} + 1` })
-          .where(eq(pushSubscriptions.id, s.id))
-      }
+      const r = await deliver(db, s, payload, send, now)
+      if (r === 'ok') delivered = true
+      else if (r === 'gone') dead.add(s.id)
     }
     if (delivered) {
       sent++
