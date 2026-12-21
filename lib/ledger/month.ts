@@ -1,7 +1,8 @@
 import { and, desc, eq, gt, isNull, lt, max } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { ledgerAccounts, ledgerBalances, ledgerSnapshots } from '@/db/schema'
-import { parseLookupUrl } from './accountDetails'
+import { parseLookupUrl, type AccountDetails } from './accountDetails'
+import { isFirstMonth, isTerm } from './loanProgress'
 import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from './limits'
 import { buildMonthView, type MonthView } from './monthView'
 import type { Side } from './totals'
@@ -110,21 +111,28 @@ export async function saveBalance(db: Db, month: string, accountId: number, amou
   })
 }
 
-/** What an account itself holds, in every month: where to look its balance up, and what a loan started at. */
-export type AccountDetails = { lookupUrl: string | null; originalAmount: number | null }
+export type { AccountDetails }
 
-/** Save an account's lookup link and original amount (not tied to a month). Returns what they were. */
+/** Save an account's lookup link, original amount and schedule (not tied to a month). Returns what they were. */
 export async function saveAccountDetails(db: Db, accountId: number, next: AccountDetails): Promise<AccountDetails> {
   if (next.lookupUrl !== null && parseLookupUrl(next.lookupUrl).kind !== 'ok') throw new Error('lookup url must be an http(s) link')
   if (next.originalAmount !== null) checkAmount(next.originalAmount)
+  if (!isTerm(next.termMonths)) throw new Error('term must be 1 to 600 installments')
+  if (!isFirstMonth(next.firstPaymentMonth)) throw new Error("first payment month must be 'YYYY-MM-01'")
   return db.transaction(async (tx) => {
     const [prev] = await tx
-      .select({ lookupUrl: ledgerAccounts.lookupUrl, originalAmount: ledgerAccounts.originalAmount })
+      .select({
+        lookupUrl: ledgerAccounts.lookupUrl,
+        originalAmount: ledgerAccounts.originalAmount,
+        termMonths: ledgerAccounts.termMonths,
+        firstPaymentMonth: ledgerAccounts.firstPaymentMonth,
+      })
       .from(ledgerAccounts)
       .where(eq(ledgerAccounts.id, accountId))
       .for('update')
     if (!prev) throw new Error(`unknown account ${accountId}`)
-    await tx.update(ledgerAccounts).set(next).where(eq(ledgerAccounts.id, accountId))
+    const { lookupUrl, originalAmount, termMonths, firstPaymentMonth } = next
+    await tx.update(ledgerAccounts).set({ lookupUrl, originalAmount, termMonths, firstPaymentMonth }).where(eq(ledgerAccounts.id, accountId))
     return prev
   })
 }

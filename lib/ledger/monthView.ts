@@ -1,4 +1,5 @@
 import { taipeiDate } from '@/lib/time'
+import type { AccountDetails } from './accountDetails'
 import { deltaFrom, summarizeMonth, type MonthTotals, type Side } from './totals'
 
 // The month-close screen renders a MonthView and nothing else. It is built by a pure function from what
@@ -17,9 +18,11 @@ export type MonthRow = {
   amount: number
   note: string | null
   state: RowState
-  /** Account-level, same in every month: where to look the balance up, and what a loan started at. */
+  /** Account-level, same in every month: where to look the balance up, and a loan's original amount and schedule. */
   lookupUrl: string | null
   originalAmount: number | null
+  termMonths: number | null
+  firstPaymentMonth: string | null
 }
 export type MonthGroup = { side: Side; category: string; subtotal: number; rows: MonthRow[] }
 
@@ -46,6 +49,8 @@ export type ViewAccount = {
   archivedAt: Date | null
   lookupUrl: string | null
   originalAmount: number | null
+  termMonths: number | null
+  firstPaymentMonth: string | null
 }
 export type ViewBalance = { accountId: number; amount: number; note: string | null; confirmedAt: Date | null }
 
@@ -81,6 +86,13 @@ function derive(d: Draft): MonthView {
   }
 }
 
+const accountDetails = (a: ViewAccount): AccountDetails => ({
+  lookupUrl: a.lookupUrl,
+  originalAmount: a.originalAmount,
+  termMonths: a.termMonths,
+  firstPaymentMonth: a.firstPaymentMonth,
+})
+
 export function buildMonthView(input: MonthInput): MonthView {
   const byId = new Map(input.accounts.map((a) => [a.id, a]))
   const account = (id: number) => {
@@ -102,7 +114,7 @@ export function buildMonthView(input: MonthInput): MonthView {
     const a = account(b.accountId)
     const key = `${a.side}\u0000${a.category}`
     const list = rowsBy.get(key) ?? []
-    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state, lookupUrl: a.lookupUrl, originalAmount: a.originalAmount } })
+    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state, ...accountDetails(a) } })
     rowsBy.set(key, list)
   }
 
@@ -131,7 +143,7 @@ export function buildMonthView(input: MonthInput): MonthView {
 export type MonthEdit =
   | { type: 'amount'; accountId: number; amount: number; note: string | null }
   | { type: 'unchanged'; accountId: number }
-  | { type: 'details'; accountId: number; lookupUrl: string | null; originalAmount: number | null }
+  | ({ type: 'details'; accountId: number } & AccountDetails)
   | { type: 'remove'; accountId: number }
   | { type: 'close'; on: string }
 
@@ -148,7 +160,7 @@ export function applyEdit(view: MonthView, edit: MonthEdit): MonthView {
               : edit.type === 'amount'
                 ? { ...r, amount: edit.amount, note: edit.note, state: 'confirmed' as const }
                 : edit.type === 'details'
-                  ? { ...r, lookupUrl: edit.lookupUrl, originalAmount: edit.originalAmount }
+                  ? { ...r, lookupUrl: edit.lookupUrl, originalAmount: edit.originalAmount, termMonths: edit.termMonths, firstPaymentMonth: edit.firstPaymentMonth }
                   : { ...r, state: 'confirmed' as const },
           )
     return { ...g, rows }

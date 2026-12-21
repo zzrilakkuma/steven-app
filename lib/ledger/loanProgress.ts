@@ -49,6 +49,15 @@ export function loanProgress(loan: LoanTerms, month: string): LoanProgress {
   }
 }
 
+/** Liability groups whose rows are paid back in installments. */
+const INSTALLMENT_CATEGORIES = ['貸款', '分期']
+
+/** Which rows carry the 還款進度 line: every loan and installment row, and any other liability once a schedule or original amount is filled in. */
+export function showsProgress(group: { side: string; category: string }, row: { originalAmount: number | null; termMonths: number | null }): boolean {
+  if (group.side !== 'liability') return false
+  return INSTALLMENT_CATEGORIES.includes(group.category) || row.originalAmount !== null || row.termMonths !== null
+}
+
 const PENDING = '待填'
 
 /** The three parts the row shows, in order: 已還, 剩幾期, 哪個月還清. A missing input reads 待填, never a guess. */

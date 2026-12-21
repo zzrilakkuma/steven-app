@@ -111,6 +111,12 @@
   padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal) var(--md-comp-row-padding-vertical);
 }
 
+.fieldPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--md-sys-spacing-xs);
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -174,6 +180,40 @@
 
 .quiet {
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 貸款列下面的還款進度：一行小字，下面一條已還多少的細條（負債的冷色） */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2xs);
+  padding: 0 var(--md-comp-group-padding-horizontal) var(--md-sys-spacing-xs);
+  margin-block-start: calc(var(--md-sys-spacing-2xs) * -1);
+}
+
+.progressText {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.progressTrack {
+  block-size: var(--md-comp-loan-progress-height);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-comp-loan-progress-track-color);
+  overflow: hidden;
+}
+
+.progressFill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--md-comp-loan-progress-fill-color);
+}
+
+/* 進度下面接著「到銀行查」時，不用再往上拉 */
+.progress + .lookupLink {
+  margin-block-start: calc(var(--md-sys-spacing-xs) * -1);
 }
 
 /* 貸款列下面的「到銀行查」：跟列的文字左對齊，展不展開都看得到 */

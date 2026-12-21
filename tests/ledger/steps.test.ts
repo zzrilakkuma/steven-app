@@ -12,6 +12,8 @@ const acct = (id: number, side: 'asset' | 'liability', category: string): ViewAc
   archivedAt: null,
   lookupUrl: null,
   originalAmount: null,
+  termMonths: null,
+  firstPaymentMonth: null,
 })
 const bal = (accountId: number, amount: number): ViewBalance => ({ accountId, amount, note: null, confirmedAt: SEEN })
 

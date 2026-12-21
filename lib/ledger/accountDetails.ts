@@ -1,5 +1,8 @@
 import { URL_MAX } from './limits'
 
+/** What an account itself holds, in every month: where to look its balance up, and a loan's original amount and schedule. */
+export type AccountDetails = { lookupUrl: string | null; originalAmount: number | null; termMonths: number | null; firstPaymentMonth: string | null }
+
 /** What the 查詢網址 box holds: nothing, a usable http(s) link, or something that is not one. */
 export type UrlInput = { kind: 'empty' } | { kind: 'ok'; url: string } | { kind: 'invalid' }
 

@@ -12,6 +12,8 @@ const acct = (id: number, side: 'asset' | 'liability', category: string, name: s
   archivedAt: null,
   lookupUrl: null,
   originalAmount: null,
+  termMonths: null,
+  firstPaymentMonth: null,
   ...extra,
 })
 const bal = (accountId: number, amount: number, extra: Partial<ViewBalance> = {}): ViewBalance => ({
@@ -44,8 +46,8 @@ describe('buildMonthView: nothing stored yet', () => {
   it('prefills from the previous snapshot, all carried, skipping archived accounts', () => {
     const v = buildMonthView(base)
     expect(group(v, 'asset', '現金').rows).toEqual([
-      { accountId: 1, name: '錢包', amount: 100, note: null, state: 'carried', lookupUrl: null, originalAmount: null },
-      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null },
+      { accountId: 1, name: '錢包', amount: 100, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
     ])
     expect(v.closed).toBe(false)
     expect(v.empty).toBe(false)
@@ -75,8 +77,8 @@ describe('buildMonthView: stored month', () => {
       balances: [bal(1, 120, { note: '多了零用錢' }), bal(2, 200, { confirmedAt: null }), bal(4, 400)],
     })
     expect(group(v, 'asset', '現金').rows).toEqual([
-      { accountId: 1, name: '錢包', amount: 120, note: '多了零用錢', state: 'confirmed', lookupUrl: null, originalAmount: null },
-      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null },
+      { accountId: 1, name: '錢包', amount: 120, note: '多了零用錢', state: 'confirmed', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
     ])
     expect(group(v, 'asset', '投資').rows).toEqual([]) // removed this month
     expect(v.totals).toEqual({ assets: 320, liabilities: 400, net: -80 })
@@ -150,7 +152,7 @@ describe('applyEdit', () => {
 
   it('an amount edit confirms the row, keeps the note, and moves the totals and delta', () => {
     const next = applyEdit(v, { type: 'amount', accountId: 1, amount: 150, note: '改了' })
-    expect(group(next, 'asset', '現金').rows[0]).toEqual({ accountId: 1, name: '錢包', amount: 150, note: '改了', state: 'confirmed', lookupUrl: null, originalAmount: null })
+    expect(group(next, 'asset', '現金').rows[0]).toEqual({ accountId: 1, name: '錢包', amount: 150, note: '改了', state: 'confirmed', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null })
     expect(group(next, 'asset', '現金').subtotal).toBe(350)
     expect(next.totals.assets).toBe(1350)
     expect(next.delta).toEqual({ assets: 0, liabilities: 0, net: 0 })
@@ -189,7 +191,8 @@ describe('applyEdit', () => {
       balances: [bal(1, 100, { confirmedAt: null })],
       previous: null,
     })
-    const row = applyEdit(view, { type: 'details', accountId: 1, lookupUrl: 'https://a.example', originalAmount: 500 }).groups.flatMap((g) => g.rows)[0]
-    expect(row).toMatchObject({ lookupUrl: 'https://a.example', originalAmount: 500, state: 'carried', amount: 100 })
+    const details = { lookupUrl: 'https://a.example', originalAmount: 500, termMonths: 84, firstPaymentMonth: '2024-03-01' }
+    const row = applyEdit(view, { type: 'details', accountId: 1, ...details }).groups.flatMap((g) => g.rows)[0]
+    expect(row).toMatchObject({ ...details, state: 'carried', amount: 100 })
   })
 })

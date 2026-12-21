@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import type { Db } from '@/db/client'
 import { requireSession } from '@/lib/auth/session'
-import { isLookupUrl } from '@/lib/ledger/accountDetails'
+import { isLookupUrl, type AccountDetails } from '@/lib/ledger/accountDetails'
 import { isWritableMonth } from '@/lib/ledger/format'
+import { isFirstMonth, isTerm } from '@/lib/ledger/loanProgress'
 import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from '@/lib/ledger/limits'
 import {
   addAccount,
@@ -17,7 +18,6 @@ import {
   restoreRemoved,
   saveAccountDetails,
   saveBalance,
-  type AccountDetails,
   type AddedState,
   type BalanceState,
   type RemovedState,
@@ -108,19 +108,31 @@ export async function undoBalanceAction(month: string, accountId: number, prev: 
 }
 
 // Account details belong to the account, not a month, so there is no month argument.
-export async function saveAccountDetailsAction(accountId: number, lookupUrl: string | null, originalAmount: number | null): Promise<DetailsResult> {
+function detailsFromWire(v: unknown): AccountDetails | null {
+  if (typeof v !== 'object' || v === null) return null
+  const w = v as Record<string, unknown>
+  if (!isLookupUrl(w.lookupUrl) || !(w.originalAmount === null || isAmount(w.originalAmount)) || !isTerm(w.termMonths) || !isFirstMonth(w.firstPaymentMonth)) {
+    return null
+  }
+  return { lookupUrl: w.lookupUrl, originalAmount: w.originalAmount, termMonths: w.termMonths, firstPaymentMonth: w.firstPaymentMonth }
+}
+
+// Saving and undoing are the same write: put these details on the account.
+async function writeDetails(accountId: unknown, wire: unknown) {
+  const details = detailsFromWire(wire)
+  if (!isAccountId(accountId) || !details) return { ok: false as const }
+  return runAny(() => saveAccountDetails(getDb(), accountId, details))
+}
+
+export async function saveAccountDetailsAction(accountId: number, details: AccountDetails): Promise<DetailsResult> {
   await requireSession()
-  if (!isAccountId(accountId) || !isLookupUrl(lookupUrl) || !(originalAmount === null || isAmount(originalAmount))) return { ok: false }
-  const res = await runAny(() => saveAccountDetails(getDb(), accountId, { lookupUrl, originalAmount }))
+  const res = await writeDetails(accountId, details)
   return res.ok ? { ok: true, prev: res.value } : { ok: false }
 }
 
 export async function undoAccountDetailsAction(accountId: number, prev: AccountDetails): Promise<UndoResult> {
   await requireSession()
-  if (!isAccountId(accountId) || !isLookupUrl(prev?.lookupUrl) || !(prev.originalAmount === null || isAmount(prev.originalAmount))) {
-    return { ok: false }
-  }
-  const res = await runAny(() => saveAccountDetails(getDb(), accountId, prev))
+  const res = await writeDetails(accountId, prev)
   return { ok: res.ok }
 }
 
