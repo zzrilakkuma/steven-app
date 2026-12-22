@@ -58,21 +58,30 @@ export function showsProgress(group: { side: string; category: string }, row: { 
   return INSTALLMENT_CATEGORIES.includes(group.category) || row.originalAmount !== null || row.termMonths !== null
 }
 
-/** The first field, in the panel's order, that still reads 待填; null when nothing is missing or the loan is paid off. */
-export function firstMissingTerm(loan: LoanTerms): 'originalAmount' | 'termMonths' | 'firstPaymentMonth' | null {
-  if (loan.amount === 0) return null
-  return (['originalAmount', 'termMonths', 'firstPaymentMonth'] as const).find((k) => loan[k] === null) ?? null
-}
+/** The three things Steven types in for a loan. */
+export type LoanField = 'originalAmount' | 'termMonths' | 'firstPaymentMonth'
 
-const PENDING = '待填'
+/** One of the three cells under a loan: what it says, and the field a tap leads to. `value` null reads 待填, never a guess. */
+export type LoanCell = { field: LoanField; label: string; value: string | null }
 
-/** The three parts the row shows, in order: 已還, 剩幾期, 哪個月還清. A missing input reads 待填, never a guess. */
-export function progressParts(p: LoanProgress): string[] {
-  if (p.paidOff) return ['還清了']
+/**
+ * The three cells, always in the same places. Each names the field to fill in until its answer can be worked out,
+ * then gives the answer: 原貸金額 → 已還, 總共幾期 → 剩下, 第一期 → 還清. None once the loan is paid off.
+ */
+export function loanCells(loan: LoanTerms, month: string): LoanCell[] {
+  const p = loanProgress(loan, month)
+  if (p.paidOff) return []
+  const paid: LoanCell =
+    p.paidPercent === null
+      ? { field: 'originalAmount', label: '原貸金額', value: null }
+      : { field: 'originalAmount', label: '已還', value: `${p.paidPercent}%` }
+  if (p.remaining !== null && p.payoffMonth !== null) {
+    return [paid, { field: 'termMonths', label: '剩下', value: `${p.remaining} 期` }, { field: 'firstPaymentMonth', label: '還清', value: monthLabel(p.payoffMonth) }]
+  }
   return [
-    p.paidPercent === null ? `已還${PENDING}` : `已還 ${p.paidPercent}%`,
-    p.remaining === null ? `剩幾期${PENDING}` : `剩 ${p.remaining} 期`,
-    p.payoffMonth === null ? `還清月份${PENDING}` : `${monthLabel(p.payoffMonth)} 還清`,
+    paid,
+    { field: 'termMonths', label: '總共幾期', value: loan.termMonths === null ? null : `${loan.termMonths} 期` },
+    { field: 'firstPaymentMonth', label: '第一期', value: loan.firstPaymentMonth === null ? null : monthLabel(loan.firstPaymentMonth) },
   ]
 }
 

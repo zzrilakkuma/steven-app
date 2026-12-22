@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { firstMissingTerm, isFirstMonth, isTerm, loanProgress, parseFirstMonth, parseTerm, progressParts, showsProgress } from '@/lib/ledger/loanProgress'
+import { isFirstMonth, isTerm, loanCells, loanProgress, parseFirstMonth, parseTerm, showsProgress } from '@/lib/ledger/loanProgress'
 
 const loan = { amount: 380000, originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' }
 
@@ -34,16 +34,23 @@ describe('loanProgress', () => {
   })
 })
 
-describe('progressParts', () => {
-  it('reads 已還, 剩幾期 and the payoff month', () => {
-    expect(progressParts(loanProgress(loan, '2026-12-01'))).toEqual(['已還 36%', '剩 51 期', '2031/02 還清'])
+describe('loanCells', () => {
+  const read = (l: Parameters<typeof loanCells>[0]) => loanCells(l, '2026-12-01').map((c) => `${c.label} ${c.value ?? '待填'}`)
+  it('gives the three answers once everything is filled in', () => {
+    expect(read(loan)).toEqual(['已還 36%', '剩下 51 期', '還清 2031/02'])
   })
-  it('writes 待填 for each missing part', () => {
-    expect(progressParts(loanProgress({ ...loan, termMonths: null }, '2026-12-01'))).toEqual(['已還 36%', '剩幾期待填', '還清月份待填'])
-    expect(progressParts(loanProgress({ ...loan, originalAmount: null, termMonths: null }, '2026-12-01'))).toEqual(['已還待填', '剩幾期待填', '還清月份待填'])
+  it('asks for each missing field by name, and keeps what is already filled in', () => {
+    expect(read({ ...loan, originalAmount: null, termMonths: null, firstPaymentMonth: null })).toEqual(['原貸金額 待填', '總共幾期 待填', '第一期 待填'])
+    expect(read({ ...loan, termMonths: null })).toEqual(['已還 36%', '總共幾期 待填', '第一期 2024/03'])
+    expect(read({ ...loan, firstPaymentMonth: null })).toEqual(['已還 36%', '總共幾期 84 期', '第一期 待填'])
   })
-  it('says 還清了 once the balance is 0', () => {
-    expect(progressParts(loanProgress({ ...loan, amount: 0 }, '2026-12-01'))).toEqual(['還清了'])
+  it('leads each cell to the same field whether it asks or answers', () => {
+    const fields = ['originalAmount', 'termMonths', 'firstPaymentMonth']
+    expect(loanCells(loan, '2026-12-01').map((c) => c.field)).toEqual(fields)
+    expect(loanCells({ ...loan, originalAmount: null, termMonths: null }, '2026-12-01').map((c) => c.field)).toEqual(fields)
+  })
+  it('has none once the balance is 0', () => {
+    expect(read({ ...loan, amount: 0, termMonths: null })).toEqual([])
   })
 })
 
@@ -75,17 +82,5 @@ describe('showsProgress', () => {
     expect(showsProgress({ side: 'liability', category: '借款' }, { ...none, termMonths: 12 })).toBe(true)
     expect(showsProgress({ side: 'liability', category: '其他' }, { ...none, originalAmount: 5000 })).toBe(true)
     expect(showsProgress({ side: 'asset', category: '貸款' }, { originalAmount: 1, termMonths: 1 })).toBe(false)
-  })
-})
-
-describe('firstMissingTerm', () => {
-  it('names the first field still to fill in, in the order the panel shows them', () => {
-    expect(firstMissingTerm({ ...loan, originalAmount: null, termMonths: null, firstPaymentMonth: null })).toBe('originalAmount')
-    expect(firstMissingTerm({ ...loan, termMonths: null, firstPaymentMonth: null })).toBe('termMonths')
-    expect(firstMissingTerm({ ...loan, firstPaymentMonth: null })).toBe('firstPaymentMonth')
-  })
-  it('asks for nothing once all three are filled in, or once the loan is paid off', () => {
-    expect(firstMissingTerm(loan)).toBeNull()
-    expect(firstMissingTerm({ ...loan, amount: 0, originalAmount: null, termMonths: null })).toBeNull()
   })
 })

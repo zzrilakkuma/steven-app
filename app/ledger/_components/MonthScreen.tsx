@@ -123,7 +123,8 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
                 row={r}
                 open={open === `row-${r.accountId}`}
                 onToggle={() => toggle(`row-${r.accountId}`)}
-                onOpen={() => setOpen(`row-${r.accountId}`)}
+                termsOpen={open === `terms-${r.accountId}`}
+                onOpenTerms={() => setOpen(`terms-${r.accountId}`)}
                 onCollapse={() => setOpen(null)}
                 ops={ops}
                 month={month}
@@ -161,7 +162,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
           <h1 className={`${styles.month} num`}>{monthLabel(month)}</h1>
           <p className={styles.status}>{view.closedOn ? `${closedOnLabel(view.closedOn)} 結好了` : '還沒結'}</p>
         </header>
-        {stepped ? <StepNav current={step} onSelect={goStep} /> : !view.empty && <Summary view={view} inCard />}
+        {stepped ? <StepNav current={step} onSelect={goStep} /> : !view.empty && <Summary view={view} inCard jump />}
       </section>
 
       {stepped ? (

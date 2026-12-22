@@ -21,7 +21,7 @@ export default function SidePanel({
   const s = SIDE[summary.side]
   const sub = `${summary.count} ${s.unit}${showCarried && summary.carried > 0 ? `・${summary.carried} ${summary.side === 'asset' ? '個' : '筆'}沿用上月` : ''}`
   return (
-    <section className={`${styles.side} ${s.cls}`} aria-label={s.name}>
+    <section id={`ledger-side-${summary.side}`} className={`${styles.side} ${s.cls}`} aria-label={s.name}>
       <div className={styles.sideHead}>
         <span className={styles.sign} aria-hidden="true">
           {s.sign}

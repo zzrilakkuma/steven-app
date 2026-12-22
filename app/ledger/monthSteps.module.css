@@ -90,6 +90,7 @@
 /* ── 段落夾：資產是暖色、負債是冷色；裡面的組與列仍是純白面（原則 2） ── */
 
 .side {
+  scroll-margin-block-start: var(--md-sys-spacing-md); /* 從頂端的算式跳下來時，上緣留一點 */
   display: flex;
   flex-direction: column;
   gap: var(--md-comp-side-gap);
@@ -200,6 +201,48 @@
   white-space: nowrap;
   font-size: var(--md-sys-typescale-label-medium-size);
   line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+/* 整行都點得到：連結的範圍鋪滿這一行 */
+.sumLine:has(.sumJump) {
+  position: relative;
+}
+
+.sumJump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2xs);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sumJump::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-comp-press-duration) var(--md-comp-press-easing);
+}
+
+.sumJump:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+@media (hover: hover) {
+  .sumJump:hover::after {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+
+.sumJump:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+}
+
+.sumJumpIcon {
+  width: var(--md-comp-icon-size-small);
+  height: var(--md-comp-icon-size-small);
 }
 
 .sumNet {
