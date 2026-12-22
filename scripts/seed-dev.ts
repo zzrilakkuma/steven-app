@@ -49,7 +49,9 @@ const SEEDS: Seed[] = [
 // 帳戶：一個封存的帳戶（舊證券戶，十一月沒有了）、一個零餘額（零用金）、一個很長的帳戶名稱。十二月沒有資料，「這個月」會從十一月預填。
 // 2026/08、10、11 是手寫的金額；更早的月份由八月的金額按固定比例推出（older()），只為了讓走勢有形狀。
 // 加 --ledger-empty 就不寫記帳資料，用來看「還沒有帳戶」的畫面；加 --ledger-one 只留最後一個月，用來看走勢只有一個點；
-// 加 --ledger-long 把更早的月份換成 47 個（共 50 個月、四個空檔、淨值上下起伏），用來看走勢圖在 50 個點的樣子。
+// 加 --ledger-long 把更早的月份換成 47 個（共 50 個月、四個空檔、淨值上下起伏），用來看走勢圖在 50 個點的樣子；
+// 加 --ledger-loan-new 讓一筆貸款只記過一個月、--ledger-loans-paid 讓貸款在最後一個月全部還清，用來看貸款走勢圖。
+// --ledger-one 也不寫期數和第一期，貸款才會是「資料還不夠」。
 type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean; lookupUrl?: string; originalAmount?: number; termMonths?: number; firstPaymentMonth?: string }
 const OLDER_FEW = [
   { month: '2025-06-01', asset: 0.45, liability: 1.45 },
@@ -86,8 +88,8 @@ const LEDGER_ACCOUNTS: SeedAccount[] = [
   { side: 'asset', category: '加密貨幣', name: '錢包乙', amounts: [28000, 31000, 35780] },
   { side: 'asset', category: '其他', name: '預付交通卡', amounts: [null, 450, 600] },
   { side: 'liability', category: '貸款', name: '甲信貸（原貸 600,000）', amounts: [400000, 392000, 380000], lookupUrl: 'https://example.com/loan-a', originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' },
-  { side: 'liability', category: '貸款', name: '乙信貸', amounts: [null, 430000, 420000], originalAmount: 500000 },
-  { side: 'liability', category: '貸款', name: '丙學貸', amounts: [null, null, 96000] }, // 原貸、期數、第一期都還沒填
+  { side: 'liability', category: '貸款', name: '乙信貸', amounts: [445000, 430000, 420000], originalAmount: 500000 },
+  { side: 'liability', category: '貸款', name: '丙學貸', amounts: [104000, 100000, 96000] }, // 原貸、期數、第一期、每月還款都沒填：只能從餘額推
   { side: 'liability', category: '分期', name: '手機分期', amounts: [24000, 21300, 18600], termMonths: 24, firstPaymentMonth: '2025-09-01' },
   { side: 'liability', category: '借款', name: '跟家人借', amounts: [90000, 85000, 80000] },
 ]
@@ -107,14 +109,16 @@ function shiftMonth(month: string, n: number): string {
   return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}-01`
 }
 
-async function seedLedger(db: Db, onlyLast: boolean, long: boolean) {
+type Loans = 'usual' | 'new' | 'paid'
+
+async function seedLedger(db: Db, onlyLast: boolean, long: boolean, loans: Loans) {
   const older: Older = long ? OLDER_MANY : OLDER_FEW
   const allMonths = [...older.map((o) => o.month), ...HAND_MONTHS]
   const months = onlyLast ? allMonths.slice(-1) : allMonths
   const offset = allMonths.length - months.length
   const accounts = await db
     .insert(ledgerAccounts)
-    .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, lookupUrl: a.lookupUrl ?? null, originalAmount: a.originalAmount ?? null, termMonths: a.termMonths ?? null, firstPaymentMonth: a.firstPaymentMonth ?? null, archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
+    .values(LEDGER_ACCOUNTS.map((a, i) => ({ side: a.side, category: a.category, name: a.name, sortOrder: i, lookupUrl: a.lookupUrl ?? null, originalAmount: a.originalAmount ?? null, termMonths: onlyLast ? null : (a.termMonths ?? null), firstPaymentMonth: onlyLast ? null : (a.firstPaymentMonth ?? null), archivedAt: a.archived ? new Date('2026-11-02T04:00:00Z') : null })))
     .returning({ id: ledgerAccounts.id })
   const snapshots = await db
     .insert(ledgerSnapshots)
@@ -123,7 +127,9 @@ async function seedLedger(db: Db, onlyLast: boolean, long: boolean) {
   const rows = months.flatMap((month, m) => {
     const snapshotId = snapshots.find((s) => s.month === month)!.id
     return LEDGER_ACCOUNTS.flatMap((a, i) => {
-      const amount = amountAt(a, m + offset, older)
+      const latest = m === months.length - 1
+      if (loans === 'new' && a.name === '丙學貸' && !latest) return []
+      const amount = loans === 'paid' && a.category === '貸款' && latest ? 0 : amountAt(a, m + offset, older)
       return amount === null ? [] : [{ snapshotId, accountId: accounts[i].id, amount, confirmedAt: new Date(`${month.slice(0, 8)}27T10:00:00Z`) }]
     })
   })
@@ -235,7 +241,7 @@ async function main() {
   ])
 
   const ledgerEmpty = process.argv.includes('--ledger-empty')
-  if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'))
+  if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'), process.argv.includes('--ledger-loan-new') ? 'new' : process.argv.includes('--ledger-loans-paid') ? 'paid' : 'usual')
 
   await close()
   console.log(`seeded ${SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)

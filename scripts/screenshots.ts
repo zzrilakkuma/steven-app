@@ -1,5 +1,6 @@
 // 390 寬手機截圖：npm run shots -- /hunt /saved
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
+// 只看貸款走勢圖的狀態：npm run shots -- --payoff（也會重寫假資料）
 // 不負責啟動 server；dev server 要自己用測試資料庫跑（見 .env.example）。
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -16,6 +17,7 @@ const OUT_DIR = path.resolve(__dirname, '../.superpowers/shots')
 const args = process.argv.slice(2)
 const fresh = args.includes('--fresh')
 const ledger = args.includes('--ledger')
+const payoff = args.includes('--payoff')
 const targets = args.filter((a) => !a.startsWith('--'))
 
 // /hunt?focus=3 -> hunt_focus-3
@@ -97,26 +99,16 @@ async function ledgerStates(page: Page) {
     throw new Error(`到銀行查的連結不對：${JSON.stringify(attrs)}`)
   }
   const loanB = page.locator('li', { has: page.getByRole('button', { name: /^乙信貸/ }) })
-  // 貸款的三格：填好的寫答案，沒填的寫欄位名稱和「待填」；跟家人借（借款）不顯示
-  const loanC = page.locator('li', { has: page.getByRole('button', { name: /^丙學貸/ }) })
-  const phone = page.locator('li', { has: page.getByRole('button', { name: /^手機分期/ }) })
-  const family = page.locator('li', { has: page.getByRole('button', { name: /^跟家人借/ }) })
-  const cell = (row: typeof loanA, name: RegExp) => row.getByRole('button', { name })
-  const expected: [typeof loanA, RegExp[]][] = [
-    [loanA, [/^已還 \d+%$/, /^剩下 \d+ 期$/, /^還清 2031\/02$/]],
-    [loanB, [/^已還 \d+%$/, /^總共幾期 待填$/, /^第一期 待填$/]],
-    [loanC, [/^原貸金額 待填$/, /^總共幾期 待填$/, /^第一期 待填$/]],
-    [phone, [/^原貸金額 待填$/, /^剩下 \d+ 期$/, /^還清 2027\/08$/]],
-  ]
-  for (const [row, names] of expected) {
-    for (const name of names) if ((await cell(row, name).count()) !== 1) throw new Error(`貸款的三格不對：少了 ${name}`)
-  }
-  if (await family.getByRole('button', { name: /^(已還|原貸金額)/ }).count()) throw new Error('借款不該有還款進度')
+  if (await page.getByText('待填').count()) throw new Error('負債列不該再有「待填」')
   if (await loanB.getByRole('link').count()) throw new Error('乙信貸不該有連結')
   if (!(await loanB.getByText('原貸 500,000').count())) throw new Error('乙信貸少了「原貸 500,000」')
-  await cell(loanB, /^總共幾期/).click() // 點哪一格，游標就在哪一欄
-  await page.waitForTimeout(450)
-  if (!(await loanB.getByLabel('總共幾期').evaluate((el) => el === document.activeElement))) throw new Error('點「總共幾期」後游標不在那一欄')
+  // 貸款資料收在每月面板裡，要改才打開
+  const openTerms = async (row: typeof loanA, name: RegExp) => {
+    await row.getByRole('button', { name }).click()
+    await row.getByRole('button', { name: '貸款資料' }).click()
+    await page.waitForTimeout(450)
+  }
+  await openTerms(loanB, /^乙信貸/)
   await shoot(page, 'ledger_loan_expanded')
   // 填期數與第一期：離開輸入框就存，三格跟著換
   await loanB.getByLabel('總共幾期').fill('0')
@@ -125,17 +117,8 @@ async function ledgerStates(page: Page) {
   await shoot(page, 'ledger_loan_term_invalid')
   await loanB.getByRole('button', { name: '好了' }).click()
   if (!(await loanB.getByLabel('總共幾期').isVisible())) throw new Error('有錯的時候「好了」不該收起來')
-  await loanB.getByLabel('總共幾期').fill('60')
-  await loanB.getByLabel('第一期是哪個月').fill('2026-01')
-  await loanB.getByLabel('原貸金額').focus()
-  await cell(loanB, /^剩下 49 期$/).waitFor()
-  await cell(loanB, /^還清 2030\/12$/).waitFor()
-  await loanB.evaluate((el) => el.scrollIntoView({ block: 'start' })) // 列頭與進度那行都在畫面裡
-  await page.evaluate(() => window.scrollBy(0, -80))
-  await shoot(page, 'ledger_loan_progress_filled')
-  await page.getByRole('button', { name: '復原' }).click()
-  await cell(loanB, /^第一期 待填$/).waitFor()
   await loanB.getByLabel('查詢網址').fill('javascript:alert(1)')
+  await loanB.getByLabel('總共幾期').fill('')
   await loanB.getByLabel('原貸金額').focus() // 離開網址框就檢查
   await loanB.getByText('網址要用 https:// 開頭').waitFor()
   if (await loanB.getByRole('link').count()) throw new Error('不合法的網址不該變成連結')
@@ -161,20 +144,10 @@ async function ledgerStates(page: Page) {
   const side = await page.getByRole('region', { name: '負債' }).boundingBox()
   if (!side || side.y < 0 || side.y > 48) throw new Error('點「負債」沒有跳到負債那一夾')
   await shoot(page, 'ledger_jump_liabilities')
-  await cell(loanC, /^原貸金額/).click()
-  await page.waitForTimeout(450)
-  const original = loanC.getByLabel('原貸金額')
-  if (!(await original.evaluate((el) => el === document.activeElement))) throw new Error('點「原貸金額」後游標不在那一欄')
-  await original.click({ trial: true }) // 真的看得到、點得到
-  await shoot(page, 'ledger_loan_editing')
-  await cell(loanC, /^貸款資料$/).click() // 箭頭收起
-  await page.waitForTimeout(450)
-  if (await original.isVisible()) throw new Error('箭頭沒有收起貸款資料')
-  // 借款沒有三格，從這個月的面板打開貸款資料
-  await family.getByRole('button', { name: /^跟家人借/ }).click()
-  await family.getByRole('button', { name: '填貸款資料' }).click()
-  await page.waitForTimeout(450)
-  await family.getByLabel('總共幾期').click({ trial: true })
+  const loanC = page.locator('li', { has: page.getByRole('button', { name: /^丙學貸/ }) }).filter({ has: page.getByLabel('這個月的金額') })
+  await openTerms(loanC, /^丙學貸/)
+  await loanC.getByLabel('總共幾期').click({ trial: true }) // 真的看得到、點得到
+  await loanC.getByRole('button', { name: '好了' }).click()
 
   // 走勢：十三個月、有空檔、淨值正負都有；點一個月進那個月（左上有返回），再返回走勢
   await open(page, '/ledger/trend')
@@ -235,9 +208,62 @@ async function ledgerStates(page: Page) {
   seed() // 留一份完整的假資料給之後看畫面
 }
 
+// 貸款走勢圖：還沒結（一行）、結好了、選一筆、有一筆太新、只結過一個月、全部還清
+async function payoffStates(page: Page) {
+  const closeThisMonth = async () => {
+    await open(page, '/ledger?step=review')
+    await page.getByRole('button', { name: '結好了' }).click()
+    await page.getByRole('region', { name: '貸款' }).first().waitFor()
+    await page.waitForTimeout(5600) // 復原小條 5 秒後收起
+    await page.evaluate(() => window.scrollTo(0, 0))
+  }
+  const expectText = async (text: string | RegExp) => {
+    if (!(await page.getByText(text).count())) throw new Error(`貸款走勢圖少了「${text}」`)
+  }
+
+  seed()
+  await open(page, '/ledger')
+  if (!(await page.getByText('甲銀行活存').count())) throw new Error('/ledger 沒有假資料：dev server 沒有接在測試資料庫上（見 .env.example）')
+  await shoot(page, 'payoff_open_month')
+  await page.getByRole('link', { name: /^貸款/ }).click()
+  await page.waitForURL(/\/ledger\/trend$/)
+  const card = page.getByRole('region', { name: '貸款' })
+  await card.waitFor()
+  const chart = await card.getByRole('img').boundingBox()
+  const nav = await page.getByRole('link', { name: '找房' }).boundingBox()
+  if (!chart || !nav || chart.y + chart.height > nav.y) throw new Error('走勢的第一屏看不到整張貸款圖')
+  await shoot(page, 'payoff_trend')
+  await closeThisMonth()
+  await expectText(/^大概 \d{4}\/\d{2} 還完$/)
+  await shoot(page, 'payoff_enough')
+  await shoot(page, 'payoff_enough_full', true)
+  const pick = page.getByRole('button', { name: /^乙信貸還剩|^乙信貸 還剩/ })
+  await pick.click()
+  await page.evaluate(() => window.scrollTo(0, 330)) // 圖和清單都在畫面裡
+  if ((await pick.getAttribute('aria-pressed')) !== 'true') throw new Error('點一筆貸款沒有選到')
+  await shoot(page, 'payoff_one_loan')
+
+  seed('--ledger-loan-new')
+  await open(page, '/ledger/trend')
+  await expectText(/丙學貸再結 2 個月就能估/)
+  await page.getByRole('region', { name: '貸款' }).scrollIntoViewIfNeeded()
+  await shoot(page, 'payoff_one_too_new', true)
+
+  seed('--ledger-one')
+  await open(page, '/ledger/trend')
+  await expectText('資料還不夠')
+  await shoot(page, 'payoff_too_short', true)
+
+  seed('--ledger-loans-paid')
+  await open(page, '/ledger/trend')
+  await expectText('貸款都還清了')
+  await shoot(page, 'payoff_paid', true)
+  seed()
+}
+
 async function main() {
-  if (targets.length === 0 && !ledger) {
-    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger')
+  if (targets.length === 0 && !ledger && !payoff) {
+    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff）')
     process.exit(1)
   }
   mkdirSync(OUT_DIR, { recursive: true })
@@ -263,6 +289,7 @@ async function main() {
     await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' })
     await shoot(page, nameOf(p))
   }
+  if (payoff || ledger) await payoffStates(page)
   if (ledger) await ledgerStates(page)
   await browser.close()
 }
