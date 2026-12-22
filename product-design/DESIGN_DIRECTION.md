@@ -210,6 +210,8 @@
 | 載入中 | waiting | 300ms 內不顯示；之後顯示與列相同形狀的骨架 | — | 不變 | unconfirmed |
 | 新物件出現 | — | nothing：資料是開 app 時就有的，不做進場動畫 | — | — | confirmed |
 | 記帳月結換步驟（資產 → 負債 → 看結果） | — | nothing：換步驟算導覽，直接換、回到頁首；步驟列與底部按鈕只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
+| 貸款資料展開／收起 | continuity | 同列的展開與收合；右邊箭頭轉向 | 同列展開（`medium2`／`short4`）；箭頭 `short4`, `standard` | 直接展開、箭頭直接換向 | unconfirmed |
+| 記帳點算式的「資產」「負債」 | — | nothing：算導覽，直接到那一夾；只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）

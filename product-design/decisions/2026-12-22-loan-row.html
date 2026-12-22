@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>貸款列怎麼顯示進度、怎麼填（2026-12-22）</title>
+<link rel="stylesheet" href="../../app/tokens.css">
+<style>
+  body { margin: 0; padding: var(--md-sys-spacing-xl); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: var(--md-sys-typescale-plain-font); font-size: var(--md-sys-typescale-title-medium-size); line-height: 1.7; }
+  main { max-width: 860px; margin-inline: auto; }
+  h1 { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); }
+  h2 { margin: var(--md-sys-spacing-2xl) 0 0; font-size: 20px; }
+  p { margin: var(--md-sys-spacing-xs) 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: var(--md-sys-spacing-xs); border-bottom: 1px solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
+  .pair { display: flex; flex-wrap: wrap; gap: var(--md-sys-spacing-xl); }
+  figure { margin: var(--md-sys-spacing-sm) 0 0; }
+  figcaption { font-weight: 600; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--md-sys-color-outline-variant); }
+</style>
+</head>
+<body><main>
+<h1>貸款列怎麼顯示進度、怎麼填</h1>
+<p>狀態：照建議做在 PR #4，等 Steven 看過。截圖是 390px 的真實畫面，資料是假的。</p>
+<p><b>做法：</b>「填寫」按鈕拿掉。每筆貸款下面固定三格，沒填的格子寫欄位名稱和「待填」，填好了同一格就換成答案。貸款資料有自己的面板，不再混在每個月要改的金額裡。</p>
+
+<h2>原本的問題</h2>
+<table>
+<tr><th>看到的</th><th>對 Steven 的影響</th></tr>
+<tr><td>一列擠了小字、按鈕、細條、銀行連結，每筆貸款再重複一次（V1、V4）</td><td>眼睛沒有落點，四筆貸款就是四顆一樣的按鈕</td></tr>
+<tr><td>「剩幾期待填・還清月份待填」寫的是算出來的結果，不是要填的東西</td><td>看不出其實是要填「總共幾期」和「第一期」</td></tr>
+<tr><td>只填一次的貸款資料，和每個月都改的金額、備註排在同一張表單</td><td>要在六個欄位裡找三個</td></tr>
+<tr><td>都填好之後入口就不見了</td><td>填錯要改時，又得猜要點列名</td></tr>
+<tr><td>結好的月份，負債排在所有資產下面</td><td>正式資料有 17 個資產列，要一直捲</td></tr>
+</table>
+
+<h2>比較過的做法</h2>
+<table>
+<tr><th>做法</th><th>好處</th><th>代價</th><th>什麼時候選它</th></tr>
+<tr><td>A. 留著「填寫」按鈕，只調樣式</td><td>改動最少</td><td>按鈕重複、填完就沒有入口的問題都還在</td><td>只想讓它安靜一點</td></tr>
+<tr><td><b>B. 三格（建議，已做）</b></td><td>缺什麼就寫在缺的地方，點了就填（原則 1「卡片上就決定」）；每列對齊、好比較；數字仍在純白面上（原則 2）</td><td>每列多一行高</td><td>想在列上就看懂、就填好</td></tr>
+<tr><td>C. 負債最上面放一張「還有 4 筆沒填」，一次填完</td><td>第一次填最快</td><td>像在催（違反原則 4「沒新東西就安靜」），而且只用得到一次</td><td>貸款多到一列一列點很煩</td></tr>
+</table>
+<p>要捲很久的問題，用頂端算式的兩行當連結。沒有把負債移到上面，也沒有把資產收起來，因為「資產在前、結好後一頁到底」是已確認的。</p>
+
+<section><h2>都沒填</h2><p>丙學貸三樣都缺。之前一行寫三次「待填」，旁邊再一顆按鈕；現在三格各寫缺什麼，點哪一格就填哪一欄。</p><div class="pair">
+<figure><figcaption>改之前</figcaption><img src="2026-12-22-loan-row/before-unfilled.png" width="390" height="844" alt="改之前：都沒填"></figure>
+<figure><figcaption>改之後</figcaption><img src="2026-12-22-loan-row/after-unfilled.png" width="390" height="844" alt="改之後：都沒填"></figure>
+</div></section>
+<section><h2>正在填</h2><p>之前要在每月金額、備註之間找貸款的欄位；現在只有貸款自己的資料，底下有「好了」。</p><div class="pair">
+<figure><figcaption>改之前</figcaption><img src="2026-12-22-loan-row/before-editing.png" width="390" height="844" alt="改之前：正在填"></figure>
+<figure><figcaption>改之後</figcaption><img src="2026-12-22-loan-row/after-editing.png" width="390" height="844" alt="改之後：正在填"></figure>
+</div></section>
+<section><h2>填了一部分</h2><p>原貸填好，那一格就換成「已還 40%」；還缺的兩格不動。</p><div class="pair">
+<figure><figcaption>改之前</figcaption><img src="2026-12-22-loan-row/before-partly.png" width="390" height="844" alt="改之前：填了一部分"></figure>
+<figure><figcaption>改之後</figcaption><img src="2026-12-22-loan-row/after-partly.png" width="390" height="844" alt="改之後：填了一部分"></figure>
+</div></section>
+<section><h2>都填了</h2><p>三格都是答案。之後要改，點任一格或右邊的箭頭，不用記得點列名。</p><div class="pair">
+<figure><figcaption>改之前</figcaption><img src="2026-12-22-loan-row/before-filled.png" width="390" height="844" alt="改之前：都填了"></figure>
+<figure><figcaption>改之後</figcaption><img src="2026-12-22-loan-row/after-filled.png" width="390" height="844" alt="改之後：都填了"></figure>
+</div></section>
+<section><h2>畫面頂端（結好的月份）</h2><p>「資產」「負債」兩行多了往下的箭頭，點「負債」直接到信貸，不用捲過所有資產。</p><div class="pair">
+<figure><figcaption>改之前</figcaption><img src="2026-12-22-loan-row/before-top.png" width="390" height="844" alt="改之前：畫面頂端（結好的月份）"></figure>
+<figure><figcaption>改之後</figcaption><img src="2026-12-22-loan-row/after-top.png" width="390" height="844" alt="改之後：畫面頂端（結好的月份）"></figure>
+</div></section>
+
+<h2>沒做的事</h2>
+<p>沒有找其他產品的參考例子。沒有在真的 iPhone 上試過。計算方式、欄位、儲存與復原都和之前一樣。</p>
+</main></body></html>

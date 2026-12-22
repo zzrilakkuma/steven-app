@@ -36,6 +36,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-18 | build | 找房位置從離南港車站 1.5 公里放寬到 2 公里：`PRODUCT_BRIEF.md` › Search Criteria › 位置 | 1.5 公里圈內 22,000 以下只有 4 間、符合的 2 間；放到 2 公里多 4 間左右。PM：「好試試看」 | PM in the conversation |
 | 2026-12-21 | build | 負債列加還款進度：貸款與分期的列下面一行「已還 36%・剩 51 期・2031/02 還清」，有原貸金額時加一條負債冷色的已還細條，沒填的部分寫「待填」；展開後多「總共幾期」「第一期是哪個月」兩欄，跟原貸金額、查詢網址一起存、附復原（migration 0011）：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月；記帳規格第 6 節 | owner 要在月結時看到每筆信貸還了多少、還剩幾期、哪個月還清（coordinator 轉達）；剩幾期與還清月份只用期數和第一期算，不從每月還款額或利率推，照「沒填就寫待填，不要猜」；進度條用負債段落既有的兩個顏色，不新增顏色（原則 2：數字在純白面上清楚可讀） | owner via coordinator；unconfirmed（文案、「剩幾期」含這個月、只算到月份不算到日、借款與其他類別填了才顯示、進度條） |
 | 2026-12-22 | feature-change | 還款進度有「待填」的列加「填寫」入口，整行可點，直接到第一個沒填的欄位；原貸金額的提示字改成例子：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月 | owner 在手機上找不到哪裡可以填（「沒看到，有按鈕嗎」）：原本只有點列名才展開，點「待填」沒有反應 | owner via coordinator（要看得到的入口）；unconfirmed（文案、外框膠囊、都填了就不顯示） |
+| 2026-12-22 | build | 貸款列改成固定三格，沒填的格子就是填的入口，「填寫」按鈕拿掉；貸款資料和每月金額分成兩個面板；結好的月份從頂端算式直接到負債：`decisions/2026-12-22-loan-row.html`、`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、`DESIGN_DIRECTION.md` › Motion | owner 看過「填寫」按鈕說「這個不行」，要用設計方向重新調整；也要處理捲過 17 個資產列才到信貸 | owner via coordinator（要重新設計）；unconfirmed（新的做法） |
 
 ## Open Questions（待確認）
 
@@ -54,8 +55,8 @@ Earlier entries: log/2026.md (12)
 | 2026-12-18 | 負債列的「到銀行查」寫法與位置、欄位名稱「原貸金額」「查詢網址」、國泰的網址套用到所有名稱以「國泰信貸」開頭的帳戶，還沒確認；結帳日的寫法（「12/18 結好了」「10/15 結」）與匯入的舊月份要不要補真正的結帳日也還沒決定；另外，月結分步驟做出來時 agent 自己決定的項目也還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
-| 2026-12-21 | 還款進度的寫法（「已還 36%・剩 51 期・2031/02 還清」「剩幾期待填」）、「剩幾期」把這個月那期算進去、還清只寫到月份、借款與其他負債要填了期數或原貸才顯示、兩個新欄位叫「總共幾期」「第一期是哪個月」，還沒確認；每筆信貸的期數與第一期月份要 owner 在 app 裡填 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
-| 2026-12-22 | 「填寫」的寫法與樣子（外框膠囊）、三樣都填了就收起來（之後要改就點列名展開），可以嗎？ | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
+| 2026-12-21 | 「剩幾期」把這個月那期算進去、還清只寫到月份、借款與其他負債要填了期數或原貸才顯示、兩個新欄位叫「總共幾期」「第一期是哪個月」，還沒確認；每筆信貸的期數與第一期月份要 owner 在 app 裡填 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
+| 2026-12-22 | 貸款列的三格、分開的貸款資料面板、頂端算式可點，這樣可以嗎？ | `decisions/2026-12-22-loan-row.html`；`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
 
 ## Resolved Questions（已解決）
 
