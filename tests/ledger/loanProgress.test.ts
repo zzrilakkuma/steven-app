@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isFirstMonth, isTerm, loanProgress, parseFirstMonth, parseTerm, progressParts, showsProgress } from '@/lib/ledger/loanProgress'
+import { firstMissingTerm, isFirstMonth, isTerm, loanProgress, parseFirstMonth, parseTerm, progressParts, showsProgress } from '@/lib/ledger/loanProgress'
 
 const loan = { amount: 380000, originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' }
 
@@ -75,5 +75,17 @@ describe('showsProgress', () => {
     expect(showsProgress({ side: 'liability', category: '借款' }, { ...none, termMonths: 12 })).toBe(true)
     expect(showsProgress({ side: 'liability', category: '其他' }, { ...none, originalAmount: 5000 })).toBe(true)
     expect(showsProgress({ side: 'asset', category: '貸款' }, { originalAmount: 1, termMonths: 1 })).toBe(false)
+  })
+})
+
+describe('firstMissingTerm', () => {
+  it('names the first field still to fill in, in the order the panel shows them', () => {
+    expect(firstMissingTerm({ ...loan, originalAmount: null, termMonths: null, firstPaymentMonth: null })).toBe('originalAmount')
+    expect(firstMissingTerm({ ...loan, termMonths: null, firstPaymentMonth: null })).toBe('termMonths')
+    expect(firstMissingTerm({ ...loan, firstPaymentMonth: null })).toBe('firstPaymentMonth')
+  })
+  it('asks for nothing once all three are filled in, or once the loan is paid off', () => {
+    expect(firstMissingTerm(loan)).toBeNull()
+    expect(firstMissingTerm({ ...loan, amount: 0, originalAmount: null, termMonths: null })).toBeNull()
   })
 })
