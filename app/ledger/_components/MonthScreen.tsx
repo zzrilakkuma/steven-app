@@ -7,7 +7,6 @@ import { attempt } from '../../_ui/attempt'
 import { useUndo } from '../../_ui/UndoBar'
 import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import { taipeiDate } from '@/lib/time'
-import { showsProgress } from '@/lib/ledger/loanProgress'
 import { applyEdit, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
@@ -127,9 +126,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
                 onOpenTerms={() => setOpen(`terms-${r.accountId}`)}
                 onCollapse={() => setOpen(null)}
                 ops={ops}
-                month={month}
                 loan={g.side === 'liability'}
-                progress={showsProgress(g, r)}
               />
             ))}
           </ul>
