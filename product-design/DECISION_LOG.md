@@ -12,19 +12,10 @@ Designer: none
 
 ## Entries（紀錄）
 
+Earlier entries: log/2026.md (12)
+
 | Date | Mode | Change | Reason | Confirmed by |
 | --- | --- | --- | --- | --- |
-| 2026-12-11 | discover | 研究摘要寫入 `PRODUCT_BRIEF.md` › Research Summary | PM 確認研究摘要：照 591 卡片順序、可愛靠微動效、已下架要標示、卡片標籤精簡 | PM in the conversation |
-| 2026-12-11 | discover | 只做淺色、不做深色模式；比較頁字型用 jf open 粉圓 v2.1（`product-design/fonts/`，SIL OFL 1.1，4.9 MB） | 白底黃圓點是 app 的個性，深色之後再說；iPhone 沒有內建繁體圓體，需載入字型才看得到真實效果 | PM in the conversation |
-| 2026-12-11 | discover | 寫入 `DESIGN_DIRECTION.md` 全文，選自 `direction-comparison.html` 方向 C「今天的小報」（未混）；設計原則五條確認；比較頁標記已選 | PM 在比較頁選 C，原則回答「都可以」，沒有其他參考 | PM via comparison page |
-| 2026-12-11 | discover | 寫入 `EXPERIENCE_MAP.md` 的導覽、核心任務路徑、功能清單與畫面狀態；列加照片小方圖（`PRODUCT_BRIEF.md` › Search Criteria、`DESIGN_DIRECTION.md` › Content）；產生 `color-system.html`；建 `CLAUDE.md` 指向設計文件 | PM 確認畫面規劃、深度門檻與列上放縮圖，選擇建 CLAUDE.md | PM in the conversation |
-| 2026-12-11 | feature-change | 新增「之前」切換（secondary，小報頂端，1 步，不影響核心任務）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States | PM 決定小報只放今天的，前幾天沒處理的收進「之前」 | PM in the conversation |
-| 2026-12-11 | feature-change | 記帳開始設計，只做每月快照：`PRODUCT_BRIEF.md` › Product Summary、Non-Goals、Related Documents；`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry、Screens And States；行為寫在 `docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md` | PM 不再用 Notion 記帳，要把每月快照的記法做進 app；原本登記為「之後再做」 | PM in the conversation（開始做、只做每月快照、做成底部導覽項）；unconfirmed（tier、切換、畫面狀態） |
-| 2026-12-11 | feature-change | 記帳的四項決定：月結為 secondary（`EXPERIENCE_MAP.md` › Feature Registry）；記帳頂端只放數字、不用粉圓開頭句（`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月）；月份用記的當下那個月、信用卡應繳不算負債（記帳規格第 6、13 節） | PM 看過規格草稿後回答 | PM in the conversation |
-| 2026-12-15 | build | 找房小報的錯誤狀態改成「上次抓 591 失敗，下個整點會再試」（on-surface-variant，不用 error 紅），拿掉「＋重試」：`EXPERIENCE_MAP.md` › Screens And States › 找房小報 | app 端重試要帶 GitHub token 去觸發抓取，為一個按鈕不划算；每小時本來就會再抓（計畫 2 Task 6 brief） | controller ruling (plan 2 Task 6)；unconfirmed by PM |
-| 2026-12-15 | build | 找房小報、之前、收藏做好（今天／之前／收藏切換、收藏與不要附復原、列上打星與備註）：`EXPERIENCE_MAP.md` › Feature Registry、Core Tasks、Screens And States | 計畫 2 Task 6 實作；比較頁留給 Task 7 | plan 2 Task 6 |
-| 2026-12-15 | build | 物件詳細頁與比較頁做好，收藏分頁加勾選：`EXPERIENCE_MAP.md` › Core Tasks（2、3 的 Result）、Feature Registry、Screens And States › 物件詳細頁、比較。agent 自己決定的項目：比較頁欄頭放照片＋兩行標題（連到詳細頁）；比較列只在勾 2–3 間時出現，進場 `short4` decelerate、離場 `short3` accelerate（同復原小條）；勾滿 3 間後其餘勾選框變淡停用，沒有提示文字；詳細頁與比較頁不做換頁動畫（`DESIGN_DIRECTION.md` › Motion 的「進詳細頁／返回」仍是 unconfirmed 草稿）；比較頁「可開伙」未標示寫「沒標示」、電梯寫「不明」；詳細頁電梯只在頂樓加蓋顯示；收藏／不要的 server action 改為 revalidate `/hunt` 整個 layout，詳細頁與比較頁才會看到新的 mark | 計畫 2 Task 7 實作；上述項目文件沒寫到，先照原則 4（安靜）與 5（照 591）決定 | plan 2 Task 7；unconfirmed by PM |
-| 2026-12-15 | build | 詳細頁與比較頁複查後調整：勾選存在網址 `?pick=`（返回與重新整理保留，無效的靜靜丟掉）、比較列與復原小條同時出現時上下疊放、比較頁欄頭加「已下架」、「元/月」放得下就與數字同行：`EXPERIENCE_MAP.md` › Screens And States › 物件詳細頁、比較 | 復原小條會蓋住比較列 5 秒；從比較頁返回勾選會消失；比較時看不出已下架（plan 2 Task 7 review） | plan 2 Task 7 review；unconfirmed by PM |
 | 2026-12-15 | build | 設定與首次開啟引導（開始用）做好，登入標為已做：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 設定、首次開啟引導；開關動效寫在 `DESIGN_DIRECTION.md` › Motion。agent 自己決定的項目：說明句與按鈕放在白面板上、次要按鈕「先不用，直接看」用白底框線、引導每個狀態都能離開、開關存的時候不變淡、App 圖示的圓點照背景斜向格子排 | 計畫 2 Task 8 實作；說明句壓在圓點上不好讀，照原則 2（可愛在旁邊，數字在中間） | plan 2 Task 8；unconfirmed by PM |
 | 2026-12-15 | build | 找房上線：部署到 Vercel（`https://steven-app-mu.vercel.app`，區域 sin1），iPhone 加入主畫面、登入、開通知、測試推播都驗收通過；成功指標從這天開始觀察：`PRODUCT_BRIEF.md` › Success Measures | 計畫 2 Task 9；Steven 在 iPhone 上驗收後回覆「驗收通過了」，測試推播送達（Apple push 回 201） | PM in the conversation |
 | 2026-12-15 | feature-change | 登入改用 passkey 解鎖，新增「設定 passkey」畫面（occasional，登入畫面下方連結，1 步，不影響核心任務與導覽）：`EXPERIENCE_MAP.md` › Feature Registry、Screens And States › 登入、設定 passkey | PM 要把登入的密碼改成 passkey；密碼只留著把關第一次設定 | PM in the conversation（改用 passkey）；unconfirmed（設定方式、文案、狀態） |
@@ -44,6 +35,7 @@ Designer: none
 | 2026-12-18 | feature-change | 找房小報的「今天」與「之前」合成一張清單，頂端只剩「全部／收藏」；每列加標籤寫哪一天找到的（「12/18 找到」），照日期新的在前：`EXPERIENCE_MAP.md` › Feature Registry › 之前（removed）、Screens And States | PM 原話「不用分成兩張了，就合成一張清單…用日期的標籤來分，看是哪一天找到的」 | PM in the conversation；unconfirmed（分頁叫「全部」、標籤寫「M/D 找到」、收藏的留在全部直到下架） |
 | 2026-12-18 | build | 找房位置從離南港車站 1.5 公里放寬到 2 公里：`PRODUCT_BRIEF.md` › Search Criteria › 位置 | 1.5 公里圈內 22,000 以下只有 4 間、符合的 2 間；放到 2 公里多 4 間左右。PM：「好試試看」 | PM in the conversation |
 | 2026-12-21 | build | 負債列加還款進度：貸款與分期的列下面一行「已還 36%・剩 51 期・2031/02 還清」，有原貸金額時加一條負債冷色的已還細條，沒填的部分寫「待填」；展開後多「總共幾期」「第一期是哪個月」兩欄，跟原貸金額、查詢網址一起存、附復原（migration 0011）：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月；記帳規格第 6 節 | owner 要在月結時看到每筆信貸還了多少、還剩幾期、哪個月還清（coordinator 轉達）；剩幾期與還清月份只用期數和第一期算，不從每月還款額或利率推，照「沒填就寫待填，不要猜」；進度條用負債段落既有的兩個顏色，不新增顏色（原則 2：數字在純白面上清楚可讀） | owner via coordinator；unconfirmed（文案、「剩幾期」含這個月、只算到月份不算到日、借款與其他類別填了才顯示、進度條） |
+| 2026-12-22 | feature-change | 還款進度有「待填」的列加「填寫」入口，整行可點，直接到第一個沒填的欄位；原貸金額的提示字改成例子：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月 | owner 在手機上找不到哪裡可以填（「沒看到，有按鈕嗎」）：原本只有點列名才展開，點「待填」沒有反應 | owner via coordinator（要看得到的入口）；unconfirmed（文案、外框膠囊、都填了就不顯示） |
 
 ## Open Questions（待確認）
 
@@ -63,6 +55,7 @@ Designer: none
 | 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
 | 2026-12-21 | 還款進度的寫法（「已還 36%・剩 51 期・2031/02 還清」「剩幾期待填」）、「剩幾期」把這個月那期算進去、還清只寫到月份、借款與其他負債要填了期數或原貸才顯示、兩個新欄位叫「總共幾期」「第一期是哪個月」，還沒確認；每筆信貸的期數與第一期月份要 owner 在 app 裡填 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
+| 2026-12-22 | 「填寫」的寫法與樣子（外框膠囊）、三樣都填了就收起來（之後要改就點列名展開），可以嗎？ | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
 
 ## Resolved Questions（已解決）
 
