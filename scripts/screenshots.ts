@@ -100,7 +100,7 @@ async function ledgerStates(page: Page) {
   // 還款進度：甲信貸三樣都填了；乙信貸只有原貸，期數與還清月份寫「待填」；手機分期沒有原貸；跟家人借（借款）不顯示
   const phone = page.locator('li', { has: page.getByRole('button', { name: /^手機分期/ }) })
   const family = page.locator('li', { has: page.getByRole('button', { name: /^跟家人借/ }) })
-  const progressOf = async (row: typeof loanA) => (await row.locator('p').first().textContent()) ?? ''
+  const progressOf = async (row: typeof loanA) => (await row.getByText(/^已還/).first().textContent()) ?? ''
   const expected: [typeof loanA, RegExp][] = [
     [loanA, /^已還 \d+%・剩 \d+ 期・2031\/02 還清$/],
     [loanB, /^已還 \d+%・剩幾期待填・還清月份待填$/],
@@ -149,6 +149,25 @@ async function ledgerStates(page: Page) {
   await page.waitForTimeout(450)
   await shoot(page, 'ledger_closed')
   await shoot(page, 'ledger_closed_full', true)
+
+  // 結好的月份：信貸在資產下面。還有「待填」的列有「填寫」，點那行字就展開、游標在第一個沒填的欄位；三樣都填了的列沒有
+  await page.waitForTimeout(5600) // 復原小條 5 秒後收起
+  if (await loanA.getByRole('button', { name: /填寫/ }).count()) throw new Error('甲信貸都填了，不該有「填寫」')
+  const fill = loanB.getByRole('button', { name: /填寫/ })
+  await fill.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const fillBox = await fill.boundingBox()
+  if (!fillBox || fillBox.height < 48) throw new Error('「填寫」的觸控高度不到 48')
+  await shoot(page, 'ledger_loan_fill')
+  await loanB.getByText(/剩幾期待填/).click()
+  await page.waitForTimeout(450)
+  const first = loanB.getByLabel('第一期是哪個月') // 期數前面填過了（復原只退最後一次儲存）
+  if (!(await first.evaluate((el) => el === document.activeElement))) throw new Error('點「待填」後游標不在「第一期是哪個月」')
+  await first.click({ trial: true }) // 真的看得到、點得到
+  await shoot(page, 'ledger_loan_fill_open')
+  await phone.getByRole('button', { name: /填寫/ }).click()
+  await page.waitForTimeout(450)
+  if (!(await phone.getByLabel('原貸金額').evaluate((el) => el === document.activeElement))) throw new Error('手機分期的游標不在「原貸金額」')
+  if ((await loanB.getByRole('button', { name: /^乙信貸/ }).getAttribute('aria-expanded')) !== 'false') throw new Error('一次只該展開一列')
 
   // 走勢：十三個月、有空檔、淨值正負都有；點一個月進那個月（左上有返回），再返回走勢
   await open(page, '/ledger/trend')
