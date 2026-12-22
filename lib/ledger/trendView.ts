@@ -8,6 +8,12 @@ export function monthIndex(month: string): number {
   return Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1
 }
 
+/** 'YYYY-MM-01' moved `n` months on. */
+export function addMonths(month: string, n: number): string {
+  const i = monthIndex(month) + n
+  return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-01`
+}
+
 /** `x` runs from 0 (first recorded month) to 1 (last), in proportion to calendar months. One point sits at 0.5. */
 export type TrendPoint = { month: string; net: number; x: number }
 /** closedOn: Taipei date the month was closed ('YYYY-MM-DD'), null if never. */

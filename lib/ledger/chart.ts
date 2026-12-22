@@ -1,4 +1,5 @@
 import { formatAmount, monthLabel } from './format'
+import type { LoanPoint } from './payoff'
 import { monthIndex, type TrendPoint } from './trendView'
 
 // Geometry for the net worth line chart: everything the SVG needs, as numbers and strings, so the component
@@ -54,6 +55,8 @@ export function niceTicks(min: number, max: number): number[] {
   return ticks
 }
 
+const linePath = (dots: { x: number; y: number }[]) => (dots.length < 2 ? '' : dots.map((d, i) => `${i === 0 ? 'M' : 'L'}${d.x} ${d.y}`).join(' '))
+
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 type Placed = { x: number; text: string; anchor: 'start' | 'middle' | 'end'; from: number; to: number }
@@ -81,10 +84,11 @@ function monthLabels(points: TrendPoint[], xOf: (x: number) => number): ChartLay
   return kept.map(({ x, text, anchor }) => ({ x: r1(x), text, anchor }))
 }
 
-export function layoutChart(points: TrendPoint[], size: ChartSize): ChartLayout {
+/** `floor` stretches the scale down to a value even when no point is that low. */
+export function layoutChart(points: TrendPoint[], size: ChartSize, floor = Infinity): ChartLayout {
   if (points.length === 0) throw new Error('no points to chart')
   const nets = points.map((p) => p.net)
-  const ticks = niceTicks(Math.min(...nets), Math.max(...nets))
+  const ticks = niceTicks(Math.min(floor, ...nets), Math.max(...nets))
   const labels = ticks.map((v) => formatAmount(v))
   const left = Math.ceil(Math.max(...labels.map((l) => l.length)) * CHAR_W) + 12
   const plot = { left, right: size.width - RIGHT, top: TOP, bottom: size.height - BOTTOM }
@@ -102,6 +106,42 @@ export function layoutChart(points: TrendPoint[], size: ChartSize): ChartLayout 
     xMarks: dots.map((d) => d.x),
     dots,
     showDots: points.length <= MAX_DOTS,
-    path: dots.length < 2 ? '' : dots.map((d, i) => `${i === 0 ? 'M' : 'L'}${d.x} ${d.y}`).join(' '),
+    path: linePath(dots),
+  }
+}
+
+export type PayoffChartLayout = Pick<ChartLayout, 'plot' | 'yTicks' | 'xLabels'> & {
+  /** One mark per closed month; the estimated months have none. */
+  xMarks: number[]
+  /** What was recorded, and the same line closed down to the baseline. Empty with a single month. */
+  past: string
+  pastArea: string
+  /** What is estimated, starting from the last recorded month. Empty without an estimate. */
+  future: string
+  now: { x: number; y: number }
+  /** Where the estimate reaches 0; null without one. */
+  end: { x: number; y: number } | null
+}
+
+/** Balances still owed: recorded months, then the estimate down to 0, on one real time axis that starts at 0. */
+export function layoutPayoffChart(history: LoanPoint[], forecast: LoanPoint[], size: ChartSize): PayoffChartLayout {
+  const all = [...history, ...forecast]
+  const first = monthIndex(all[0].month)
+  const span = monthIndex(all[all.length - 1].month) - first
+  const points = all.map((p) => ({ month: p.month, net: p.amount, x: span === 0 ? 0.5 : (monthIndex(p.month) - first) / span }))
+  const { plot, yTicks, xLabels, dots } = layoutChart(points, size, 0)
+  const recorded = dots.slice(0, history.length)
+  const past = linePath(recorded)
+  const now = recorded[recorded.length - 1]
+  return {
+    plot,
+    yTicks,
+    xLabels,
+    xMarks: recorded.map((d) => d.x),
+    past,
+    pastArea: past && `${past} L${now.x} ${plot.bottom} L${recorded[0].x} ${plot.bottom} Z`,
+    future: linePath(dots.slice(history.length - 1)),
+    now,
+    end: forecast.length > 0 ? dots[dots.length - 1] : null,
   }
 }
