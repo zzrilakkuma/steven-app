@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import controls from '../../_ui/controls.module.css'
 import { ExternalLinkIcon } from '../../hunt/_components/icons'
 import { parseLookupUrl, type AccountDetails } from '@/lib/ledger/accountDetails'
 import { formatAmount, parseAmount } from '@/lib/ledger/format'
 import { NOTE_MAX, URL_MAX } from '@/lib/ledger/limits'
-import { parseFirstMonth, parseTerm } from '@/lib/ledger/loanProgress'
+import { firstMissingTerm, parseFirstMonth, parseTerm } from '@/lib/ledger/loanProgress'
 import type { MonthRow } from '@/lib/ledger/monthView'
 import styles from '../ledger.module.css'
 import ExpandRow from './ExpandRow'
@@ -26,6 +27,7 @@ type Props = {
   month: string
   open: boolean
   onToggle: () => void
+  onOpen: () => void
   onCollapse: () => void
   ops: RowOps
   /** A liability: it gets the loan fields in its panel. */
@@ -38,7 +40,7 @@ const termText = (n: number | null) => (n === null ? '' : String(n))
 const monthText = (m: string | null) => (m === null ? '' : m.slice(0, 7))
 
 /** 一個帳戶一列；點一下原地展開：金額、備註、「沒變」、「這個月沒有了」。離開輸入框就存。 */
-export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops, loan = false, progress = false }: Props) {
+export default function BalanceRow({ row, month, open, onToggle, onOpen, onCollapse, ops, loan = false, progress = false }: Props) {
   const panelId = `ledger-panel-${row.accountId}`
   const [amountText, setAmountText] = useState(String(row.amount))
   const [noteText, setNoteText] = useState(row.note ?? '')
@@ -114,6 +116,19 @@ export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops
     if (await ops.unchanged(row.accountId)) onCollapse()
   }
 
+  /** 「填寫」：展開這一列，游標放進第一個還沒填的欄位。 */
+  function fill() {
+    const field = firstMissingTerm(row)
+    flushSync(onOpen) // iPhone 只有在點擊當下 focus 才會跳出鍵盤，所以先讓面板展開
+    const input = panel.current?.querySelector<HTMLInputElement>(`[data-term="${field}"]`)
+    if (!input) return
+    input.focus({ preventScroll: true })
+    const opening = document.getElementById(panelId)?.getAnimations() ?? []
+    void Promise.allSettled(opening.map((a) => a.finished)).then(() => {
+      if (document.activeElement === input) input.scrollIntoView({ block: 'center' })
+    })
+  }
+
   const showOriginal = loan && row.originalAmount !== null && !row.name.includes('原貸')
   const sub = [showOriginal ? `原貸 ${formatAmount(row.originalAmount!)}` : null, row.state === 'carried' ? '沿用上月' : null, row.note]
     .filter(Boolean)
@@ -131,7 +146,7 @@ export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops
       below={
         progress || (loan && row.lookupUrl) ? (
           <>
-            {progress && <LoanProgressLine row={row} month={month} />}
+            {progress && <LoanProgressLine row={row} month={month} onFill={fill} />}
             {loan && row.lookupUrl && (
           <a
             className={`${controls.textButton} ${controls.press} ${styles.lookupLink}`}
@@ -181,7 +196,8 @@ export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops
               className={`${styles.input} ${styles.inputAmount} num`}
               inputMode="numeric"
               autoComplete="off"
-              placeholder="可不填"
+              placeholder="例如 950000"
+              data-term="originalAmount"
               value={originalText}
               aria-invalid={badOriginal || undefined}
               onChange={(e) => setOriginalText(e.target.value)}
@@ -197,6 +213,7 @@ export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="例如 84"
+                data-term="termMonths"
                 value={termInput}
                 aria-invalid={badTerm || undefined}
                 onChange={(e) => setTermInput(e.target.value)}
@@ -210,6 +227,7 @@ export default function BalanceRow({ row, month, open, onToggle, onCollapse, ops
                 className={`${styles.input} num`}
                 type="month"
                 autoComplete="off"
+                data-term="firstPaymentMonth"
                 value={firstInput}
                 aria-invalid={badFirst || undefined}
                 onChange={(e) => setFirstInput(e.target.value)}

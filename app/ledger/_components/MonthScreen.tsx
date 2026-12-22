@@ -123,6 +123,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
                 row={r}
                 open={open === `row-${r.accountId}`}
                 onToggle={() => toggle(`row-${r.accountId}`)}
+                onOpen={() => setOpen(`row-${r.accountId}`)}
                 onCollapse={() => setOpen(null)}
                 ops={ops}
                 month={month}

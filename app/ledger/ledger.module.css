@@ -198,6 +198,39 @@
   line-height: var(--md-sys-typescale-label-medium-line-height);
 }
 
+/* 還有「待填」時，整行都點得到；往左右各伸 8，按下的狀態層才不會貼著字 */
+.fillButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  min-block-size: var(--md-comp-touch-target);
+  margin-inline: calc(var(--md-sys-spacing-xs) * -1);
+  margin-block-end: calc(var(--md-sys-spacing-xs) * -1);
+  padding: 0 var(--md-sys-spacing-xs);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fillPill {
+  flex: none;
+  padding: var(--md-sys-spacing-2xs) var(--md-sys-spacing-sm);
+  border: var(--md-comp-divider-width) solid currentColor;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-primary);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: 600;
+}
+
 .progressTrack {
   block-size: var(--md-comp-loan-progress-height);
   border-radius: var(--md-sys-shape-corner-full);

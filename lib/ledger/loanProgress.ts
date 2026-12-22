@@ -58,6 +58,12 @@ export function showsProgress(group: { side: string; category: string }, row: { 
   return INSTALLMENT_CATEGORIES.includes(group.category) || row.originalAmount !== null || row.termMonths !== null
 }
 
+/** The first field, in the panel's order, that still reads 待填; null when nothing is missing or the loan is paid off. */
+export function firstMissingTerm(loan: LoanTerms): 'originalAmount' | 'termMonths' | 'firstPaymentMonth' | null {
+  if (loan.amount === 0) return null
+  return (['originalAmount', 'termMonths', 'firstPaymentMonth'] as const).find((k) => loan[k] === null) ?? null
+}
+
 const PENDING = '待填'
 
 /** The three parts the row shows, in order: 已還, 剩幾期, 哪個月還清. A missing input reads 待填, never a guess. */
