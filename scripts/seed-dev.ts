@@ -87,6 +87,7 @@ const LEDGER_ACCOUNTS: SeedAccount[] = [
   { side: 'asset', category: '其他', name: '預付交通卡', amounts: [null, 450, 600] },
   { side: 'liability', category: '貸款', name: '甲信貸（原貸 600,000）', amounts: [400000, 392000, 380000], lookupUrl: 'https://example.com/loan-a', originalAmount: 600000, termMonths: 84, firstPaymentMonth: '2024-03-01' },
   { side: 'liability', category: '貸款', name: '乙信貸', amounts: [null, 430000, 420000], originalAmount: 500000 },
+  { side: 'liability', category: '貸款', name: '丙學貸', amounts: [null, null, 96000] }, // 原貸、期數、第一期都還沒填
   { side: 'liability', category: '分期', name: '手機分期', amounts: [24000, 21300, 18600], termMonths: 24, firstPaymentMonth: '2025-09-01' },
   { side: 'liability', category: '借款', name: '跟家人借', amounts: [90000, 85000, 80000] },
 ]
