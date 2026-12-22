@@ -5,7 +5,7 @@ import type { Db } from '@/db/client'
 import { requireSession } from '@/lib/auth/session'
 import { isLookupUrl, type AccountDetails } from '@/lib/ledger/accountDetails'
 import { isWritableMonth } from '@/lib/ledger/format'
-import { isFirstMonth, isTerm } from '@/lib/ledger/loanProgress'
+import { isFirstMonth, isTerm } from '@/lib/ledger/loanTerms'
 import { AMOUNT_MAX, NAME_MAX, NOTE_MAX } from '@/lib/ledger/limits'
 import {
   addAccount,

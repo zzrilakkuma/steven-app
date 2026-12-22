@@ -21,8 +21,6 @@ export type RowOps = {
 
 type Props = {
   row: MonthRow
-  /** 'YYYY-MM-01', the month on screen: remaining installments count from it. */
-  month: string
   open: boolean
   onToggle: () => void
   termsOpen: boolean
@@ -31,12 +29,10 @@ type Props = {
   ops: RowOps
   /** A liability: it has loan details (貸款資料) of its own, in a second panel. */
   loan?: boolean
-  /** Show the loan's three cells under the row. */
-  progress?: boolean
 }
 
 /** 一個帳戶一列；點一下原地展開：金額、備註、「沒變」、「這個月沒有了」。離開輸入框就存。 */
-export default function BalanceRow({ row, month, open, onToggle, termsOpen, onOpenTerms, onCollapse, ops, loan = false, progress = false }: Props) {
+export default function BalanceRow({ row, open, onToggle, termsOpen, onOpenTerms, onCollapse, ops, loan = false }: Props) {
   const panelId = `ledger-panel-${row.accountId}`
   const [amountText, setAmountText] = useState(String(row.amount))
   const [noteText, setNoteText] = useState(row.note ?? '')
@@ -88,11 +84,8 @@ export default function BalanceRow({ row, month, open, onToggle, termsOpen, onOp
           <>
             <LoanTerms
               row={row}
-              month={month}
-              cells={progress}
               panelId={`${panelId}-terms`}
               open={termsOpen}
-              onOpen={onOpenTerms}
               onCollapse={onCollapse}
               save={ops.details}
             />
@@ -132,9 +125,9 @@ export default function BalanceRow({ row, month, open, onToggle, termsOpen, onOp
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </label>
-      {loan && !progress && (
+      {loan && (
         <button type="button" className={`${controls.textButton} ${controls.press} ${styles.termsButton}`} onClick={onOpenTerms}>
-          填貸款資料
+          貸款資料
         </button>
       )}
       {badAmount && (

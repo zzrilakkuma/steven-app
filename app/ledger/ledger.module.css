@@ -182,7 +182,7 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* 沒有三格的負債（借款等）：從這個月的面板打開貸款資料 */
+/* 負債：從這個月的面板打開貸款資料 */
 .termsButton {
   align-self: flex-start;
   margin-inline-start: calc(var(--md-sys-spacing-sm) * -1);
