@@ -159,5 +159,9 @@
   --md-comp-side-head-padding: var(--md-sys-spacing-2xs);
   --md-comp-sign-size: var(--md-comp-check-size); /* ＋／－／＝ 圓章 */
   --md-comp-step-bar-height: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-xs) * 2); /* 按鈕 48 加上下各 8 */
+  /* 貸款還完的走勢圖：線用負債的字色，記錄過的部分底下鋪負債段落色 */
+  --md-comp-loan-chart-line-color: var(--md-sys-color-on-liability-container);
+  --md-comp-loan-chart-area-color: var(--md-sys-color-liability-container);
+  --md-comp-loan-chart-dash: 2 6;
   --md-comp-step-bar-clearance: calc(var(--md-comp-step-bar-height) + var(--md-sys-spacing-md)); /* 頁尾留給步驟列 */
 }
