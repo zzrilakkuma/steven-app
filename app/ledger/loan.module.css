@@ -1,0 +1,98 @@
+/* 貸款還完的走勢圖：負債的冷色，實線是結帳記錄，虛線是估計。只用 token。 */
+
+.answer {
+  padding-inline: var(--md-comp-group-padding-horizontal);
+}
+
+.headline {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+  font-weight: 600;
+}
+
+.note {
+  padding-block-end: var(--md-sys-spacing-xs);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.area {
+  fill: var(--md-comp-loan-chart-area-color);
+}
+
+.past,
+.future {
+  fill: none;
+  stroke: var(--md-comp-loan-chart-line-color);
+  stroke-width: var(--md-comp-icon-stroke-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.future {
+  stroke-dasharray: var(--md-comp-loan-chart-dash);
+}
+
+/* 現在是實心點，還完是空心點 */
+.now {
+  fill: var(--md-comp-loan-chart-line-color);
+}
+
+.end {
+  fill: var(--md-sys-color-surface);
+  stroke: var(--md-comp-loan-chart-line-color);
+  stroke-width: var(--md-comp-icon-stroke-width);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--md-sys-spacing-md);
+  padding: var(--md-sys-spacing-2xs) var(--md-comp-group-padding-horizontal) var(--md-comp-row-padding-vertical);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2xs);
+}
+
+.swatch {
+  inline-size: var(--md-sys-spacing-xl);
+  block-size: var(--md-sys-spacing-xs);
+  flex: none;
+}
+
+.when {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pick[aria-pressed='true'] {
+  background: var(--md-sys-color-liability-container);
+  color: var(--md-sys-color-on-liability-container);
+}
+
+/* 還沒結的月份：只有一行，點了到走勢看圖 */
+.peek {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  min-block-size: var(--md-comp-touch-target);
+  padding-inline: var(--md-comp-group-padding-horizontal) var(--md-sys-spacing-xs);
+  border-block-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.peekAnswer {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}

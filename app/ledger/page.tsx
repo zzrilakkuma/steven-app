@@ -1,5 +1,6 @@
 import { parseMonthParam } from '@/lib/ledger/format'
 import { loadMonthView } from '@/lib/ledger/month'
+import { loadPayoffView } from '@/lib/ledger/trend'
 import { getDb } from '@/lib/server/db'
 import { taipeiMonth } from '@/lib/time'
 import LedgerHeader from './_components/LedgerHeader'
@@ -15,9 +16,10 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams
   const now = new Date()
   const month = parseMonthParam(first(sp.month), now)
-  const view = await loadMonthView(getDb(), month)
   // 過去的月份是從走勢點進來的：左上返回走勢，切換標在「走勢」。當月（底部導覽進來的）不放返回。
   const past = month !== taipeiMonth(now)
+  // 哪個月還完是從最近一次結帳往後估的，所以只放在當月
+  const [view, payoff] = await Promise.all([loadMonthView(getDb(), month), past ? null : loadPayoffView(getDb())])
 
-  return <MonthScreen view={view} top={<LedgerHeader current={past ? 'trend' : 'month'} back={past} />} />
+  return <MonthScreen view={view} payoff={payoff} top={<LedgerHeader current={past ? 'trend' : 'month'} back={past} />} />
 }

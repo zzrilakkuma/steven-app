@@ -8,6 +8,7 @@ import { useUndo } from '../../_ui/UndoBar'
 import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import { taipeiDate } from '@/lib/time'
 import { applyEdit, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
+import type { PayoffView } from '@/lib/ledger/payoffView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
   addAction,
@@ -26,13 +27,15 @@ import styles from '../ledger.module.css'
 import steps from '../monthSteps.module.css'
 import AddAccount from './AddAccount'
 import BalanceRow, { type RowOps } from './BalanceRow'
+import LoanPayoff from './LoanPayoff'
+import PayoffPeek from './PayoffPeek'
 import SidePanel from './SidePanel'
 import StepBar from './StepBar'
 import StepNav from './StepNav'
 import Summary from './Summary'
 
 /** 「這個月」整個畫面。只讀 MonthView；改動先套在畫面上（useOptimistic），Server Action 失敗就自動退回。 */
-export default function MonthScreen({ view: saved, top }: { view: MonthView; top: React.ReactNode }) {
+export default function MonthScreen({ view: saved, payoff, top }: { view: MonthView; payoff: PayoffView | null; top: React.ReactNode }) {
   const month = saved.month
   const undo = useUndo()
   const [view, apply] = useOptimistic(saved, applyEdit)
@@ -160,6 +163,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
           <p className={styles.status}>{view.closedOn ? `${closedOnLabel(view.closedOn)} 結好了` : '還沒結'}</p>
         </header>
         {stepped ? <StepNav current={step} onSelect={goStep} /> : !view.empty && <Summary view={view} inCard jump />}
+        {stepped && payoff && <PayoffPeek total={payoff.total} />}
       </section>
 
       {stepped ? (
@@ -209,6 +213,7 @@ export default function MonthScreen({ view: saved, top }: { view: MonthView; top
         </>
       ) : (
         <>
+          {payoff && <LoanPayoff view={payoff} />}
           {view.empty && emptyLine}
           {panel('asset')}
           {panel('liability')}

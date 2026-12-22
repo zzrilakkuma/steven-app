@@ -1,8 +1,9 @@
 import GroupShell from '../../_ui/Group'
 import { formatAmount } from '@/lib/ledger/format'
-import { loadTrendView } from '@/lib/ledger/trend'
+import { loadPayoffView, loadTrendView } from '@/lib/ledger/trend'
 import { getDb } from '@/lib/server/db'
 import LedgerHeader from '../_components/LedgerHeader'
+import LoanPayoff from '../_components/LoanPayoff'
 import TrendChart from '../_components/TrendChart'
 import TrendList from '../_components/TrendList'
 import styles from '../ledger.module.css'
@@ -10,9 +11,9 @@ import styles from '../ledger.module.css'
 export const metadata = { title: '記帳・走勢' }
 export const dynamic = 'force-dynamic'
 
-/** 「走勢」：淨值折線圖和每個月的總額清單。只讀，沒有寫入。 */
+/** 「走勢」：淨值折線圖、貸款還完的走勢圖和每個月的總額清單。只讀，沒有寫入。 */
 export default async function TrendPage() {
-  const view = await loadTrendView(getDb())
+  const [view, payoff] = await Promise.all([loadTrendView(getDb()), loadPayoffView(getDb())])
   const latest = view.rows[0]
 
   return (
@@ -26,6 +27,7 @@ export default async function TrendPage() {
           <GroupShell id="trend-chart" title="淨值" count={formatAmount(latest.net)}>
             <TrendChart view={view} />
           </GroupShell>
+          {payoff && <LoanPayoff view={payoff} />}
           <GroupShell id="trend-months" title="每個月" count={`${view.rows.length} 個月`}>
             <TrendList rows={view.rows} />
           </GroupShell>
