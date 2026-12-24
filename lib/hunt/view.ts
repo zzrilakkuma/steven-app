@@ -1,6 +1,7 @@
 import type { listings, listingMarks } from '@/db/schema'
 import { NANGANG_STATION, PRICE_MAX, metersToStation, overBudget, walkMinutes } from '@/lib/criteria'
 import { SECTION_NAMES } from '@/lib/591/search'
+import { huntDayStart } from '@/lib/time'
 
 export type ListingRow = typeof listings.$inferSelect
 export type MarkRow = typeof listingMarks.$inferSelect
@@ -26,7 +27,7 @@ export type ListingRowView = {
   whereText: string | null
   posterText: string
   tags: RowTag[]
-  /** 哪一天找到的：「12/18」，台灣時間；還沒到手的是 null。 */
+  /** 哪一天找到的：「12/18」，不是今年的加年份「2025/12/18」，台灣時間；還沒到手的是 null。 */
   foundText: string | null
   overBudget: boolean
   status: MarkStatus
@@ -55,10 +56,12 @@ export function arrivedAt(l: Pick<ListingRow, 'matchedAt' | 'notifiedAt'>): Date
   return l.notifiedAt && l.notifiedAt > l.matchedAt ? l.notifiedAt : l.matchedAt
 }
 
-function foundText(at: Date | null): string | null {
+function foundText(at: Date | null, now: Date): string | null {
   if (!at) return null
   const t = new Date(at.getTime() + TZ_OFFSET_MS)
-  return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`
+  const md = `${t.getUTCMonth() + 1}/${t.getUTCDate()}`
+  const thisYear = new Date(now.getTime() + TZ_OFFSET_MS).getUTCFullYear()
+  return t.getUTCFullYear() === thisYear ? md : `${t.getUTCFullYear()}/${md}`
 }
 
 function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
@@ -81,7 +84,7 @@ function rowTags(l: ListingRow, dayStart: Date, isRepost: boolean): RowTag[] {
 export function toRowView(
   l: ListingRow,
   mark: MarkRow | null,
-  ctx: { dayStart: Date; isRepost: boolean },
+  ctx: { now: Date; isRepost: boolean },
 ): ListingRowView {
   return {
     listingId: l.id,
@@ -100,8 +103,8 @@ export function toRowView(
     sectionName: (SECTION_NAMES[l.sectionId ?? 0] ?? '').replace(/區$/, ''),
     whereText: whereText(l),
     posterText: l.posterRole === 'agent' ? '仲介・可能有服務費' : l.posterRole === 'owner' ? '屋主' : '',
-    tags: rowTags(l, ctx.dayStart, ctx.isRepost),
-    foundText: foundText(arrivedAt(l)),
+    tags: rowTags(l, huntDayStart(ctx.now), ctx.isRepost),
+    foundText: foundText(arrivedAt(l), ctx.now),
     overBudget: overBudget(l),
     status: (mark?.status as MarkStatus | undefined) ?? 'none',
     stars: mark?.stars ?? null,
