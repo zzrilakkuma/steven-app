@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "crawl": "tsx scripts/crawl.ts",
+    "close-reminder": "tsx scripts/close-reminder.ts",
     "import-ledger": "tsx scripts/import-ledger.ts",
     "test-push": "tsx scripts/test-push.ts",
     "db:generate": "drizzle-kit generate",
