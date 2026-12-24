@@ -2,11 +2,11 @@
 
 ## Direction Summary（方向摘要）
 
-每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「今天有幾間新的」，下面是一份清單，符合條件的一列一間、新的在前，收藏時在原地展開打星寫備註。
+每天早上一份懶洋洋的手寫小報：Steven 打開就先讀到「有幾間新的」，下面是一份清單，符合條件的一列一間、新的在前，收藏時在原地展開打星寫備註。
 
 | Item | Answer |
 | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，下面一份清單，新的在前 |
+| Design concept | 每天早上一份手寫小報：先用一句話說有幾間新的，下面一份清單，新的在前 |
 | Chosen from | `direction-comparison.html` › 方向 C「今天的小報」（未混其他方向） |
 | Confirmed | 2026-12-11，PM（Steven）in the conversation |
 | Themes | light only（PM 決定：白底黃圓點是 app 的個性，深色之後再說） |
@@ -16,7 +16,7 @@
 
 | Item | Answer | Confirmation |
 | --- | --- | --- |
-| Design concept | 每天早上一份手寫小報：先用一句話說今天有幾間新的，下面一份清單，符合條件的一列一間、新的在前，可以換排序（2026-12-18 起不再按地區分組：只看南港車站一帶） | confirmed |
+| Design concept | 每天早上一份手寫小報：先用一句話說有幾間新的，下面一份清單，符合條件的一列一間、新的在前，可以換排序（2026-12-18 起不再按地區分組：只看南港車站一帶） | confirmed |
 
 ### Intended Feel（想要的感覺）
 
@@ -28,7 +28,7 @@
 
 | Signature element | Appears | Never appears | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
-| 小報開頭句：一句粉圓大字回答「今天有幾間新的」，上面蓋一個日期小章（例「12/11（五）早上」） | 找房清單頂端（每天的第一個畫面） | 詳細頁、比較頁、設定、任何表單 | 核心任務 1 是收到推播後快速知道「今天有什麼」；PM 的第一印象（日式、放鬆） | confirmed |
+| 小報開頭句：一句粉圓大字回答「有幾間新的」（2026-12-25 起不寫「今天」），上面蓋一個日期小章（例「12/11（五）早上」） | 找房清單頂端（每天的第一個畫面） | 詳細頁、比較頁、設定、任何表單 | 核心任務 1 是收到推播後快速知道「今天有什麼」；PM 的第一印象（日式、放鬆） | confirmed |
 | （2026-12-18 拿掉）地區組標題與數量：每組寫「N 間新的」，連 0 間也寫 | 不再出現 | 所有畫面 | PM 只看南港車站一帶，不需要用地區分類；「沒新東西」由開頭句回答 | confirmed |
 
 ## Design Principles（設計原則）
@@ -48,8 +48,8 @@
 | # | Decision | Answer | Source or audience reason | Confirmation |
 | --- | --- | --- | --- | --- |
 | 1 | Genre | 手機個人工具：每天看一份新物件小報，快速收藏或不要，偶爾比較 | `PRODUCT_BRIEF.md` › Core Tasks | confirmed |
-| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、離南港車站距離（沒座標時寫最近捷運站）、屋主/仲介、可開伙、「對外窗要問」「位置要查」、「新」「2房」「已下架」標記；每天約 0–10 間新的，一份清單；最長是 591 的長標題（截斷一行），最空是「今天 0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
-| 3 | Hierarchy | 先讀開頭一句（今天幾間新的），再讀每列的租金；排序在清單上方一排小膠囊，選中的才填色 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
+| 2 | Content | 物件列：左邊第一張照片小方圖（約 56×56）、租金（元/月）、坪、樓層、格局、離南港車站距離（沒座標時寫最近捷運站）、屋主/仲介、可開伙、「對外窗要問」「位置要查」、「新」「2房」「已下架」標記；每天約 0–10 間新的，一份清單；最長是 591 的長標題（截斷一行），最空是「0 間新的」 | 591 列表資料（研究）；PM 找房條件 | confirmed |
+| 3 | Hierarchy | 先讀開頭一句（幾間新的），再讀每列的租金；排序在清單上方一排小膠囊，選中的才填色 | 核心任務 1：先知道有沒有新的，再決定看哪一間 | confirmed |
 | 4 | Density | See Density Profile | | confirmed |
 | 5 | Type | See Material Design 3 Token Plan › Typescale | | confirmed |
 | 6 | Color roles | See Material Design 3 Token Plan › System Color Roles | | confirmed |
@@ -118,7 +118,7 @@
 | Role | Value or alias | Domain meaning | Source | Confirmation |
 | --- | --- | --- | --- | --- |
 | dot | #FFD392（primary 87） | 背景圓點，純裝飾 | PM 第一印象 | confirmed |
-| new / on-new | tertiary-container #C8EEB1 / #102000（13.28:1） | 「新」標籤（今天新出現的物件） | 比較頁 C | confirmed |
+| new / on-new | tertiary-container #C8EEB1 / #102000（13.28:1） | 「新」標籤（最近一個 08:00 之後找到的物件） | 比較頁 C | confirmed |
 | delisted | inverse-surface #352F28 / inverse-on-surface #F8EFE5（11.63:1）＋文字「已下架」 | 物件已從 591 消失 | 比較頁 C；研究：已下架要明確標示 | confirmed |
 | over-budget | on-surface-variant 文字＋ⓘ 圖示「加起來超過 18,000」 | 租金＋額外費用超過上限的提醒；不用 error 紅 | 比較頁 C；原則 4（安靜） | confirmed |
 | asset-container / on-asset-container | #FFE4C1（primary 92）/ #261900（14.02:1） | 記帳的資產段落：夾子的底色，另標「＋」；裡面的組與金額仍是純白面。只出現在記帳，不和 primary-container（已收藏）同畫面 | `decisions/2026-12-18-month-close-steps.html` | confirmed |
