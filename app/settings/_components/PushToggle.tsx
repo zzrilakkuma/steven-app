@@ -8,9 +8,9 @@ import Switch from './Switch'
 type State = 'checking' | 'unsupported' | 'denied' | 'nokey' | 'on' | 'off'
 
 const HINT: Record<State, string> = {
-  checking: '打開後，有新物件會通知這台',
-  off: '打開後，有新物件會通知這台',
-  on: '有新物件會通知這台',
+  checking: '打開後，有新物件、該結帳時會通知這台',
+  off: '打開後，有新物件、該結帳時會通知這台',
+  on: '有新物件、該結帳時會通知這台',
   denied: '通知被關掉了。到 iPhone 設定 → 通知 → steven-app 打開',
   nokey: '通知還沒設定好（缺少金鑰）',
   unsupported: '這台收不到通知：需要 iOS 16.4 以上，並從主畫面打開',
