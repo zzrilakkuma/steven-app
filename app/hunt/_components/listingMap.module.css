@@ -1,0 +1,314 @@
+/* 物件地圖。Leaflet 自己的樣式在 leaflet.css；這裡只管外框、點、圈和小卡。 */
+
+.frame {
+  composes: group from '../../_ui/group.module.css';
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: var(--md-comp-map-min-height);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.kinds {
+  display: flex;
+  gap: var(--md-sys-spacing-sm);
+  list-style: none;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2xs);
+  white-space: nowrap;
+}
+
+.radius {
+  white-space: nowrap;
+}
+
+.unplaced {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--md-comp-touch-target);
+  padding-inline: var(--md-comp-group-padding-horizontal);
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+/* isolation：Leaflet 裡面的 z-index 到 800，不能蓋到底部導覽和復原小條 */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--md-sys-color-surface-container);
+  font: inherit;
+}
+
+/* 設在 tile-container：設在外層的 tile-pane，WebKit（iPhone）會當作沒看到 */
+.map :global(.leaflet-tile-container) {
+  opacity: var(--md-comp-map-tile-opacity);
+}
+
+.map :global(.leaflet-control-attribution) {
+  padding: 0 var(--md-sys-spacing-xs);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-comp-map-attribution-height);
+}
+
+.map :global(.leaflet-control-attribution) a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.map .circle {
+  fill: var(--md-comp-map-circle-color);
+  fill-opacity: var(--md-comp-map-circle-fill-opacity);
+  stroke: var(--md-comp-map-circle-color);
+  stroke-width: var(--md-comp-map-circle-width);
+}
+
+/* ── 點：觸控 48，看得到的點比較小 ── */
+
+.dotButton {
+  width: 0;
+  height: 0;
+}
+
+.dotButton button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-touch-target);
+  height: var(--md-comp-touch-target);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dotButton button:focus-visible {
+  outline: var(--md-comp-focus-ring-width) solid var(--md-sys-color-primary);
+}
+
+.dot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-map-dot-size);
+  height: var(--md-comp-map-dot-size);
+  border: var(--md-comp-map-dot-border-width) solid var(--md-comp-map-dot-unseen-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-comp-map-dot-unseen-color);
+  color: var(--md-comp-map-dot-unseen-border);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  /* 白邊把點和底圖的綠地、馬路隔開 */
+  box-shadow: 0 0 0 var(--md-comp-map-dot-border-width) var(--md-sys-color-surface);
+  transition: transform var(--md-comp-press-duration) var(--md-comp-press-easing);
+}
+
+.dot[data-kind='seen'] {
+  width: var(--md-comp-map-dot-size-seen);
+  height: var(--md-comp-map-dot-size-seen);
+  border-color: var(--md-comp-map-dot-seen-border);
+  background: var(--md-comp-map-dot-seen-color);
+  color: var(--md-comp-map-dot-seen-border);
+}
+
+.dot[data-kind='favorite'] {
+  border-color: var(--md-comp-map-dot-favorite-border);
+  background: var(--md-comp-map-dot-favorite-color);
+  color: var(--md-comp-map-dot-favorite-border);
+}
+
+/* 收藏不只靠顏色：裡面一顆心（和 icons.tsx 同一個形狀；不用 ♥ 字元，iOS 會換成表情符號） */
+.dot[data-kind='favorite']:not([data-count])::before {
+  content: '';
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 4 18 18'%3E%3Cpath d='M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.dot[data-count] {
+  width: var(--md-comp-map-dot-size-count);
+  height: var(--md-comp-map-dot-size-count);
+}
+
+.dotButton button:active .dot,
+.dot[data-selected] {
+  transform: scale(var(--md-comp-map-dot-selected-scale));
+}
+
+.dot[data-selected] {
+  box-shadow: 0 0 0 var(--md-comp-map-dot-border-width) var(--md-sys-color-surface),
+    0 0 0 calc(var(--md-comp-map-dot-border-width) * 3) var(--md-sys-color-primary);
+}
+
+.station {
+  width: 0;
+  height: 0;
+}
+
+.station span {
+  position: absolute;
+  padding: 0 var(--md-sys-spacing-2xs);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* ── 浮在地圖上的東西 ── */
+
+/* 前面多寫一層：要贏過共用按鈕樣式的 position: relative */
+.stage .showAll {
+  position: absolute;
+  top: var(--md-sys-spacing-xs);
+  inset-inline-end: var(--md-sys-spacing-xs);
+  z-index: 1;
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+}
+
+.notice,
+.empty {
+  position: absolute;
+  inset-inline: var(--md-sys-spacing-xs);
+  z-index: 1;
+  padding: var(--md-sys-spacing-sm);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface);
+}
+
+/* 和「看整個圈」同一排，不蓋到圈 */
+.notice {
+  top: var(--md-sys-spacing-xs);
+  inset-inline-end: auto;
+  max-width: 60%;
+}
+
+.empty {
+  bottom: calc(var(--md-comp-map-attribution-height) + var(--md-sys-spacing-xs));
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+}
+
+.emptyNext {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+/* 小卡：進場 short4 decelerate，離場 short3 accelerate（與復原小條、比較列同一組）。署名留在下面看得到 */
+.card {
+  --md-comp-row-photo-size: var(--md-comp-map-photo-size);
+  --md-comp-row-actions-width: var(--md-comp-touch-target); /* 右上只有一顆關閉 */
+
+  position: absolute;
+  inset-inline: var(--md-sys-spacing-xs);
+  bottom: calc(var(--md-comp-map-attribution-height) + var(--md-sys-spacing-xs));
+  z-index: 2;
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--md-sys-spacing-2xl));
+  transition: transform var(--md-comp-map-card-exit-duration) var(--md-comp-map-card-exit-easing),
+    opacity var(--md-comp-map-card-exit-duration) var(--md-comp-map-card-exit-easing),
+    visibility 0s linear var(--md-comp-map-card-exit-duration);
+}
+
+.card[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: transform var(--md-comp-map-card-enter-duration) var(--md-comp-map-card-enter-easing),
+    opacity var(--md-comp-map-card-enter-duration) var(--md-comp-map-card-enter-easing),
+    visibility 0s;
+}
+
+.position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  padding-inline-start: var(--md-comp-group-padding-horizontal);
+  border-bottom: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.main {
+  position: relative;
+}
+
+.open:active {
+  background: var(--md-sys-color-surface-container);
+}
+
+.main .close {
+  position: absolute;
+  top: var(--md-comp-row-actions-top);
+  inset-inline-end: 0;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2xs);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card[data-open],
+  .dot {
+    transition: none;
+  }
+}

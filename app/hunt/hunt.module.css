@@ -12,6 +12,15 @@
   padding-bottom: var(--md-comp-compare-bar-clearance);
 }
 
+/* 地圖：剛好一個螢幕高，頁面不捲動（單指留給地圖）。下面照導覽往上留一個組距。 */
+.pageMap {
+  --map-inset-bottom: max(var(--md-sys-spacing-2xl), env(safe-area-inset-bottom)); /* .app-main 的下內距 */
+
+  height: calc(100dvh - max(var(--md-sys-spacing-md), env(safe-area-inset-top)) - var(--md-comp-bottom-nav-offset) - var(--md-comp-group-gap));
+  min-height: fit-content;
+  margin-bottom: calc(var(--md-comp-group-gap) - var(--map-inset-bottom));
+}
+
 .masthead {
   display: flex;
   flex-direction: column;
