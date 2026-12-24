@@ -1,18 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { OVER_BUDGET_TEXT, type ListingRowView, type RowTag } from '@/lib/hunt/view'
+import type { ListingRowView } from '@/lib/hunt/view'
 import styles from '../hunt.module.css'
 import cb from './compareBar.module.css'
-import { CheckIcon, CloseIcon, HeartIcon, InfoIcon } from './icons'
+import { CheckIcon, CloseIcon, HeartIcon } from './icons'
+import ListingFacts from './ListingFacts'
 import type { MarkKind } from './mark'
 import MarkPanel from './MarkPanel'
-
-function tagClass(tag: RowTag): string {
-  if (tag === '新') return `${styles.tag} ${styles.tagNew}`
-  if (tag === '已下架') return `${styles.tag} ${styles.tagDelisted}`
-  return styles.tag
-}
 
 export type RowSelect = { checked: boolean; disabled: boolean; onToggle: () => void }
 
@@ -27,9 +22,6 @@ export default function Row({
 }) {
   const favorite = row.status === 'favorite'
   const dismissed = row.status === 'dismissed'
-  // 「仲介」已經寫在第二行的 posterText，不再重複成標籤
-  const tags = row.tags.filter((t) => !(t === '仲介' && row.posterText))
-  const line2 = [row.layoutText, row.whereText, row.posterText].filter(Boolean).join('・')
 
   return (
     <li id={`place-${row.placeId}`} className={styles.row} data-status={row.status} data-selectable={select ? '' : undefined}>
@@ -56,35 +48,7 @@ export default function Row({
         ) : (
           <span className={styles.photo} aria-hidden="true" />
         )}
-        <span className={styles.body}>
-          <span className={styles.line1}>
-            {row.priceText && (
-              <span className={`${styles.rent} num`}>
-                {row.priceText}
-                <span className={styles.unit}> 元/月</span>
-              </span>
-            )}
-            {row.areaText && <span className={`${styles.fact} num`}>{row.areaText}</span>}
-            {row.floorText && <span className={styles.fact}>{row.floorText}</span>}
-          </span>
-          {line2 && <span className={styles.line2}>{line2}</span>}
-          {(tags.length > 0 || row.foundText) && (
-            <span className={styles.tags}>
-              {row.foundText && <span className={`${styles.tag} num`}>{row.foundText} 找到</span>}
-              {tags.map((t) => (
-                <span key={t} className={tagClass(t)}>
-                  {t}
-                </span>
-              ))}
-            </span>
-          )}
-          {row.overBudget && (
-            <span className={styles.over}>
-              <InfoIcon className={styles.iconSmall} />
-              {OVER_BUDGET_TEXT}
-            </span>
-          )}
-        </span>
+        <ListingFacts row={row} />
       </Link>
 
       <div className={styles.actions}>
