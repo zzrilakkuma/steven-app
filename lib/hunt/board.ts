@@ -45,7 +45,7 @@ async function latestPerPlace(db: Db, placeIds?: number[]): Promise<Candidate[]>
   return out
 }
 
-/** 今天到手的（到手時間見 arrivedAt）。開頭句「今天有 N 間新的」數的就是這些。 */
+/** 這個找房日到手的（到手時間見 arrivedAt）。開頭句「有 N 間新的」數的就是這些。 */
 function arrivedToday(c: Candidate, dayStart: Date): boolean {
   const arrived = arrivedAt(c.listing)
   return arrived !== null && arrived >= dayStart
@@ -62,8 +62,8 @@ function inTab(c: Candidate, tab: HuntTab, dayStart: Date): boolean {
   return c.mark !== null && c.mark.updatedAt >= dayStart
 }
 
-const view = (c: Candidate, dayStart: Date) =>
-  toRowView(c.listing, c.mark, { dayStart, isRepost: c.listing.isRepost })
+const view = (c: Candidate, now: Date) =>
+  toRowView(c.listing, c.mark, { now, isRepost: c.listing.isRepost })
 
 const arrivedMs = (c: Candidate) => arrivedAt(c.listing)?.getTime() ?? 0
 const total = (l: ListingRow) => (l.price === null ? null : l.price + (l.extraFee ?? 0))
@@ -88,7 +88,7 @@ export async function getBoard(db: Db, tab: HuntTab, now: Date, sort: HuntSort =
   const rows = all
     .filter((c) => inTab(c, tab, dayStart))
     .sort((a, b) => dismissed(a) - dismissed(b) || SORT_KEY[sort](a, b) || arrivedMs(b) - arrivedMs(a))
-    .map((c) => view(c, dayStart))
+    .map((c) => view(c, now))
   const newToday = all.filter((c) => arrivedToday(c, dayStart) && !dismissed(c)).length
 
   const [run] = await db
@@ -131,7 +131,6 @@ export async function getListingDetail(db: Db, listingId: number, now: Date) {
   // 舊的推播可能帶舊刊登的 id：改看這個 place 最新的一筆
   const [newest] = await latestPerPlace(db, [requested.placeId])
   const l = newest?.listing ?? requested
-  const dayStart = huntDayStart(now)
   const [mark] = await db.select().from(listingMarks).where(eq(listingMarks.placeId, requested.placeId))
   const history = await db
     .select({ price: priceHistory.price, observedAt: priceHistory.observedAt })
@@ -146,7 +145,7 @@ export async function getListingDetail(db: Db, listingId: number, now: Date) {
     if (from !== null && to !== null && to < from) priceDrops.push({ from, to, at: history[i].observedAt })
   }
   return {
-    ...toRowView(l, mark ?? null, { dayStart, isRepost: l.isRepost }),
+    ...toRowView(l, mark ?? null, { now, isRepost: l.isRepost }),
     address: l.address ?? '',
     allPhotos: l.photoUrls ?? [],
     priceContainText: l.priceContainText,
@@ -159,10 +158,9 @@ export async function getListingDetail(db: Db, listingId: number, now: Date) {
 
 export async function getCompare(db: Db, placeIds: number[], now: Date): Promise<ListingRowView[]> {
   if (placeIds.length === 0) return []
-  const dayStart = huntDayStart(now)
   const found = await latestPerPlace(db, placeIds)
   return placeIds.flatMap((id) => {
     const c = found.find((x) => x.listing.placeId === id)
-    return c ? [view(c, dayStart)] : []
+    return c ? [view(c, now)] : []
   })
 }

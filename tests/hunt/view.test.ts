@@ -12,12 +12,12 @@ const base = {
   delistedAt: null, delistedNotifiedAt: null,
 } as ListingRow
 const v = (o: Partial<ListingRow> = {}, mark: MarkRow | null = null, isRepost = false) =>
-  toRowView({ ...base, ...o }, mark, { dayStart, isRepost })
+  toRowView({ ...base, ...o }, mark, { now: dayStart, isRepost })
 
 describe('toRowView', () => {
   it('tags 對外窗要問 only when the detail page never mentions a window', () => {
     const tags = (outsideWindow: string | null) =>
-      toRowView({ ...base, outsideWindow } as unknown as ListingRow, null, { dayStart, isRepost: false }).tags
+      toRowView({ ...base, outsideWindow } as unknown as ListingRow, null, { now: dayStart, isRepost: false }).tags
     expect(tags('unknown')).toContain('對外窗要問')
     expect(tags('stated')).not.toContain('對外窗要問')
     expect(tags(null)).not.toContain('對外窗要問')
@@ -25,8 +25,8 @@ describe('toRowView', () => {
 
   it('a suite has no layout on 591, so the row says 獨立套房', () => {
     const suite = { ...base, kind: 'suite', layoutText: '' } as unknown as ListingRow
-    expect(toRowView(suite, null, { dayStart, isRepost: false }).layoutText).toBe('獨立套房')
-    expect(toRowView(base as unknown as ListingRow, null, { dayStart, isRepost: false }).layoutText).toBe('1房1廳')
+    expect(toRowView(suite, null, { now: dayStart, isRepost: false }).layoutText).toBe('獨立套房')
+    expect(toRowView(base as unknown as ListingRow, null, { now: dayStart, isRepost: false }).layoutText).toBe('1房1廳')
   })
 
   it('formats basics', () => {
@@ -97,10 +97,18 @@ describe('priceDropText', () => {
 describe('foundText', () => {
   it('is the Taiwan calendar date the listing reached Steven: the later of match and push', () => {
     const at = (matchedAt: string, notifiedAt: string | null) =>
-      toRowView({ ...base, matchedAt: new Date(matchedAt), notifiedAt: notifiedAt ? new Date(notifiedAt) : null } as ListingRow, null, { dayStart, isRepost: false }).foundText
+      toRowView({ ...base, matchedAt: new Date(matchedAt), notifiedAt: notifiedAt ? new Date(notifiedAt) : null } as ListingRow, null, { now: dayStart, isRepost: false }).foundText
     expect(at('2026-12-17T15:30:00Z', null)).toBe('12/17') // 台灣 23:30
     expect(at('2026-12-17T16:30:00Z', null)).toBe('12/18') // 台灣 00:30
     expect(at('2026-12-17T16:30:00Z', '2026-12-18T00:07:00Z')).toBe('12/18')
-    expect(toRowView({ ...base, matchedAt: null } as ListingRow, null, { dayStart, isRepost: false }).foundText).toBeNull()
+    expect(toRowView({ ...base, matchedAt: null } as ListingRow, null, { now: dayStart, isRepost: false }).foundText).toBeNull()
+  })
+
+  it('adds the year when the listing was found in another Taiwan calendar year', () => {
+    const at = (matchedAt: string, now: string) =>
+      toRowView({ ...base, matchedAt: new Date(matchedAt) } as ListingRow, null, { now: new Date(now), isRepost: false }).foundText
+    expect(at('2026-12-24T03:00:00Z', '2026-12-31T15:59:00Z')).toBe('12/24') // 台灣 12/31 23:59
+    expect(at('2026-12-24T03:00:00Z', '2026-12-31T16:00:00Z')).toBe('2026/12/24') // 台灣 1/1 00:00
+    expect(at('2026-12-31T17:00:00Z', '2026-12-31T18:00:00Z')).toBe('1/1') // 1/1 凌晨找到、08:00 前看
   })
 })
