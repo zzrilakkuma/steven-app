@@ -29,20 +29,32 @@ type Seed = {
   /** 0 = 今天（找房日內），1 = 前一天… */
   daysAgo: number
   outsideWindow?: 'stated' | 'unknown'
+  /** 地圖上的位置，都在南港車站 2 公里內；null = 591 沒給座標。 */
+  at: [lat: number, lng: number] | null
   isRepost?: boolean
   delisted?: boolean
   mark?: { status: 'favorite' | 'dismissed'; stars?: number; note?: string }
 }
 
 const SEEDS: Seed[] = [
-  { sourceId: 'seed-1001', title: '松山近捷運採光套房', price: 16500, floorText: '3F/7F', areaPing: '10.2', layoutText: '1房1廳1衛', address: '松山區八德路四段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山機場站', metroMeters: 420, elevator: true, tags: ['近捷運', '可開伙'], outsideWindow: 'unknown', daysAgo: 0 },
-  { sourceId: 'seed-1002', title: '松山安靜小宅 重新刊登', price: 15800, floorText: '5F/9F', areaPing: '11.5', layoutText: '1房1廳1衛', address: '松山區南京東路五段', sectionId: 4, posterText: '仲介林先生', posterRole: 'agent', metroName: '南京三民站', metroMeters: 300, elevator: true, tags: ['近捷運'], daysAgo: 0, isRepost: true },
-  { sourceId: 'seed-1003', title: '頂樓加蓋獨立出入口', price: 13800, floorText: '頂樓加蓋/5F', areaPing: '12.0', layoutText: '1房1廳1衛', address: '松山區民生東路五段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山站', metroMeters: 650, elevator: true, tags: ['可養寵物'], daysAgo: 0 },
-  { sourceId: 'seed-2001', title: '信義區景觀兩房', price: 17200, extraFee: 1500, extraFeeText: '管理費 1,500 元/月', floorText: '8F/12F', areaPing: '18.6', layoutText: '2房1廳1衛', address: '信義區松山路', sectionId: 7, posterText: '仲介王小姐', posterRole: 'agent', metroName: '市政府站', metroMeters: 780, elevator: true, tags: ['近捷運', '有陽台'], daysAgo: 0 },
-  { sourceId: 'seed-2002', title: '信義區溫馨兩房', price: 17800, floorText: '4F/6F', areaPing: '17.0', layoutText: '2房1廳1衛', address: '信義區虎林街', sectionId: 7, posterText: '屋主', posterRole: 'owner', metroName: '永春站', metroMeters: 500, elevator: false, tags: ['可開伙'], daysAgo: 2, mark: { status: 'favorite', stars: 4, note: '房東看起來好溝通，週六可以看' } },
-  { sourceId: 'seed-3001', title: '南港軟體園區旁套房', price: 14500, floorText: '6F/14F', areaPing: '10.8', layoutText: '1房1廳1衛', address: '南港區經貿二路', sectionId: 11, posterText: '屋主', posterRole: 'owner', metroName: '南港軟體園區站', metroMeters: 350, elevator: true, tags: ['近捷運'], daysAgo: 1, delisted: true, mark: { status: 'favorite', stars: 5, note: '這間最喜歡，已下架' } },
-  { sourceId: 'seed-3002', title: '南港老公寓整理過', price: 12000, floorText: '2F/5F', areaPing: '10.5', layoutText: '1房1廳1衛', address: '南港區研究院路', sectionId: 11, posterText: '仲介陳先生', posterRole: 'agent', metroName: '昆陽站', metroMeters: 900, elevator: false, tags: [], daysAgo: 3, mark: { status: 'dismissed' } },
+  { sourceId: 'seed-1001', at: [25.0601, 121.6165], title: '松山近捷運採光套房', price: 16500, floorText: '3F/7F', areaPing: '10.2', layoutText: '1房1廳1衛', address: '松山區八德路四段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山機場站', metroMeters: 420, elevator: true, tags: ['近捷運', '可開伙'], outsideWindow: 'unknown', daysAgo: 0 },
+  { sourceId: 'seed-1002', at: [25.0572, 121.5949], title: '松山安靜小宅 重新刊登', price: 15800, floorText: '5F/9F', areaPing: '11.5', layoutText: '1房1廳1衛', address: '松山區南京東路五段', sectionId: 4, posterText: '仲介林先生', posterRole: 'agent', metroName: '南京三民站', metroMeters: 300, elevator: true, tags: ['近捷運'], daysAgo: 0, isRepost: true },
+  { sourceId: 'seed-1003', at: [25.0471, 121.6172], title: '頂樓加蓋獨立出入口', price: 13800, floorText: '頂樓加蓋/5F', areaPing: '12.0', layoutText: '1房1廳1衛', address: '松山區民生東路五段', sectionId: 4, posterText: '屋主', posterRole: 'owner', metroName: '松山站', metroMeters: 650, elevator: true, tags: ['可養寵物'], daysAgo: 0 },
+  { sourceId: 'seed-2001', at: [25.0632, 121.6049], title: '信義區景觀兩房', price: 17200, extraFee: 1500, extraFeeText: '管理費 1,500 元/月', floorText: '8F/12F', areaPing: '18.6', layoutText: '2房1廳1衛', address: '信義區松山路', sectionId: 7, posterText: '仲介王小姐', posterRole: 'agent', metroName: '市政府站', metroMeters: 780, elevator: true, tags: ['近捷運', '有陽台'], daysAgo: 0 },
+  { sourceId: 'seed-2002', at: [25.0455, 121.6021], title: '信義區溫馨兩房', price: 17800, floorText: '4F/6F', areaPing: '17.0', layoutText: '2房1廳1衛', address: '信義區虎林街', sectionId: 7, posterText: '屋主', posterRole: 'owner', metroName: '永春站', metroMeters: 500, elevator: false, tags: ['可開伙'], daysAgo: 2, mark: { status: 'favorite', stars: 4, note: '房東看起來好溝通，週六可以看' } },
+  { sourceId: 'seed-3001', at: [25.0589, 121.6152], title: '南港軟體園區旁套房', price: 14500, floorText: '6F/14F', areaPing: '10.8', layoutText: '1房1廳1衛', address: '南港區經貿二路', sectionId: 11, posterText: '屋主', posterRole: 'owner', metroName: '南港軟體園區站', metroMeters: 350, elevator: true, tags: ['近捷運'], daysAgo: 1, delisted: true, mark: { status: 'favorite', stars: 5, note: '這間最喜歡，已下架' } },
+  { sourceId: 'seed-3002', at: [25.0438, 121.6143], title: '南港老公寓整理過', price: 12000, floorText: '2F/5F', areaPing: '10.5', layoutText: '1房1廳1衛', address: '南港區研究院路', sectionId: 11, posterText: '仲介陳先生', posterRole: 'agent', metroName: '昆陽站', metroMeters: 900, elevator: false, tags: [], daysAgo: 3, mark: { status: 'dismissed' } },
+  // 同一棟的兩間：591 給的座標一模一樣，地圖上是一個寫著 2 的點
+  { sourceId: 'seed-4001', at: [25.0539, 121.6213], title: '同棟高樓層兩房', price: 21000, floorText: '11F/14F', areaPing: '19.4', layoutText: '2房1廳1衛', address: '汐止區大同路一段', sectionId: 27, posterText: '屋主', posterRole: 'owner', metroName: '南港展覽館站', metroMeters: 820, elevator: true, tags: ['可開伙'], daysAgo: 2 },
+  { sourceId: 'seed-4002', at: [25.0539, 121.6213], title: '同棟低樓層一房', price: 16800, floorText: '4F/14F', areaPing: '13.1', layoutText: '1房1廳1衛', address: '汐止區大同路一段', sectionId: 27, posterText: '仲介張先生', posterRole: 'agent', metroName: '南港展覽館站', metroMeters: 820, elevator: true, tags: [], daysAgo: 4 },
 ]
+
+// 假照片：畫出來的房間，不連外部圖片
+const FAKE_PHOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88"><path fill="#e9dcc8" d="M0 0h88v62H0z"/><path fill="#b98f5f" d="M0 62h88v26H0z"/><path fill="#cfe6f2" stroke="#fff" stroke-width="3" d="M12 12h30v28H12zM27 12v28"/><path fill="#8b6b4a" d="M48 44h34v26H48z"/><path fill="#f6efe4" d="M51 38h28v14H51z"/></svg>')}`
+
+// 找房的旗標：--hunt-empty 不寫物件；--hunt-unplaced 讓一間沒有座標（看地圖上「另有 1 間」那行）
+const huntEmpty = process.argv.includes('--hunt-empty')
+const huntUnplaced = process.argv.includes('--hunt-unplaced')
 
 // 記帳假資料：名稱、金額全是虛構的。
 // 走勢：十三個月、四個月的空檔（2026/04–07）加九月跳過；淨值從負的慢慢升到正的（2025/11 起），八月高點之後又掉回負的（十月、十一月）。
@@ -187,9 +199,10 @@ async function main() {
       ? new Date(dayStart + Math.floor(((now - dayStart) * (i + 1)) / (SEEDS.length + 1)))
       : new Date(dayStart - daysAgo * DAY + 2 * HOUR + i * HOUR)
 
-  for (const [i, s] of SEEDS.entries()) {
+  for (const [i, s] of (huntEmpty ? [] : SEEDS).entries()) {
+    const [lat, lng] = s.at && !(huntUnplaced && s.sourceId === 'seed-1003') ? s.at : [null, null]
     const at = timeFor(s.daysAgo, i)
-    const [place] = await db.insert(places).values({ fingerprint: `seed-fp-${s.sourceId}`, lat: 25.05, lng: 121.58 }).returning()
+    const [place] = await db.insert(places).values({ fingerprint: `seed-fp-${s.sourceId}`, lat, lng }).returning()
     const [row] = await db
       .insert(listings)
       .values({
@@ -211,11 +224,11 @@ async function main() {
         posterRole: s.posterRole,
         posterText: s.posterText,
         tags: s.tags,
-        photoUrls: [], // 不連外部圖片，畫面一律走照片佔位
+        photoUrls: i % 3 === 2 ? [] : [FAKE_PHOTO], // 每三間有一間沒照片，看照片佔位
         metroName: s.metroName,
         metroMeters: s.metroMeters,
-        lat: 25.05,
-        lng: 121.58,
+        lat,
+        lng,
         elevator: s.elevator,
         matched: true,
         isRepost: s.isRepost ?? false,
@@ -244,7 +257,7 @@ async function main() {
   if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'), process.argv.includes('--ledger-loan-new') ? 'new' : process.argv.includes('--ledger-loans-paid') ? 'paid' : 'usual')
 
   await close()
-  console.log(`seeded ${SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)
+  console.log(`seeded ${huntEmpty ? 0 : SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)
 }
 
 main().catch((e) => {
