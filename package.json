@@ -25,6 +25,7 @@
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.0",
     "drizzle-orm": "^0.45.4",
+    "leaflet": "^1.9.4",
     "next": "15.5.29",
     "postgres": "^4.3.0",
     "react": "19.1.0",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
