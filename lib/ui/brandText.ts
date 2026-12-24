@@ -11,10 +11,10 @@ export const BRAND_TEXT: readonly string[] = [
   '登入',
   '前幾天的都處理完了',
   '還沒有收藏，在小報上按收藏',
-  '今天有新的，慢慢看',
-  '今天 0 間新的，慢慢等',
+  '有新的，慢慢看',
+  '0 間新的，慢慢等',
 ]
 
 export function summaryLine(newCount: number): string {
-  return newCount > 0 ? `今天有 ${newCount} 間新的，慢慢看` : '今天 0 間新的，慢慢等'
+  return newCount > 0 ? `有 ${newCount} 間新的，慢慢看` : '0 間新的，慢慢等'
 }
