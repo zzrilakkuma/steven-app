@@ -192,6 +192,12 @@ export const ledgerSnapshots = pgTable('ledger_snapshots', {
   createdAt: ts('created_at').notNull().defaultNow(),
 })
 
+/** Days a month-close reminder went out (Taipei calendar day). The key is what stops a second one the same day. */
+export const ledgerReminders = pgTable('ledger_reminders', {
+  day: date('day').primaryKey(),
+  sentAt: ts('sent_at').notNull(),
+})
+
 export const ledgerBalances = pgTable(
   'ledger_balances',
   {
