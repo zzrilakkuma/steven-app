@@ -34,3 +34,7 @@ jobs:
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run crawl
+      # 月結提醒：每小時都跑，該不該發由程式判斷（台北 20:00–22:59、一天最多一則）。
+      # 抓 591 失敗也要跑。
+      - run: npm run close-reminder
+        if: ${{ !cancelled() }}
