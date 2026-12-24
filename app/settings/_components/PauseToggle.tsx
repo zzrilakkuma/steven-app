@@ -32,7 +32,7 @@ export default function PauseToggle({ initial }: { initial: boolean }) {
           暫停找房
         </p>
         <p id="pause-hint" className={styles.hint} role={failed ? 'alert' : undefined}>
-          {failed ? '沒存到，再試一次' : '暫停時不抓 591，也不會有通知'}
+          {failed ? '沒存到，再試一次' : '暫停時不抓 591，也不會有新物件通知'}
         </p>
       </div>
       <Switch checked={paused} busy={pending} labelledBy="pause-label" describedBy="pause-hint" onChange={change} />
