@@ -6,6 +6,8 @@ export type ListingRow = typeof listings.$inferSelect
 export type MarkRow = typeof listingMarks.$inferSelect
 
 export type HuntTab = 'all' | 'favorites'
+/** 找房頂端的三段切換：兩個清單分頁，加上把「全部」畫在地圖上的那一頁。 */
+export type HuntScreen = HuntTab | 'map'
 export type MarkStatus = 'none' | 'favorite' | 'dismissed'
 export type RowTag = '新' | '2房' | '已下架' | '重新刊登' | '已超過條件' | '降價後符合' | '可開伙' | '對外窗要問' | '位置要查' | '仲介'
 export type ListingRowView = {
@@ -24,6 +26,8 @@ export type ListingRowView = {
   layoutText: string
   sectionName: string
   whereText: string | null
+  /** 591 給的座標；沒給的是 null（列上標「位置要查」）。 */
+  at: { lat: number; lng: number } | null
   posterText: string
   tags: RowTag[]
   /** 哪一天找到的：「12/18」，台灣時間；還沒到手的是 null。 */
@@ -99,6 +103,7 @@ export function toRowView(
     layoutText: l.layoutText || (l.kind === 'suite' ? '獨立套房' : ''),
     sectionName: (SECTION_NAMES[l.sectionId ?? 0] ?? '').replace(/區$/, ''),
     whereText: whereText(l),
+    at: l.lat === null || l.lng === null ? null : { lat: l.lat, lng: l.lng },
     posterText: l.posterRole === 'agent' ? '仲介・可能有服務費' : l.posterRole === 'owner' ? '屋主' : '',
     tags: rowTags(l, ctx.dayStart, ctx.isRepost),
     foundText: foundText(arrivedAt(l)),

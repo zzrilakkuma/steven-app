@@ -31,6 +31,12 @@
   bottom: calc(var(--md-comp-bottom-nav-offset) + var(--md-comp-step-bar-height));
 }
 
+/* 地圖的小卡開著時（data-map-card）：小條移到畫面上方，不蓋住小卡的按鈕 */
+:global(body):has([data-map-card]) .undoWrap {
+  top: max(var(--md-sys-spacing-md), env(safe-area-inset-top));
+  bottom: auto;
+}
+
 .undoBar {
   display: flex;
   align-items: center;

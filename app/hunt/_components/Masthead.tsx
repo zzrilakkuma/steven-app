@@ -1,19 +1,19 @@
 import Link from 'next/link'
-import type { HuntTab } from '@/lib/hunt/view'
+import type { HuntScreen } from '@/lib/hunt/view'
 import { summaryLine } from '@/lib/ui/brandText'
 import styles from '../hunt.module.css'
 import { GearIcon } from './icons'
 
 
 type Props = {
-  tab: HuntTab
+  tab: HuntScreen
   stamp: string
   newToday: number
   status: string | null
   nav: React.ReactNode
 }
 
-/** 小報頂端：切換＋設定，日期章＋開頭句（全部）或頁標題（收藏）。開頭句不做動畫。 */
+/** 小報頂端：切換＋設定，日期章＋開頭句（全部）或頁標題（收藏、地圖）。開頭句不做動畫。 */
 export default function Masthead({ tab, stamp, newToday, status, nav }: Props) {
   return (
     <header className={styles.masthead}>
@@ -30,7 +30,7 @@ export default function Masthead({ tab, stamp, newToday, status, nav }: Props) {
             <h1 className={`brand ${styles.summary}`}>{summaryLine(newToday)}</h1>
           </>
         ) : (
-          <h1 className={`brand ${styles.summary}`}>收藏</h1>
+          <h1 className={`brand ${styles.summary}`}>{tab === 'map' ? '地圖' : '收藏'}</h1>
         )}
         {status && <p className={styles.runError}>{status}</p>}
       </div>

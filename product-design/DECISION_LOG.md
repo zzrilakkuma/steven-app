@@ -38,6 +38,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-22 | feature-change | 還款進度有「待填」的列加「填寫」入口，整行可點，直接到第一個沒填的欄位；原貸金額的提示字改成例子：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月 | owner 在手機上找不到哪裡可以填（「沒看到，有按鈕嗎」）：原本只有點列名才展開，點「待填」沒有反應 | owner via coordinator（要看得到的入口）；unconfirmed（文案、外框膠囊、都填了就不顯示） |
 | 2026-12-22 | build | 貸款列改成固定三格，沒填的格子就是填的入口，「填寫」按鈕拿掉；貸款資料和每月金額分成兩個面板；結好的月份從頂端算式直接到負債：`decisions/2026-12-22-loan-row.html`、`EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、`DESIGN_DIRECTION.md` › Motion | owner 看過「填寫」按鈕說「這個不行」，要用設計方向重新調整；也要處理捲過 17 個資產列才到信貸 | owner via coordinator（要重新設計）；unconfirmed（新的做法） |
 | 2026-12-22 | feature-change | 加「貸款大概什麼時候還完」的走勢圖，拿掉負債列的三格、進度條與「待填」，貸款資料收進每月面板（資料庫欄位保留）：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：貸款還完的走勢圖、記帳：月結，Screens And States › 記帳：這個月 | owner 原話「我是想要看我貸款大概什麼時候還得完的走勢圖吧。你這樣子我看這幹嘛？」；還完的月份從結帳餘額和固定支出就推得出來，不需要他填，所以三格沒有理由佔主要畫面 | owner via coordinator（要走勢圖、不要待填欄位）；unconfirmed（位置、文案、算法） |
+| 2026-12-25 | feature-change | 找房頂端多一段「地圖」：南港車站周圍畫出找房半徑，符合條件的物件各是一個點，點開小卡可收藏、不要、到 591 看：`EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion；選項見 `decisions/2026-12-25-listing-map.html` | owner 要在地圖上看物件離車站多遠，並分得出新的和看過的；「看過」只記在手機上，因為不值得為它改資料庫 | owner via coordinator（功能與內容）；unconfirmed（入口、做法、文案） |
 
 ## Open Questions（待確認）
 
@@ -57,6 +58,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-18 | 月結分步驟做出來時 agent 自己決定的項目還沒確認：步驟列與段落上的文案、第 3 步的說明句、空狀態、載入骨架、換步驟不做動效、過去還沒結的月份也分三步 | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月、某個月的快照；`DESIGN_DIRECTION.md` › Motion › 記帳月結換步驟 | PM |
 | 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
 | 2026-12-22 | 貸款走勢圖放在「這個月」算式下面、還沒結時只留一行，這樣可以嗎？分期（例如手機分期）要不要也算進來（現在只算貸款）？頂端算式的「資產」「負債」可點，可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：貸款還完的走勢圖 | PM |
+| 2026-12-25 | 物件地圖：放在第三段切換可以嗎？「看過」只記在這台手機（換手機會重來）夠用嗎？點的三種樣子和小卡的文案可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion（3 項） | PM |
 
 ## Resolved Questions（已解決）
 

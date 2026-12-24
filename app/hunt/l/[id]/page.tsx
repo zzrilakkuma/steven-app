@@ -6,6 +6,7 @@ import { getDb } from '@/lib/server/db'
 import BackButton from '../../_components/BackButton'
 import DetailActions from '../../_components/DetailActions'
 import { InfoIcon } from '../../_components/icons'
+import MarkSeen from '../../_components/MarkSeen'
 import MarkPanel from '../../_components/MarkPanel'
 import PhotoStrip from '../../_components/PhotoStrip'
 import { UndoProvider } from '../../../_ui/UndoBar'
@@ -39,6 +40,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
 
   return (
     <UndoProvider>
+      <MarkSeen placeId={d.placeId} />
       <div className={styles.page}>
         {d.delisted && (
           <p className={styles.delisted} role="status">

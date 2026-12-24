@@ -124,6 +124,8 @@
 | asset-container / on-asset-container | #FFE4C1（primary 92）/ #261900（14.02:1） | 記帳的資產段落：夾子的底色，另標「＋」；裡面的組與金額仍是純白面。只出現在記帳，不和 primary-container（已收藏）同畫面 | `decisions/2026-12-18-month-close-steps.html` | confirmed |
 | liability-container / on-liability-container | #CBE6FF（liability 90）/ #001E2F（13.29:1） | 記帳的負債段落：夾子的底色，另標「－」；和 asset-container 在三種色覺模擬下都分得開（CIEDE2000 25.4–31） | 同上 | confirmed |
 
+地圖上的點沿用上面的角色，不新增顏色：沒看過用 new、看過用 surface 加 on-surface-variant 框、收藏用 primary-container 加心；大小和圖形也不同，不只靠顏色（unconfirmed）。底圖調淡到 0.6，讓點和小卡先被看到（原則 2）。
+
 ### Typescale（字）
 
 | Item | Answer | Source or reason | Confirmation |
@@ -213,6 +215,9 @@
 | 貸款資料展開／收起 | continuity | 同列的展開與收合 | 同列展開（`medium2`／`short4`） | 直接展開 | unconfirmed |
 | 貸款走勢圖換一筆 | — | nothing：圖和答案直接換；列只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 記帳點算式的「資產」「負債」 | — | nothing：算導覽，直接到那一夾；只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
+| 地圖的小卡打開／收起 | continuity | 從下緣往上滑入並淡入，收起反向；換另一個點時內容直接換 | `short4`, `standard-decelerate`／`short3`, `standard-accelerate` | 直接出現、直接消失 | unconfirmed |
+| 地圖的點被按下或選到 | feedback | 點放大並加一圈 primary | `short3`, `standard` | 直接放大 | unconfirmed |
+| 地圖移動（點會被小卡蓋住時、看整個圈、雙指縮放） | continuity | 地圖本身平移或縮放（Leaflet 內建） | Leaflet 預設 250ms，不是 token | 直接到位 | unconfirmed |
 | 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）

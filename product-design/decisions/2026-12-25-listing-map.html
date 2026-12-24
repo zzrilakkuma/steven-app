@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物件地圖放哪裡（2026-12-25）</title>
+<link rel="stylesheet" href="../../app/tokens.css">
+<style>
+  body { margin: 0; padding: var(--md-sys-spacing-xl); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: var(--md-sys-typescale-plain-font); font-size: var(--md-sys-typescale-title-medium-size); line-height: 1.7; }
+  main { max-width: 860px; margin-inline: auto; }
+  h1 { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); }
+  h2 { margin: var(--md-sys-spacing-2xl) 0 0; font-size: 20px; }
+  p { margin: var(--md-sys-spacing-xs) 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: var(--md-sys-spacing-xs); border-bottom: 1px solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--md-sys-spacing-xl); }
+  figure { margin: var(--md-sys-spacing-sm) 0 0; }
+  figcaption { font-weight: 600; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--md-sys-color-outline-variant); }
+  svg { width: 180px; height: 300px; border: 1px solid var(--md-sys-color-outline-variant); font-size: 11px; }
+  .line { fill: none; stroke: var(--md-sys-color-on-surface-variant); }
+  .on { fill: var(--md-sys-color-primary); }
+  .land { fill: var(--md-sys-color-surface-container); }
+  .dot { fill: var(--md-sys-color-new); stroke: var(--md-sys-color-on-new); }
+  .ink { fill: var(--md-sys-color-on-surface); }
+  .inv { fill: var(--md-sys-color-on-primary); }
+</style>
+</head>
+<body><main>
+<h1>物件地圖放哪裡</h1>
+<p>狀態：照建議的 A 做了，等 Steven 看過。截圖是 390px 的真實畫面，物件是假的。</p>
+
+<h2>比較過的做法</h2>
+<div class="row">
+<figure><figcaption>A. 頂端第三段（建議，已做）</figcaption>
+<svg viewBox="0 0 180 300" role="img" aria-label="頂端三段切換，選到地圖，下面整塊是地圖"><rect class="line" x="8" y="10" width="140" height="24" rx="12"/><path class="on" d="M101 10h35a12 12 0 0 1 0 24h-35z"/><text class="ink" x="20" y="26">全部</text><text class="ink" x="66" y="26">收藏</text><text class="inv" x="112" y="26">地圖</text><rect class="land" x="8" y="60" width="164" height="200" rx="8"/><circle class="line" cx="90" cy="160" r="66"/><circle class="dot" cx="70" cy="130" r="6"/><circle class="dot" cx="112" cy="170" r="6"/><path class="line" d="M0 272h180"/></svg></figure>
+<figure><figcaption>B. 清單上浮一顆「地圖」</figcaption>
+<svg viewBox="0 0 180 300" role="img" aria-label="清單下方浮著一顆地圖按鈕"><rect class="line" x="8" y="10" width="140" height="24" rx="12"/><path class="line" d="M8 60h164v44H8zM8 104h164v44H8zM8 148h164v44H8zM8 192h164v44H8z"/><rect class="on" x="62" y="232" width="56" height="26" rx="13"/><text class="inv" x="79" y="249">地圖</text><path class="line" d="M0 272h180"/></svg></figure>
+<figure><figcaption>C. 清單上面放一塊小地圖</figcaption>
+<svg viewBox="0 0 180 300" role="img" aria-label="小地圖在清單上方"><rect class="line" x="8" y="10" width="140" height="24" rx="12"/><rect class="land" x="8" y="60" width="164" height="96" rx="8"/><circle class="line" cx="90" cy="108" r="40"/><circle class="dot" cx="76" cy="96" r="5"/><circle class="dot" cx="106" cy="116" r="5"/><path class="line" d="M8 168h164v44H8zM8 212h164v44H8zM0 272h180"/></svg></figure>
+</div>
+<table>
+<tr><th>做法</th><th>好處</th><th>代價</th></tr>
+<tr><td><b>A. 第三段切換</b></td><td>一直看得到、1 步；和「全部」「收藏」同一種操作；地圖有一整個畫面，手指不會和捲動搶</td><td>收藏的物件和其他的在同一張地圖上，靠點的樣子分</td></tr>
+<tr><td>B. 浮動按鈕</td><td>頂端不變，全部和收藏各有自己的地圖</td><td>蓋住清單的數字（違反原則 2），和「比較」列、復原小條搶同一個位置</td></tr>
+<tr><td>C. 清單上的小地圖</td><td>不用切換</td><td>第一屏少兩列物件，核心任務變慢（違反原則 1）；在地圖上滑會和捲動頁面打架</td></tr>
+</table>
+
+<h2>做出來的樣子</h2>
+<div class="row">
+<figure><figcaption>一打開</figcaption><img src="../history/hunt-map/2026-12-25-1.png" width="390" height="844" alt="地圖一打開：圈裡六個點"></figure>
+<figure><figcaption>點開小卡</figcaption><img src="../history/hunt-map/2026-12-25-2.png" width="390" height="844" alt="點開一個點，下面出現小卡"></figure>
+</div>
+
+<h2>點怎麼分</h2>
+<p>沒看過是綠色、最大；看過是白色、最小；收藏是蜂蜜黃加一顆心。顏色、大小、圖形都不同，不只靠顏色。點開過小卡或進過詳細頁就算看過。圖例不寫「還有幾間沒看」，因為已經決定不做催人的提醒。</p>
+
+<h2>沒做的事</h2>
+<p>沒有找其他產品的參考例子，也沒有在真的 iPhone 上試過。</p>
+</main></body></html>
