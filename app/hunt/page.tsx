@@ -4,12 +4,13 @@ import { huntHref } from '@/lib/hunt/href'
 import { COMPARE_MAX } from '@/lib/hunt/limits'
 import { dateStamp } from '@/lib/hunt/stamp'
 import { statusLine } from '@/lib/hunt/statusLine'
-import type { HuntTab } from '@/lib/hunt/view'
+import type { HuntScreen } from '@/lib/hunt/view'
 import { getDb } from '@/lib/server/db'
 import { getSettings } from '@/lib/settings'
 import { CompareProvider } from './_components/CompareBar'
 import FocusScroll from './_components/FocusScroll'
 import List from './_components/List'
+import ListingMap from './_components/ListingMap'
 import Masthead from './_components/Masthead'
 import PushResync from './_components/PushResync'
 import SortBar from './_components/SortBar'
@@ -21,7 +22,7 @@ import styles from './hunt.module.css'
 
 export const metadata = { title: '找房' }
 
-const TABS: readonly HuntTab[] = ['all', 'favorites']
+const TABS: readonly HuntScreen[] = ['all', 'favorites', 'map']
 const FAVORITES_EMPTY = '還沒有收藏，在小報上按收藏'
 
 type Search = { tab?: string | string[]; sort?: string | string[]; focus?: string | string[]; pick?: string | string[] }
@@ -37,7 +38,7 @@ function initialPick(raw: string | undefined, favoriteIds: number[]): number[] {
 export default async function HuntPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams
   const rawTab = first(sp.tab)
-  const tab: HuntTab = TABS.find((t) => t === rawTab) ?? 'all' // 舊網址的 today、before 都到全部
+  const tab: HuntScreen = TABS.find((t) => t === rawTab) ?? 'all' // 舊網址的 today、before 都到全部
   const rawSort = first(sp.sort)
   const sort: HuntSort = HUNT_SORTS.find((s) => s === rawSort) ?? 'newest'
   const focusRaw = first(sp.focus)
@@ -54,7 +55,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
     focusPlaceId = found?.placeId ?? null
   }
 
-  const [board, settings] = await Promise.all([getBoard(db, tab, now, sort), getSettings(db)])
+  const [board, settings] = await Promise.all([getBoard(db, tab === 'map' ? 'all' : tab, now, sort), getSettings(db)])
   const { rows } = board
   const favoriteIds = rows.map((r) => r.placeId)
   // 換分頁或換排序就重掛：清單記著第一次看到的順序（見 List.tsx）
@@ -64,7 +65,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
     <UndoProvider>
       <WelcomeGate />
       <PushResync />
-      <div className={`${styles.page} ${tab === 'favorites' ? styles.pageWithBar : ''}`}>
+      <div className={`${styles.page} ${tab === 'favorites' ? styles.pageWithBar : tab === 'map' ? styles.pageMap : ''}`}>
         <Masthead
           tab={tab}
           stamp={dateStamp(now)}
@@ -73,8 +74,11 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
           nav={<TabSwitch current={tab} sort={sort} />}
         />
         {/* 一間以下沒有東西可排 */}
-        {rows.length > 1 && <SortBar tab={tab} current={sort} />}
-        {rows.length === 0 ? (
+        {tab !== 'map' && rows.length > 1 && <SortBar tab={tab} current={sort} />}
+        {tab === 'map' ? (
+          // 「全部」的同一批物件，畫在地圖上
+          <ListingMap rows={rows} />
+        ) : rows.length === 0 ? (
           // 全部是空的：開頭句已經說了，下面不再放東西
           tab === 'favorites' && <p className={`brand ${styles.empty}`}>{FAVORITES_EMPTY}</p>
         ) : tab === 'favorites' ? (

@@ -126,6 +126,30 @@
   --md-comp-undo-lift: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-xs)); /* 比較列開著時復原小條上移的量 */
   --md-comp-compare-bar-clearance: calc(var(--md-comp-touch-target) + var(--md-sys-spacing-md) * 2); /* 頁尾留給比較列 */
 
+  /* 物件地圖：點分三種樣子（顏色加形狀），沒看過的最大最深 */
+  --md-comp-map-min-height: 400px;
+  --md-comp-map-tile-opacity: 0.6; /* 底圖退後一點，點和數字才跳得出來 */
+  --md-comp-map-dot-size: 22px;
+  --md-comp-map-dot-size-seen: 16px;
+  --md-comp-map-dot-size-count: 28px; /* 同一個位置有好幾間：裡面要放得下數字 */
+  --md-comp-map-dot-border-width: 2px;
+  --md-comp-map-dot-selected-scale: 1.4;
+  --md-comp-map-dot-unseen-color: var(--md-sys-color-new);
+  --md-comp-map-dot-unseen-border: var(--md-sys-color-on-new);
+  --md-comp-map-dot-seen-color: var(--md-sys-color-surface);
+  --md-comp-map-dot-seen-border: var(--md-sys-color-on-surface-variant);
+  --md-comp-map-dot-favorite-color: var(--md-sys-color-primary-container);
+  --md-comp-map-dot-favorite-border: var(--md-sys-color-primary);
+  --md-comp-map-circle-color: var(--md-sys-color-primary);
+  --md-comp-map-circle-width: 2px;
+  --md-comp-map-circle-fill-opacity: 0.06;
+  --md-comp-map-photo-size: 88px;
+  --md-comp-map-attribution-height: 20px;
+  --md-comp-map-card-enter-duration: var(--md-comp-undo-enter-duration);
+  --md-comp-map-card-enter-easing: var(--md-comp-undo-enter-easing);
+  --md-comp-map-card-exit-duration: var(--md-comp-undo-exit-duration);
+  --md-comp-map-card-exit-easing: var(--md-comp-undo-exit-easing);
+
   /* 詳細頁 */
   --md-comp-detail-photo-width: 256px;
   --md-comp-detail-photo-height: 200px;

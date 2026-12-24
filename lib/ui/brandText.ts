@@ -7,6 +7,8 @@ export const BRAND_TEXT: readonly string[] = [
   '收藏',
   '設定',
   '比較',
+  '地圖',
+  '圈裡現在沒有物件',
   '開始用',
   '登入',
   '前幾天的都處理完了',
