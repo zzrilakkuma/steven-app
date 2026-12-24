@@ -1,6 +1,7 @@
 // 390 寬手機截圖：npm run shots -- /hunt /saved
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
 // 只看貸款走勢圖的狀態：npm run shots -- --payoff（也會重寫假資料）
+// 只看物件地圖的狀態：npm run shots -- --map（也會重寫假資料；會連到 OpenStreetMap 抓圖磚）
 // 不負責啟動 server；dev server 要自己用測試資料庫跑（見 .env.example）。
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -18,6 +19,7 @@ const args = process.argv.slice(2)
 const fresh = args.includes('--fresh')
 const ledger = args.includes('--ledger')
 const payoff = args.includes('--payoff')
+const map = args.includes('--map')
 const targets = args.filter((a) => !a.startsWith('--'))
 
 // /hunt?focus=3 -> hunt_focus-3
@@ -261,9 +263,127 @@ async function payoffStates(page: Page) {
   seed()
 }
 
+// 物件地圖：一打開、點開小卡、同一個位置兩間、從詳細頁返回、收藏、不要與復原、雙指縮放、有一間沒座標、底圖載不到、沒有物件
+async function mapStates(page: Page) {
+  page.setDefaultTimeout(8000) // 卡住就早點停
+  const check = (ok: unknown, what: string) => {
+    if (!ok) throw new Error(`地圖：${what}`)
+  }
+  const dots = page.locator('button[aria-pressed][aria-label*="看過"], button[aria-pressed][aria-label*="，收藏"]')
+  const dot = (label: string | RegExp) => page.getByRole('button', { name: label })
+  const card = page.locator('[data-map-card]')
+  // 圖磚淡入完才拍
+  const tiles = async () => {
+    await page.waitForFunction(() => {
+      const all = [...document.querySelectorAll<HTMLImageElement>('.leaflet-tile')]
+      return all.length > 0 && all.every((t) => t.complete && t.naturalWidth > 0 && getComputedStyle(t).opacity === '1')
+    })
+  }
+  const openMap = async (withTiles = true) => {
+    await open(page, '/hunt?tab=map')
+    await dot('看整個圈').waitFor()
+    if (withTiles) await tiles()
+  }
+
+  seed()
+  await open(page, '/hunt')
+  check(await page.getByText('松山近捷運').or(page.getByText('16,500')).count(), '沒有假資料：dev server 沒有接在測試資料庫上（見 .env.example）')
+  await page.evaluate(() => localStorage.removeItem('hunt-seen'))
+  await page.getByRole('link', { name: '地圖', exact: true }).click()
+  await dot('看整個圈').waitFor()
+  await tiles()
+  // 9 間裡：1 間已下架、1 間不要的不放，兩間同一個位置合成一點
+  check((await dots.count()) === 6, `應該有 6 個點，實際 ${await dots.count()}`)
+  check(await page.getByText('© OpenStreetMap').isVisible(), '看不到 OpenStreetMap 署名')
+  check(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight), '頁面會捲動，單指會搶')
+  const frame = await page.getByRole('region', { name: '物件地圖' }).boundingBox()
+  const navTop = (await page.locator('[data-bottom-nav]').boundingBox())!.y
+  check(frame && frame.y + frame.height <= navTop, '地圖被底部導覽蓋住')
+  await shoot(page, 'map')
+
+  await dot(/^16,500 元\/月.*沒看過$/).click()
+  await card.waitFor()
+  await page.waitForTimeout(450)
+  await shoot(page, 'map_card')
+  check(await dot(/^16,500 元\/月.*，看過$/).count(), '點開之後沒有變成看過')
+  const source = card.getByRole('link', { name: '到 591 看' })
+  check((await source.getAttribute('href')) === 'https://rent.591.com.tw/seed/seed-1001', '591 連結不對')
+
+  // 進詳細頁再返回：小卡還開著
+  await card.getByRole('link', { name: /16,500/ }).click()
+  await page.waitForURL(/\/hunt\/l\/\d+$/)
+  await page.getByRole('link', { name: '返回' }).click()
+  await page.waitForURL(/tab=map/)
+  await card.getByText('16,500').waitFor()
+
+  await card.getByRole('button', { name: '收藏' }).click()
+  await dot(/^16,500 元\/月.*，收藏$/).waitFor()
+  await card.getByRole('button', { name: '關閉小卡' }).click()
+  await page.waitForTimeout(300)
+  check((await card.count()) === 0, '小卡沒有收起來')
+
+  // 同一個位置兩間：兩間都看過，點才變成看過
+  await dot(/^同一個位置 2 間，沒看過$/).click()
+  await page.waitForTimeout(450)
+  await card.getByText('這是第 1 間').waitFor()
+  check(await dot(/^同一個位置 2 間，沒看過$/).count(), '只看了一間，不該算都看過')
+  await shoot(page, 'map_card_same_spot')
+  await card.getByRole('button', { name: '下一間' }).click()
+  await card.getByText('這是第 2 間').waitFor()
+  await dot(/^同一個位置 2 間，看過$/).waitFor()
+
+  // 不要：點消失、小卡收起、可以復原
+  await dot(/^17,200/).click()
+  await card.getByText('17,200').waitFor()
+  await card.getByRole('button', { name: '不要' }).click()
+  await page.getByText('已從地圖拿掉').waitFor()
+  await page.waitForTimeout(300)
+  check((await dots.count()) === 5, '不要之後點還在')
+  await shoot(page, 'map_dismissed')
+  await page.getByRole('button', { name: '復原' }).click()
+  await dot(/^17,200/).waitFor()
+
+  // 雙指放大：圈變大；「看整個圈」回到原樣
+  const box = (await page.getByRole('region', { name: '物件地圖' }).boundingBox())!
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
+  const width = async () => (await page.locator('.leaflet-overlay-pane path').boundingBox())!.width
+  const before = await width()
+  const cdp = await page.context().newCDPSession(page)
+  const fingers = (d: number) => [{ x: cx - d, y: cy }, { x: cx + d, y: cy }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) })
+  for (let d = 50; d <= 100; d += 10) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(d) })
+    await page.waitForTimeout(30)
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForTimeout(500)
+  check((await page.evaluate(() => window.visualViewport!.scale)) === 1, '雙指放大的是整個頁面，不是地圖')
+  check((await width()) > before * 1.5, '雙指沒有放大地圖')
+  await dot('看整個圈').click()
+  await page.waitForTimeout(600)
+  check(Math.abs((await width()) - before) < 4, '「看整個圈」沒有回到整個圈')
+
+  seed('--hunt-unplaced')
+  await openMap()
+  await page.getByText('另有 1 間 591 沒給位置').waitFor()
+  await shoot(page, 'map_unplaced')
+
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort())
+  await openMap(false)
+  await page.getByText('底圖載不到').waitFor()
+  await shoot(page, 'map_no_tiles')
+  await page.unroute('https://tile.openstreetmap.org/**')
+
+  seed('--hunt-empty')
+  await openMap()
+  await page.getByText('圈裡現在沒有物件').waitFor()
+  await shoot(page, 'map_empty')
+  seed()
+}
+
 async function main() {
-  if (targets.length === 0 && !ledger && !payoff) {
-    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff）')
+  if (targets.length === 0 && !ledger && !payoff && !map) {
+    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff、--map）')
     process.exit(1)
   }
   mkdirSync(OUT_DIR, { recursive: true })
@@ -273,6 +393,7 @@ async function main() {
     deviceScaleFactor: 3,
     locale: 'zh-TW',
     timezoneId: 'Asia/Taipei',
+    hasTouch: true,
   })
   const page = await context.newPage()
 
@@ -289,6 +410,7 @@ async function main() {
     await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' })
     await shoot(page, nameOf(p))
   }
+  if (map) await mapStates(page)
   if (payoff || ledger) await payoffStates(page)
   if (ledger) await ledgerStates(page)
   await browser.close()
