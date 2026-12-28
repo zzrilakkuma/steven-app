@@ -19,8 +19,8 @@
     "db:migrate": "drizzle-kit migrate",
     "font:subset": "tsx scripts/subset-font.ts",
     "seed:dev": "tsx scripts/seed-dev.ts",
-    "shots": "tsx scripts/screenshots.ts",
-    "e2e:passkey": "tsx scripts/passkey-e2e.ts",
+    "shots": "tsx scripts/with-test-server.ts tsx scripts/screenshots.ts",
+    "e2e:passkey": "tsx scripts/with-test-server.ts tsx scripts/passkey-e2e.ts",
     "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
