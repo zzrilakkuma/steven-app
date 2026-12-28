@@ -187,5 +187,12 @@
   --md-comp-loan-chart-line-color: var(--md-sys-color-on-liability-container);
   --md-comp-loan-chart-area-color: var(--md-sys-color-liability-container);
   --md-comp-loan-chart-dash: 2 6;
+  /* 固定支出花在哪：橫條一律同色（靠文字分辨類別），直線是上次的金額，比橫條高才看得到 */
+  --md-comp-spending-chart-bar-color: var(--md-sys-color-primary);
+  --md-comp-spending-chart-track-color: var(--md-sys-color-surface-container);
+  --md-comp-spending-chart-mark-color: var(--md-sys-color-on-surface);
+  --md-comp-spending-chart-bar-height: var(--md-sys-spacing-xs);
+  --md-comp-spending-chart-mark-height: var(--md-sys-spacing-md);
+  --md-comp-spending-chart-mark-width: 2px;
   --md-comp-step-bar-clearance: calc(var(--md-comp-step-bar-height) + var(--md-sys-spacing-md)); /* 頁尾留給步驟列 */
 }

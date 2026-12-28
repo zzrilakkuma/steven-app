@@ -9,6 +9,7 @@ import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import { taipeiDate } from '@/lib/time'
 import { applyEdit, loanRise, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
 import type { PayoffView } from '@/lib/ledger/payoffView'
+import type { SpendingView } from '@/lib/ledger/spendingView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
   addAction,
@@ -30,12 +31,23 @@ import BalanceRow, { type RowOps } from './BalanceRow'
 import LoanPayoff from './LoanPayoff'
 import PayoffPeek from './PayoffPeek'
 import SidePanel from './SidePanel'
+import SpendingChart from './SpendingChart'
 import StepBar from './StepBar'
 import StepNav from './StepNav'
 import Summary from './Summary'
 
 /** 「這個月」整個畫面。只讀 MonthView；改動先套在畫面上（useOptimistic），Server Action 失敗就自動退回。 */
-export default function MonthScreen({ view: saved, payoff, top }: { view: MonthView; payoff: PayoffView | null; top: React.ReactNode }) {
+export default function MonthScreen({
+  view: saved,
+  payoff,
+  spending,
+  top,
+}: {
+  view: MonthView
+  payoff: PayoffView | null
+  spending: SpendingView
+  top: React.ReactNode
+}) {
   const month = saved.month
   const undo = useUndo()
   const [view, apply] = useOptimistic(saved, applyEdit)
@@ -210,11 +222,13 @@ export default function MonthScreen({ view: saved, payoff, top }: { view: MonthV
                 </div>
               </>
             ))}
+          {step === 'review' && <SpendingChart view={spending} />}
           <StepBar step={step} onGo={goStep} onClose={close} />
         </>
       ) : (
         <>
           {payoff && <LoanPayoff view={payoff} />}
+          <SpendingChart view={spending} />
           {view.empty && emptyLine}
           {panel('asset')}
           {panel('liability')}

@@ -1,0 +1,104 @@
+/* 固定支出花在哪：答案、每類一條橫條。只用 token。 */
+
+.answer {
+  composes: answer from './loan.module.css';
+}
+
+.headline {
+  composes: headline from './loan.module.css';
+}
+
+.note {
+  composes: note from './loan.module.css';
+}
+
+.empty {
+  padding: 0 var(--md-comp-group-padding-horizontal) var(--md-comp-row-padding-vertical);
+}
+
+.rows {
+  composes: rows from './ledger.module.css';
+}
+
+.row {
+  composes: row from './ledger.module.css';
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+}
+
+/* 類別名稱太長就換行；金額和百分比不換行、不截斷 */
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-sm);
+}
+
+.category {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  composes: amount from './ledger.module.css';
+  flex: none;
+}
+
+.share {
+  margin-inline-start: var(--md-sys-spacing-xs);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: 400;
+}
+
+/* 直線比橫條高，上下多出來的部分用外距留位置 */
+.track {
+  position: relative;
+  block-size: var(--md-comp-spending-chart-bar-height);
+  margin-block: var(--md-sys-spacing-2xs);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-comp-spending-chart-track-color);
+}
+
+/* 金額很小也看得到一點 */
+.bar {
+  display: block;
+  block-size: 100%;
+  min-inline-size: var(--md-comp-spending-chart-bar-height);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-comp-spending-chart-bar-color);
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: calc((var(--md-comp-spending-chart-bar-height) - var(--md-comp-spending-chart-mark-height)) / 2);
+  inline-size: var(--md-comp-spending-chart-mark-width);
+  block-size: var(--md-comp-spending-chart-mark-height);
+  background: var(--md-comp-spending-chart-mark-color);
+}
+
+.change,
+.legend,
+.scope {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.legend,
+.scope {
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+  border-block-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+}
+
+.swatch {
+  inline-size: var(--md-comp-spending-chart-mark-width);
+  block-size: var(--md-comp-spending-chart-mark-height);
+  flex: none;
+  background: var(--md-comp-spending-chart-mark-color);
+}
