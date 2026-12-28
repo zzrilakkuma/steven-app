@@ -131,6 +131,28 @@ async function ledgerStates(page: Page) {
   await loanB.getByRole('button', { name: '好了' }).click()
   await page.waitForTimeout(450)
   if (await loanB.getByLabel('查詢網址').isVisible()) throw new Error('「好了」沒有收起來')
+
+  // 貸款餘額填得比上個月多：列下面問一句，改回比上個月少就不問了
+  const amountB = loanB.getByLabel('這個月的金額')
+  const riseAsk = loanB.getByText('比上個月多 421,000，確定嗎？')
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click()
+  await amountB.fill('841000')
+  await amountB.blur()
+  await riseAsk.waitFor()
+  await page.getByRole('status').getByText('已改金額').waitFor()
+  await shoot(page, 'ledger_loan_rise_expanded')
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click()
+  await page.waitForTimeout(5600) // 復原小條 5 秒後收起
+  await shoot(page, 'ledger_loan_rise')
+  await page.reload({ waitUntil: 'networkidle' })
+  await riseAsk.waitFor() // 重新整理後還在：是從存好的金額算的
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click()
+  await amountB.fill('410000')
+  await amountB.blur()
+  await riseAsk.waitFor({ state: 'detached' })
+  await loanB.getByRole('button', { name: /^乙信貸/ }).click()
+  await page.waitForTimeout(450)
+
   await page.getByRole('button', { name: '下一步：看結果' }).click()
   await page.waitForURL(/step=review/)
   await shoot(page, 'ledger_step_review')
