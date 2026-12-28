@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyEdit, buildMonthView, type MonthInput, type ViewAccount, type ViewBalance } from '@/lib/ledger/monthView'
+import { applyEdit, buildMonthView, loanRise, type MonthInput, type ViewAccount, type ViewBalance } from '@/lib/ledger/monthView'
 
 const SEEN = new Date('2026-11-05T00:00:00Z')
 
@@ -46,8 +46,8 @@ describe('buildMonthView: nothing stored yet', () => {
   it('prefills from the previous snapshot, all carried, skipping archived accounts', () => {
     const v = buildMonthView(base)
     expect(group(v, 'asset', '現金').rows).toEqual([
-      { accountId: 1, name: '錢包', amount: 100, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
-      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 1, name: '錢包', amount: 100, note: null, state: 'carried', previousAmount: 100, lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', previousAmount: 200, lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
     ])
     expect(v.closed).toBe(false)
     expect(v.empty).toBe(false)
@@ -77,8 +77,8 @@ describe('buildMonthView: stored month', () => {
       balances: [bal(1, 120, { note: '多了零用錢' }), bal(2, 200, { confirmedAt: null }), bal(4, 400)],
     })
     expect(group(v, 'asset', '現金').rows).toEqual([
-      { accountId: 1, name: '錢包', amount: 120, note: '多了零用錢', state: 'confirmed', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
-      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 1, name: '錢包', amount: 120, note: '多了零用錢', state: 'confirmed', previousAmount: 100, lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
+      { accountId: 2, name: '活存', amount: 200, note: null, state: 'carried', previousAmount: 200, lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null },
     ])
     expect(group(v, 'asset', '投資').rows).toEqual([]) // removed this month
     expect(v.totals).toEqual({ assets: 320, liabilities: 400, net: -80 })
@@ -152,7 +152,7 @@ describe('applyEdit', () => {
 
   it('an amount edit confirms the row, keeps the note, and moves the totals and delta', () => {
     const next = applyEdit(v, { type: 'amount', accountId: 1, amount: 150, note: '改了' })
-    expect(group(next, 'asset', '現金').rows[0]).toEqual({ accountId: 1, name: '錢包', amount: 150, note: '改了', state: 'confirmed', lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null })
+    expect(group(next, 'asset', '現金').rows[0]).toEqual({ accountId: 1, name: '錢包', amount: 150, note: '改了', state: 'confirmed', previousAmount: 100, lookupUrl: null, originalAmount: null, termMonths: null, firstPaymentMonth: null })
     expect(group(next, 'asset', '現金').subtotal).toBe(350)
     expect(next.totals.assets).toBe(1350)
     expect(next.delta).toEqual({ assets: 0, liabilities: 0, net: 0 })
@@ -194,5 +194,42 @@ describe('applyEdit', () => {
     const details = { lookupUrl: 'https://a.example', originalAmount: 500, termMonths: 84, firstPaymentMonth: '2024-03-01' }
     const row = applyEdit(view, { type: 'details', accountId: 1, ...details }).groups.flatMap((g) => g.rows)[0]
     expect(row).toMatchObject({ ...details, state: 'carried', amount: 100 })
+  })
+})
+
+describe('loanRise: a loan that is higher than the month before', () => {
+  const stored = (amount: number, more: Partial<MonthInput> = {}) =>
+    buildMonthView({ ...base, snapshot: { closedAt: null }, balances: [bal(1, 100), bal(4, amount)], ...more })
+  const rise = (v: ReturnType<typeof buildMonthView>, side = 'liability', category = '貸款') => {
+    const g = group(v, side, category)
+    return loanRise(v, g, g.rows[0])
+  }
+
+  it('is how much more is owed than last month', () => {
+    expect(rise(stored(537))).toBe(37)
+  })
+
+  it('is nothing when the loan went down or stayed', () => {
+    expect(rise(stored(480))).toBeNull()
+    expect(rise(stored(500))).toBeNull()
+    expect(rise(buildMonthView(base))).toBeNull()
+  })
+
+  it('shows up as soon as a higher amount is typed, and goes when it is corrected', () => {
+    const typed = applyEdit(stored(480), { type: 'amount', accountId: 4, amount: 840, note: null })
+    expect(rise(typed)).toBe(340)
+    expect(rise(applyEdit(typed, { type: 'amount', accountId: 4, amount: 480, note: null }))).toBeNull()
+  })
+
+  it('does not ask about a new loan: one that was not there, or was at 0, last month', () => {
+    expect(rise(stored(537, { previous: { month: '2026-10-01', balances: [bal(1, 100)] } }))).toBeNull()
+    expect(rise(stored(537, { previous: { month: '2026-10-01', balances: [bal(1, 100), bal(4, 0)] } }))).toBeNull()
+    expect(rise(stored(537, { previous: null }))).toBeNull()
+  })
+
+  it('only asks about loans, and not once the month is closed', () => {
+    const v = buildMonthView({ ...base, snapshot: { closedAt: null }, balances: [bal(1, 150), bal(4, 537)] })
+    expect(rise(v, 'asset', '現金')).toBeNull()
+    expect(rise(stored(537, { snapshot: { closedAt: SEEN } }))).toBeNull()
   })
 })

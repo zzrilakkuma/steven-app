@@ -18,6 +18,8 @@ export type MonthRow = {
   amount: number
   note: string | null
   state: RowState
+  /** What this account held in the snapshot before this month; null when it was not in it. */
+  previousAmount: number | null
   /** Account-level, same in every month: where to look the balance up, and a loan's original amount and schedule. */
   lookupUrl: string | null
   originalAmount: number | null
@@ -109,12 +111,13 @@ export function buildMonthView(input: MonthInput): MonthView {
         .filter((b) => account(b.accountId).archivedAt === null)
         .map((b) => ({ b, state: 'carried' as RowState }))
 
+  const before = new Map((input.previous?.balances ?? []).map((b) => [b.accountId, b.amount]))
   const rowsBy = new Map<string, { sort: number; id: number; row: MonthRow }[]>()
   for (const { b, state } of source) {
     const a = account(b.accountId)
     const key = `${a.side}\u0000${a.category}`
     const list = rowsBy.get(key) ?? []
-    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state, ...accountDetails(a) } })
+    list.push({ sort: a.sortOrder, id: a.id, row: { accountId: a.id, name: a.name, amount: b.amount, note: b.note, state, previousAmount: before.get(a.id) ?? null, ...accountDetails(a) } })
     rowsBy.set(key, list)
   }
 
@@ -137,6 +140,19 @@ export function buildMonthView(input: MonthInput): MonthView {
   }
 
   return derive({ month: input.month, closedOn: input.snapshot?.closedAt ? taipeiDate(input.snapshot.closedAt) : null, previous, groups })
+}
+
+const LOAN_CATEGORY = '貸款'
+
+/**
+ * How much more a loan owes than the month before, while the month is still open; null when there is nothing to ask.
+ * A loan is paid down, so a higher balance is either more borrowed or a mistyped amount. One that starts from
+ * nothing is a new loan.
+ */
+export function loanRise(view: Pick<MonthView, 'closed'>, group: Pick<MonthGroup, 'side' | 'category'>, row: MonthRow): number | null {
+  if (view.closed || group.side !== 'liability' || group.category !== LOAN_CATEGORY) return null
+  if (row.previousAmount === null || row.previousAmount === 0 || row.amount <= row.previousAmount) return null
+  return row.amount - row.previousAmount
 }
 
 /** An edit the screen applies at once while the Server Action runs. */
