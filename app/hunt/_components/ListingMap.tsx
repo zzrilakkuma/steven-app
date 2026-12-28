@@ -2,12 +2,14 @@
 
 import 'leaflet/dist/leaflet.css'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { NANGANG_STATION, STATION_RADIUS_M } from '@/lib/criteria'
 import { dotKind, toSpots, type DotKind, type Spot } from '@/lib/hunt/map'
-import { markSeen, readSeen, serverSeen, subscribeSeen } from '@/lib/hunt/seen'
+import { markSeen, readSeen, sendUnsent, serverSeen, subscribeSeen } from '@/lib/hunt/seen'
 import type { ListingRowView } from '@/lib/hunt/view'
+import { attempt } from '../../_ui/attempt'
+import { seenAction } from '../actions'
 import hunt from '../hunt.module.css'
 import styles from './listingMap.module.css'
 import MapCard from './MapCard'
@@ -35,9 +37,10 @@ function dotLabel(spot: Spot, kind: DotKind): string {
   return `${what}，${KIND_TEXT[kind]}`
 }
 
-export default function ListingMap({ rows: serverRows }: { rows: ListingRowView[] }) {
+export default function ListingMap({ rows: serverRows, seenIds }: { rows: ListingRowView[]; seenIds: number[] }) {
   const { rows, mark } = useMarkRows(serverRows)
-  const seen = useSyncExternalStore(subscribeSeen, readSeen, serverSeen)
+  const localSeen = useSyncExternalStore(subscribeSeen, readSeen, serverSeen)
+  const seen = useMemo(() => new Set([...seenIds, ...localSeen]), [seenIds, localSeen])
   const pin = Number(useSearchParams().get('pin')) || null
   const cardBox = useRef<HTMLDivElement>(null)
 
@@ -67,8 +70,22 @@ export default function ListingMap({ rows: serverRows }: { rows: ListingRowView[
 
   const shownId = spot ? pin : null
   useEffect(() => {
-    if (shownId !== null) markSeen(shownId)
+    if (shownId !== null) void markSeen(shownId, seenAction)
   }, [shownId])
+
+  const router = useRouter()
+  useEffect(() => {
+    void sendUnsent(seenAction)
+    // 從背景回來的 PWA 不會自己重抓：補送，再拿別台看過的。
+    // 連不上時 refresh 會變成整頁重載、地圖就沒了（剛喚醒時 navigator.onLine 不準），所以先問到伺服器再重抓。
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible') return
+      await sendUnsent(seenAction)
+      if ((await attempt(() => seenAction([]))).ok) router.refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [router])
 
   // 換一個點、或地圖剛好了，才推地圖；同一個點換下一間不動
   const { status, reveal } = map
