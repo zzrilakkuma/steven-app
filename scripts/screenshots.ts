@@ -184,7 +184,7 @@ async function ledgerStates(page: Page) {
   await page.waitForTimeout(300)
   await shoot(page, 'ledger_trend_bottom')
   await page.getByRole('link', { name: /^2026\/10/ }).click()
-  await page.getByRole('heading', { name: '2026/10' }).waitFor()
+  await page.getByRole('heading', { name: '2026/10', exact: true }).waitFor()
   await shoot(page, 'ledger_past_negative') // 過去的月份：左上返回、切換標在「走勢」、淨值為負
   await page.getByRole('link', { name: '返回走勢' }).click()
   await page.waitForURL(/\/ledger\/trend$/)
