@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getBoard, HUNT_SORTS, locateListing, type HuntSort } from '@/lib/hunt/board'
 import { huntHref } from '@/lib/hunt/href'
 import { COMPARE_MAX } from '@/lib/hunt/limits'
+import { getSeenPlaceIds } from '@/lib/hunt/seenPlaces'
 import { dateStamp } from '@/lib/hunt/stamp'
 import { statusLine } from '@/lib/hunt/statusLine'
 import type { HuntScreen } from '@/lib/hunt/view'
@@ -55,7 +56,11 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
     focusPlaceId = found?.placeId ?? null
   }
 
-  const [board, settings] = await Promise.all([getBoard(db, tab === 'map' ? 'all' : tab, now, sort), getSettings(db)])
+  const [board, settings, seenIds] = await Promise.all([
+    getBoard(db, tab === 'map' ? 'all' : tab, now, sort),
+    getSettings(db),
+    tab === 'map' ? getSeenPlaceIds(db) : [],
+  ])
   const { rows } = board
   const favoriteIds = rows.map((r) => r.placeId)
   // 換分頁或換排序就重掛：清單記著第一次看到的順序（見 List.tsx）
@@ -77,7 +82,7 @@ export default async function HuntPage({ searchParams }: { searchParams: Promise
         {tab !== 'map' && rows.length > 1 && <SortBar tab={tab} current={sort} />}
         {tab === 'map' ? (
           // 「全部」的同一批物件，畫在地圖上
-          <ListingMap rows={rows} />
+          <ListingMap rows={rows} seenIds={seenIds} />
         ) : rows.length === 0 ? (
           // 全部是空的：開頭句已經說了，下面不再放東西
           tab === 'favorites' && <p className={`brand ${styles.empty}`}>{FAVORITES_EMPTY}</p>
