@@ -7,7 +7,7 @@ import { attempt } from '../../_ui/attempt'
 import { useUndo } from '../../_ui/UndoBar'
 import { closedOnLabel, formatAmount, monthLabel } from '@/lib/ledger/format'
 import { taipeiDate } from '@/lib/time'
-import { applyEdit, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
+import { applyEdit, loanRise, type MonthEdit, type MonthGroup, type MonthView } from '@/lib/ledger/monthView'
 import type { PayoffView } from '@/lib/ledger/payoffView'
 import { parseStep, sideSummary, type MonthStep } from '@/lib/ledger/steps'
 import {
@@ -130,6 +130,7 @@ export default function MonthScreen({ view: saved, payoff, top }: { view: MonthV
                 onCollapse={() => setOpen(null)}
                 ops={ops}
                 loan={g.side === 'liability'}
+                rise={loanRise(view, g, r)}
               />
             ))}
           </ul>

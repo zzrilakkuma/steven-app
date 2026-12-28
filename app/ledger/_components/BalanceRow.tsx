@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import controls from '../../_ui/controls.module.css'
-import { ExternalLinkIcon } from '../../hunt/_components/icons'
+import { ExternalLinkIcon, InfoIcon } from '../../hunt/_components/icons'
 import type { AccountDetails } from '@/lib/ledger/accountDetails'
 import { formatAmount, parseAmount } from '@/lib/ledger/format'
 import { NOTE_MAX } from '@/lib/ledger/limits'
@@ -29,10 +29,12 @@ type Props = {
   ops: RowOps
   /** A liability: it has loan details (貸款資料) of its own, in a second panel. */
   loan?: boolean
+  /** A loan that owes this much more than the month before: the row asks whether that is right. */
+  rise?: number | null
 }
 
 /** 一個帳戶一列；點一下原地展開：金額、備註、「沒變」、「這個月沒有了」。離開輸入框就存。 */
-export default function BalanceRow({ row, open, onToggle, termsOpen, onOpenTerms, onCollapse, ops, loan = false }: Props) {
+export default function BalanceRow({ row, open, onToggle, termsOpen, onOpenTerms, onCollapse, ops, loan = false, rise = null }: Props) {
   const panelId = `ledger-panel-${row.accountId}`
   const [amountText, setAmountText] = useState(String(row.amount))
   const [noteText, setNoteText] = useState(row.note ?? '')
@@ -79,6 +81,14 @@ export default function BalanceRow({ row, open, onToggle, termsOpen, onOpenTerms
       sub={sub}
       amount={formatAmount(row.amount)}
       panelRef={panel}
+      notice={
+        rise !== null && (
+          <p className={styles.riseAsk} role="status">
+            <InfoIcon className={styles.riseIcon} />
+            比上個月多 {formatAmount(rise)}，確定嗎？
+          </p>
+        )
+      }
       below={
         loan ? (
           <>
