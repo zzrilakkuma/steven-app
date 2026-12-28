@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium, type Page } from 'playwright'
+import { SESSION_COOKIE } from '../lib/auth/session'
 import { addVirtualAuthenticator, registerPasskey } from './passkeyLogin'
 
 const ENV_LOCAL = path.resolve(__dirname, '../.env.local')
@@ -14,6 +15,7 @@ if (existsSync(ENV_LOCAL)) process.loadEnvFile(ENV_LOCAL)
 
 const BASE = (process.env.SHOTS_BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 const OUT_DIR = path.resolve(__dirname, '../.superpowers/shots')
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'zh-TW', timezoneId: 'Asia/Taipei', hasTouch: true }
 
 const args = process.argv.slice(2)
 const fresh = args.includes('--fresh')
@@ -263,7 +265,7 @@ async function payoffStates(page: Page) {
   seed()
 }
 
-// 物件地圖：一打開、點開小卡、同一個位置兩間、從詳細頁返回、收藏、不要與復原、雙指縮放、有一間沒座標、底圖載不到、沒有物件
+// 物件地圖：一打開、點開小卡、另一台裝置看得到「看過」、同一個位置兩間、從詳細頁返回、收藏、不要與復原、雙指縮放、有一間沒座標、底圖載不到、沒有物件
 async function mapStates(page: Page) {
   page.setDefaultTimeout(8000) // 卡住就早點停
   const check = (ok: unknown, what: string) => {
@@ -285,9 +287,19 @@ async function mapStates(page: Page) {
     if (withTiles) await tiles()
   }
 
+  // 第二台裝置：自己的 localStorage，只帶登入的 cookie
+  const otherContext = await page.context().browser()!.newContext(PHONE)
+  await otherContext.addCookies((await page.context().cookies()).filter((c) => c.name === SESSION_COOKIE))
+  await otherContext.addInitScript(() => localStorage.setItem('welcome-done', '1'))
+  const other = await otherContext.newPage()
+  other.setDefaultTimeout(8000)
+  const otherDot = (label: RegExp) => other.getByRole('button', { name: label })
+  const outboxEmpty = (p: Page) => p.waitForFunction(() => (localStorage.getItem('hunt-seen') ?? '[]') === '[]')
+
   seed()
   await open(page, '/hunt')
   check(await page.getByText('松山近捷運').or(page.getByText('16,500')).count(), '沒有假資料：dev server 沒有接在測試資料庫上（見 .env.example）')
+  // 看過的在伺服器上，seed 已經清掉；這裡清的是這台前面沒送出去的
   await page.evaluate(() => localStorage.removeItem('hunt-seen'))
   await page.getByRole('link', { name: '地圖', exact: true }).click()
   await dot('看整個圈').waitFor()
@@ -308,6 +320,12 @@ async function mapStates(page: Page) {
   check(await dot(/^16,500 元\/月.*，看過$/).count(), '點開之後沒有變成看過')
   const source = card.getByRole('link', { name: '到 591 看' })
   check((await source.getAttribute('href')) === 'https://rent.591.com.tw/seed/seed-1001', '591 連結不對')
+
+  await outboxEmpty(page)
+  await open(other, '/hunt?tab=map')
+  await otherDot(/^16,500 元\/月.*，看過$/).waitFor()
+  await other.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.leaflet-tile')].every((t) => t.complete && getComputedStyle(t).opacity === '1'))
+  await shoot(other, 'map_other_device')
 
   // 進詳細頁再返回：小卡還開著
   await card.getByRole('link', { name: /16,500/ }).click()
@@ -331,6 +349,19 @@ async function mapStates(page: Page) {
   await card.getByRole('button', { name: '下一間' }).click()
   await card.getByText('這是第 2 間').waitFor()
   await dot(/^同一個位置 2 間，看過$/).waitFor()
+
+  // 另一台一直開著：回到前景就更新，不用重開
+  await outboxEmpty(page)
+  check(await otherDot(/^同一個位置 2 間，沒看過$/).count(), '另一台還沒回到前景，不該先變')
+  await other.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await otherDot(/^同一個位置 2 間，看過$/).waitFor()
+
+  // 回到前景時連不上（手機還以為有網路）：地圖要留著
+  await other.route(`${BASE}/**`, (r) => r.abort())
+  await other.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await other.waitForTimeout(1000)
+  check(await otherDot(/^同一個位置 2 間，看過$/).count(), '連不上時地圖不見了')
+  await other.unroute(`${BASE}/**`)
 
   // 不要：點消失、小卡收起、可以復原
   await dot(/^17,200/).click()
@@ -378,6 +409,17 @@ async function mapStates(page: Page) {
   await openMap()
   await page.getByText('圈裡現在沒有物件').waitFor()
   await shoot(page, 'map_empty')
+
+  // 舊版只記在手機裡的清單（含已經不存在的 id）：打開地圖就上傳，別台看得到
+  seed()
+  await openMap()
+  check(await dot(/，沒看過$/).count(), '重寫假資料之後應該都還沒看過')
+  await other.evaluate(() => localStorage.setItem('hunt-seen', JSON.stringify(Array.from({ length: 50 }, (_, i) => i + 1))))
+  await open(other, '/hunt?tab=map')
+  await outboxEmpty(other)
+  await openMap()
+  check((await dot(/，沒看過$/).count()) === 0, '舊清單沒有傳到另一台')
+  await otherContext.close()
   seed()
 }
 
@@ -388,13 +430,7 @@ async function main() {
   }
   mkdirSync(OUT_DIR, { recursive: true })
   const browser = await chromium.launch()
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 3,
-    locale: 'zh-TW',
-    timezoneId: 'Asia/Taipei',
-    hasTouch: true,
-  })
+  const context = await browser.newContext(PHONE)
   const page = await context.newPage()
 
   // 用虛擬 passkey 經 /login/setup 登入（需要 DEV_LOGIN_PASSWORD）
