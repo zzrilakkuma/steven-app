@@ -4,6 +4,26 @@ Steven 的個人手機 web app（PWA）。第一個功能是找房（自動抓 5
 
 <!-- uiux-director:START -->
 <!-- uiux-director:block 3 -->
+## 規則和把關的東西
+
+Steven 糾正過的事都記在這裡，每條配一個會擋下來的檢查。被糾正時：先修，再加一列；那條規則已經在表裡卻沒有東西把關，就在同一個改動裡補上檢查。錯誤不可能再發生時把那一列拿掉。
+
+開 PR 前跑 `npm run check` 和 `npm run check:commits`，CI（`.github/workflows/check.yml`）跑的是同一組指令。
+
+| 規則 | 把關的東西 |
+| --- | --- |
+| 每個 commit 都要自己過型別檢查（main 是 rebase 合併，中間的 commit 也會上線） | `npm run check:commits`，CI 每個 PR 都跑 |
+| 型別、eslint、測試都過才開 PR | `npm run check`，CI 每個 PR 都跑 |
+| 新物件推播：2、3 間各推一則，4 間以上才合併成一則（Steven 2026-12-11 定的） | `tests/notify/plan.test.ts` |
+| 登入只用 passkey，不加密碼備用登入（PR #1 被否決）；不用登入就能開的頁面只有 `/login`、`/login/setup` | `tests/auth/publicPages.test.ts` |
+| 功能拿掉或檔案搬走時，設計文件和規格在同一個 PR 改掉 | `tests/docs/paths.test.ts`（只抓得到文件裡已經不存在的檔案路徑，其餘要自己讀過） |
+| `DECISION_LOG.md`、`history/INDEX.md` 只往表格最後加列；開 PR 前在本機 rebase 到最新的 main | `.gitattributes`（rebase 時兩邊加的列都留下） |
+| 截圖和登入測試用 `npm run shots`、`npm run e2e:passkey`，它們自己開關 server、只接測試資料庫 | `scripts/with-test-server.ts` |
+| 不用 `pkill`、`killall` 照名字關 process，只關自己開的那一個（同一台機器上有別人的 server） | 沒有檢查；上一列讓你不需要自己關 server |
+| 任務說明和文件裡 `confirmed` 的決定不一樣時（例如合併門檻、原則 4「不做提醒」），先問再做，不照任務的例子改 | 沒有檢查，要自己判斷 |
+| Steven 否決過、不要再做也不要再提：App 裡的「送測試通知」（PR #2）；要他手填才有結果的欄位（PR #3、#4，後來 PR #5 改成從現有資料算出來的圖） | 沒有檢查，要自己判斷 |
+| 不要給 Steven Vercel 預覽網址去測：passkey 綁正式網域，預覽也沒有資料庫和環境變數，登不進去。給 390 寬截圖 | 沒有檢查，要自己判斷 |
+
 ## Product Design Documents
 
 Before designing or changing UI in this project, read the documents in `product-design/`:
