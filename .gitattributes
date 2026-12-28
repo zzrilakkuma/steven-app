@@ -1,0 +1,4 @@
+# 這兩份只會往表格最後加一列。兩個分支各加一列時，rebase 兩列都留，不當成衝突。
+# （GitHub 網頁上的合併不看這個設定：開 PR 前先在本機 rebase 到最新的 main。）
+product-design/DECISION_LOG.md merge=union
+product-design/history/INDEX.md merge=union
