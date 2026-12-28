@@ -40,7 +40,7 @@ export function monthBefore(month: string): string {
   return m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, '0')}-01`
 }
 
-const isActive = (r: RecurringRow, month: string) => r.startMonth <= month && (r.endMonth === null || r.endMonth >= month)
+export const isActive = (r: RecurringRow, month: string) => r.startMonth <= month && (r.endMonth === null || r.endMonth >= month)
 const byName = (a: RecurringRow, b: RecurringRow) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id)
 // Names are mostly Chinese, where code point order means nothing, so an active group lists the biggest payment first.
 const byAmount = (a: RecurringRow, b: RecurringRow) => b.amount - a.amount || byName(a, b)
