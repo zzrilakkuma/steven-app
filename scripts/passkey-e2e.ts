@@ -1,5 +1,5 @@
 // npm run e2e:passkey：用虛擬 authenticator 走一遍 passkey 登入。
-// 不負責啟動 server；dev server 必須跑在測試資料庫（見 .env.example），絕不能指向 DATABASE_URL。
+// npm run e2e:passkey 會自己開一個接測試資料庫的 dev server，跑完就關（scripts/with-test-server.ts）。
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright'

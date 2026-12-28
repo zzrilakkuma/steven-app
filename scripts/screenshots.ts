@@ -2,7 +2,7 @@
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
 // 只看貸款走勢圖的狀態：npm run shots -- --payoff（也會重寫假資料）
 // 只看物件地圖的狀態：npm run shots -- --map（也會重寫假資料；會連到 OpenStreetMap 抓圖磚）
-// 不負責啟動 server；dev server 要自己用測試資料庫跑（見 .env.example）。
+// npm run shots 會自己開一個接測試資料庫的 dev server，跑完就關（scripts/with-test-server.ts）。
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
