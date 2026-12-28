@@ -33,6 +33,11 @@ describe('planPushes', () => {
     expect(r.send).toHaveLength(2)
     expect(r.send[0]).toEqual({ title: '新物件', body: 's1', url: '/hunt?focus=1', listingIds: [1], items: [{ listingId: 1, kind: 'new' }] })
   })
+  // Steven 2026-12-11 定的：2、3 間各推一則，4 間以上才合併。改門檻前先問他。
+  it('白天 3 個 new 還是各推一則', () => {
+    const r = planPushes(tw(11, 14), evs(3), [], quiet)
+    expect(r.send.map((m) => m.title)).toEqual(['新物件', '新物件', '新物件'])
+  })
   it('白天 4 個 new 合併', () => {
     const r = planPushes(tw(11, 14), evs(4), [], quiet)
     expect(r.send).toHaveLength(1)
