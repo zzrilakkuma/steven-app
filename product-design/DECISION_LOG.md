@@ -43,6 +43,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-25 | feature-change | 加「月結提醒」推播：平常結帳那天晚上一則，還沒結隔天再一則，點開進當月月結；設定頁兩個開關的說明跟著改：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結提醒推播、Navigation Model；算法在記帳規格第 6 節 | owner 從功能清單選了這個。這是 `DESIGN_DIRECTION.md` 原則 4（沒新東西就安靜，不做提醒）的例外，所以最多兩則、結好就不發、文案不催 | owner via coordinator（要提醒、兩次為限、不用手動設定）；unconfirmed（文案、預設 25 號） |
 | 2026-12-28 | feature-change | 地圖的「看過」改存伺服器，每台裝置看到的綠點、白點都一樣，手機裡原本的紀錄第一次打開地圖時自動上傳；入口、步數、畫面不變：`EXPERIENCE_MAP.md` › Screens And States › 物件地圖 | owner 要換手機或電腦時看過的物件都還是白點；取代 2026-12-25「只記在手機上」的決定 | owner via coordinator（要同步）；unconfirmed（回到前景時更新） |
 | 2026-12-28 | feature-change | 月結時貸款餘額比上個月多，列名下面問一句「比上個月多 N，確定嗎？」；金額照存、不擋下一步，改回來或結好了就不問：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結、Screens And States › 記帳：這個月 | 正式資料裡台新信貸 2026/06 和 2026/10 兩格填反了，畫面上沒有任何提示；owner 要當場問一句。不跳確認視窗（原則 3），用灰字加 ⓘ、不用紅色（原則 4，同 over-budget） | owner via coordinator（要問這一句）；unconfirmed（不跳視窗、位置、只問貸款、結好後不問） |
+| 2026-12-28 | feature-change | 月結頁加「固定支出花在哪」圖：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；算法在記帳規格第 6 節 | owner 要一眼看出錢花在哪幾類、跟上個月比的變化，又不想手動填；帳本只有固定支出有分類，所以只畫固定支出並寫明範圍 | owner via coordinator（只算固定支出、房租算居住、牙套算醫療，只改圖的顯示）；unconfirmed（位置、文案、沒變的不寫） |
 
 ## Open Questions（待確認）
 
@@ -66,6 +67,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-25 | 物件地圖：放在第三段切換可以嗎？點的三種樣子和小卡的文案可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion（3 項） | PM |
 | 2026-12-25 | 原則 4 寫「不做提醒」、推播一列只列找房的三種，要不要把月結提醒寫成例外？文案「該結帳了／1 月的帳還沒結」可以嗎？ | `DESIGN_DIRECTION.md` › Design Principles 4；`PRODUCT_BRIEF.md` › 推播；`EXPERIENCE_MAP.md` › 記帳：月結提醒推播 | PM |
 | 2026-12-28 | 貸款比上個月多時只在列下面問一句、不跳視窗也沒有「確定」按鈕，可以嗎？分期和借款要不要也問？ | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
+| 2026-12-28 | 固定支出花在哪：放在貸款走勢圖下面（要往下捲）、沒變的類別不寫、比的是上一個有記錄的月份而不一定是日曆上的上個月，這樣可以嗎？要不要做包含刷卡的全部花費，需要讀信用卡帳單 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月 | PM |
 
 ## Resolved Questions（已解決）
 
