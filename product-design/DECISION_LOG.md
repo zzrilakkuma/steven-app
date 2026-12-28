@@ -41,6 +41,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-25 | feature-change | 找房清單不再寫今天、昨天這類相對日期：每間只標哪一天找到的，不是今年的加年份，開頭句拿掉「今天」；不依日期分段，因為換排序後日期不連續：`EXPERIENCE_MAP.md` › Screens And States › 找房小報、`DESIGN_DIRECTION.md` › Concept And Signature | owner 原話「房子功能記今天、明天什麼的也沒什麼意義啊，不如乾脆就直接記每一個房子是哪一天找到的，這樣就好了」 | owner via coordinator（直接標日期、不寫相對日期）；unconfirmed（開頭句的新寫法、「新」標籤留著） |
 | 2026-12-25 | feature-change | 找房頂端多一段「地圖」：南港車站周圍畫出找房半徑，符合條件的物件各是一個點，點開小卡可收藏、不要、到 591 看：`EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion；選項見 `decisions/2026-12-25-listing-map.html` | owner 要在地圖上看物件離車站多遠，並分得出新的和看過的；「看過」只記在手機上，因為不值得為它改資料庫 | owner via coordinator（功能與內容）；unconfirmed（入口、做法、文案） |
 | 2026-12-25 | feature-change | 加「月結提醒」推播：平常結帳那天晚上一則，還沒結隔天再一則，點開進當月月結；設定頁兩個開關的說明跟著改：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：月結提醒推播、Navigation Model；算法在記帳規格第 6 節 | owner 從功能清單選了這個。這是 `DESIGN_DIRECTION.md` 原則 4（沒新東西就安靜，不做提醒）的例外，所以最多兩則、結好就不發、文案不催 | owner via coordinator（要提醒、兩次為限、不用手動設定）；unconfirmed（文案、預設 25 號） |
+| 2026-12-28 | feature-change | 地圖的「看過」改存伺服器，每台裝置看到的綠點、白點都一樣，手機裡原本的紀錄第一次打開地圖時自動上傳；入口、步數、畫面不變：`EXPERIENCE_MAP.md` › Screens And States › 物件地圖 | owner 要換手機或電腦時看過的物件都還是白點；取代 2026-12-25「只記在手機上」的決定 | owner via coordinator（要同步）；unconfirmed（回到前景時更新） |
 
 ## Open Questions（待確認）
 
@@ -61,7 +62,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-18 | 排序的四個選項（最新、租金低、坪數大、離車站近）夠不夠？分頁叫「全部」、日期標籤寫「M/D 找到」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 排序 | PM |
 | 2026-12-22 | 貸款走勢圖放在「這個月」算式下面、還沒結時只留一行，這樣可以嗎？分期（例如手機分期）要不要也算進來（現在只算貸款）？頂端算式的「資產」「負債」可點，可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：貸款還完的走勢圖 | PM |
 | 2026-12-25 | 開頭句改成「有 N 間新的，慢慢看」可以嗎？每列已經寫日期，綠色的「新」標籤還要不要留？ | `DESIGN_DIRECTION.md` › Concept And Signature、Extension Roles（new） | PM |
-| 2026-12-25 | 物件地圖：放在第三段切換可以嗎？「看過」只記在這台手機（換手機會重來）夠用嗎？點的三種樣子和小卡的文案可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion（3 項） | PM |
+| 2026-12-25 | 物件地圖：放在第三段切換可以嗎？點的三種樣子和小卡的文案可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 物件地圖、Screens And States › 物件地圖；`DESIGN_DIRECTION.md` › Motion（3 項） | PM |
 | 2026-12-25 | 原則 4 寫「不做提醒」、推播一列只列找房的三種，要不要把月結提醒寫成例外？文案「該結帳了／1 月的帳還沒結」可以嗎？ | `DESIGN_DIRECTION.md` › Design Principles 4；`PRODUCT_BRIEF.md` › 推播；`EXPERIENCE_MAP.md` › 記帳：月結提醒推播 | PM |
 
 ## Resolved Questions（已解決）
@@ -75,3 +76,4 @@ Earlier entries: log/2026.md (12)
 | 2026-12-18 | 2026-12-18 | 小報不分地區之後，「今天」與「之前」要不要合成一份清單？ | 要，合成一張，用日期標籤看是哪一天找到的 | PM in the conversation |
 | 2026-12-21 | 2026-12-22 | 「剩幾期」的算法、哪些列顯示、兩個新欄位的名稱，與每筆期數要 owner 填？ | no longer applies：三格和進度拿掉了，期數可以不填 | owner via coordinator |
 | 2026-12-22 | 2026-12-22 | 貸款列的三格、分開的貸款資料面板可以嗎？ | 不要三格，要一張看得到何時還完的圖（算式可點另列待確認） | owner via coordinator |
+| 2026-12-25 | 2026-12-28 | 地圖的「看過」只記在這台手機（換手機會重來）夠用嗎？ | 不夠，存在伺服器，跨裝置同步 | owner via coordinator |
