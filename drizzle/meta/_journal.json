@@ -92,6 +92,13 @@
       "when": 1798145833957,
       "tag": "0012_ledger_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798436215381,
+      "tag": "0013_seen_places",
+      "breakpoints": true
     }
   ]
 }

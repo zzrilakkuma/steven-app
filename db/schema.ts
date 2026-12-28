@@ -106,6 +106,14 @@ export const listingMarks = pgTable(
   ],
 )
 
+/** 在任一台裝置上看過的 place。另開一張表：頁面查詢會選 listing_marks 的全部欄位，加欄位會讓部署到跑 migration 之間壞掉。 */
+export const seenPlaces = pgTable('seen_places', {
+  placeId: integer('place_id')
+    .primaryKey()
+    .references(() => places.id),
+  seenAt: ts('seen_at').notNull(),
+})
+
 export const pushSubscriptions = pgTable('push_subscriptions', {
   id: serial('id').primaryKey(),
   endpoint: text('endpoint').notNull().unique(),
