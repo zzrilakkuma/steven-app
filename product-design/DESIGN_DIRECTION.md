@@ -214,6 +214,7 @@
 | 記帳月結換步驟（資產 → 負債 → 看結果） | — | nothing：換步驟算導覽，直接換、回到頁首；步驟列與底部按鈕只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 貸款資料展開／收起 | continuity | 同列的展開與收合 | 同列展開（`medium2`／`short4`） | 直接展開 | unconfirmed |
 | 貸款走勢圖換一筆 | — | nothing：圖和答案直接換；列只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
+| 貸款「比上個月多」那一句出現／消失 | — | nothing：跟著存好的金額直接出現、直接消失，不搶金額的注意（原則 4） | — | 不變 | unconfirmed |
 | 記帳點算式的「資產」「負債」 | — | nothing：算導覽，直接到那一夾；只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 地圖的小卡打開／收起 | continuity | 從下緣往上滑入並淡入，收起反向；換另一個點時內容直接換 | `short4`, `standard-decelerate`／`short3`, `standard-accelerate` | 直接出現、直接消失 | unconfirmed |
 | 地圖的點被按下或選到 | feedback | 點放大並加一圈 primary | `short3`, `standard` | 直接放大 | unconfirmed |
