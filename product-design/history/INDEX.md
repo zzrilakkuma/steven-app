@@ -35,3 +35,4 @@ Written by uiux-director's scripts/screen-history.mjs: one row per screenshot ke
 | 2026-12-25 | 物件地圖 | default | 物件地圖 | feature-change | 新畫面：南港車站周圍一個圈，每間物件是一個點，分沒看過、看過、收藏 | 390×844 | d25108d+ | hunt-map/2026-12-25-1.png |
 | 2026-12-25 | 物件地圖 | 點開小卡 | 物件地圖 | feature-change | 點一個點，下面出現小卡：照片、租金、坪數、格局、收藏、不要、到 591 看 | 390×844 | d25108d+ | hunt-map/2026-12-25-2.png |
 | 2026-12-25 | 物件地圖 | 沒有物件 | 物件地圖 | feature-change | 圈照樣畫，下面寫圈裡現在沒有物件 | 390×844 | d25108d+ | hunt-map/2026-12-25-3.png |
+| 2026-12-28 | 記帳：這個月 | 第 2 步：負債 | 記帳：月結 | feature-change | 乙信貸填得比上個月多，列名下面多一句「比上個月多 421,000，確定嗎？」 | 390×844 | ad1691f | ledger-month/2026-12-28-1.png |
