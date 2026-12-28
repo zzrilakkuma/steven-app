@@ -203,6 +203,23 @@
   flex: none;
 }
 
+.riseAsk {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2xs);
+  margin: 0;
+  padding: 0 var(--md-comp-group-padding-horizontal) var(--md-sys-spacing-xs);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.riseIcon {
+  width: var(--md-comp-icon-size-small);
+  height: var(--md-comp-icon-size-small);
+  flex: none;
+}
+
 /* ── 每組底下的「加一個」 ── */
 
 .add {
