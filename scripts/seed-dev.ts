@@ -64,6 +64,7 @@ const huntUnplaced = process.argv.includes('--hunt-unplaced')
 // 加 --ledger-long 把更早的月份換成 47 個（共 50 個月、四個空檔、淨值上下起伏），用來看走勢圖在 50 個點的樣子；
 // 加 --ledger-loan-new 讓一筆貸款只記過一個月、--ledger-loans-paid 讓貸款在最後一個月全部還清，用來看貸款走勢圖。
 // --ledger-one 也不寫期數和第一期，貸款才會是「資料還不夠」。
+// 加 --ledger-no-recurring 不寫固定支出，用來看「這個月沒有固定支出」。
 type SeedAccount = { side: 'asset' | 'liability'; category: string; name: string; amounts: [number | null, number | null, number | null]; archived?: boolean; lookupUrl?: string; originalAmount?: number; termMonths?: number; firstPaymentMonth?: string }
 const OLDER_FEW = [
   { month: '2025-06-01', asset: 0.45, liability: 1.45 },
@@ -123,7 +124,7 @@ function shiftMonth(month: string, n: number): string {
 
 type Loans = 'usual' | 'new' | 'paid'
 
-async function seedLedger(db: Db, onlyLast: boolean, long: boolean, loans: Loans) {
+async function seedLedger(db: Db, onlyLast: boolean, long: boolean, loans: Loans, recurring: boolean) {
   const older: Older = long ? OLDER_MANY : OLDER_FEW
   const allMonths = [...older.map((o) => o.month), ...HAND_MONTHS]
   const months = onlyLast ? allMonths.slice(-1) : allMonths
@@ -146,12 +147,12 @@ async function seedLedger(db: Db, onlyLast: boolean, long: boolean, loans: Loans
     })
   })
   await db.insert(ledgerBalances).values(rows)
-  await seedRecurring(db, accounts.map((a) => a.id))
+  if (recurring) await seedRecurring(db, accounts.map((a) => a.id))
 }
 
 // 固定支出假資料，月份都相對於「現在」（台灣時間的當月），不管哪天跑，畫面上都有現行、剛開始、改過金額、已結束的列。
 // 六個類別都有；一個很長的名稱；一列影音串流的金額改過一次（舊的 99 到 M-4，新的 120 從 M-3）；一列這個月才開始；
-// 兩列連到貸款帳戶；一列到 M+6 結束；兩列已結束。
+// 兩列連到貸款帳戶；一列到 M+6 結束；兩列已結束。房租（這個月從 6000 改成 5500）和牙套分期記在「訂閱」，「固定支出花在哪」的圖會另外分類。
 async function seedRecurring(db: Db, accountIds: number[]) {
   const M = taipeiMonth(new Date())
   const loanA = accountIds[LEDGER_ACCOUNTS.findIndex((a) => a.name === '甲信貸（原貸 600,000）')]
@@ -164,6 +165,9 @@ async function seedRecurring(db: Db, accountIds: number[]) {
     { name: '音樂串流', category: '訂閱', amount: 149, payFrom: '乙銀行信用卡', start: -20 },
     { name: '雲端空間', category: '訂閱', amount: 90, payFrom: '甲銀行活存', start: 0 },
     { name: '年度會員制線上雜誌與電子書閱讀平台（含附贈的週刊電子版與音訊專欄）', category: '訂閱', amount: 250, payFrom: '乙銀行信用卡', start: -8 },
+    { name: '房租', category: '訂閱', amount: 6000, payFrom: '甲銀行活存', start: -24, end: -1 },
+    { name: '房租', category: '訂閱', amount: 5500, payFrom: '甲銀行活存', start: 0 },
+    { name: '牙套分期', category: '訂閱', amount: 3000, payFrom: '乙銀行信用卡', start: -10 },
     { name: '兒童基金會', category: '公益', amount: 500, payFrom: '甲銀行活存', start: -30 },
     { name: '動物保護協會', category: '公益', amount: 300, payFrom: '甲銀行活存', start: -12 },
     { name: '醫療險', category: '保險', amount: 2480, payFrom: '乙銀行薪轉戶', start: -26 },
@@ -254,7 +258,7 @@ async function main() {
   ])
 
   const ledgerEmpty = process.argv.includes('--ledger-empty')
-  if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'), process.argv.includes('--ledger-loan-new') ? 'new' : process.argv.includes('--ledger-loans-paid') ? 'paid' : 'usual')
+  if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'), process.argv.includes('--ledger-loan-new') ? 'new' : process.argv.includes('--ledger-loans-paid') ? 'paid' : 'usual', !process.argv.includes('--ledger-no-recurring'))
 
   await close()
   console.log(`seeded ${huntEmpty ? 0 : SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)

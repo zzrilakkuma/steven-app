@@ -1,6 +1,7 @@
 // 390 寬手機截圖：npm run shots -- /hunt /saved
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
 // 只看貸款走勢圖的狀態：npm run shots -- --payoff（也會重寫假資料）
+// 只看「固定支出花在哪」的狀態：npm run shots -- --spending（也會重寫假資料）
 // 只看物件地圖的狀態：npm run shots -- --map（也會重寫假資料；會連到 OpenStreetMap 抓圖磚）
 // npm run shots 會自己開一個接測試資料庫的 dev server，跑完就關（scripts/with-test-server.ts）。
 import { execFileSync } from 'node:child_process'
@@ -22,6 +23,7 @@ const fresh = args.includes('--fresh')
 const ledger = args.includes('--ledger')
 const payoff = args.includes('--payoff')
 const map = args.includes('--map')
+const spending = args.includes('--spending')
 const targets = args.filter((a) => !a.startsWith('--'))
 
 // /hunt?focus=3 -> hunt_focus-3
@@ -287,6 +289,52 @@ async function payoffStates(page: Page) {
   seed()
 }
 
+// 固定支出花在哪：還沒結的第 3 步、結好了、過去的月份、只結過一個月（沒得比）、沒有固定支出
+async function spendingStates(page: Page) {
+  const card = page.getByRole('region', { name: '固定支出花在哪' })
+  const expectText = async (...texts: (string | RegExp)[]) => {
+    await card.waitFor()
+    for (const text of texts) {
+      if (!(await card.getByText(text, { exact: true }).count())) throw new Error(`固定支出的圖少了「${text}」`)
+    }
+  }
+  const onlyFixed = '只算固定支出，吃飯、購物沒有記在帳本裡。'
+  const shootCard = async (name: string) => {
+    await card.evaluate((el) => el.scrollIntoView())
+    await shoot(page, name)
+    await shoot(page, `${name}_full`, true)
+  }
+
+  seed()
+  await open(page, '/ledger?step=review')
+  if (!(await page.getByRole('button', { name: '結好了' }).count())) throw new Error('當月的第 3 步沒有「結好了」')
+  // 假資料的固定支出月份相對於當月，當月的合計和占比哪天跑都一樣
+  await expectText('53% 在貸款還款', /^共 33,719・/, '居住', '醫療', '比上次 −500', '直線是上次的金額，沒寫的就是沒變', onlyFixed)
+  await shootCard('spending_review')
+  await page.getByRole('button', { name: '結好了' }).click()
+  await page.getByRole('status').getByText('這個月結好了').waitFor()
+  await page.waitForTimeout(5600) // 復原小條 5 秒後收起
+  await expectText('53% 在貸款還款', onlyFixed)
+  await shootCard('spending_closed')
+
+  await open(page, '/ledger?month=2026-10')
+  await expectText(/^共 [\d,]+・(比 2026\/08 [多少] [\d,]+|跟 2026\/08 一樣)$/, onlyFixed)
+  await shootCard('spending_past')
+
+  seed('--ledger-one') // 只有 2026/11 一個月：看那個月才沒有上次可比
+  await open(page, '/ledger?month=2026-11')
+  await expectText(/^共 [\d,]+・再記一個月就能比$/, onlyFixed)
+  if (await card.getByText(/比上次|上次沒有|直線是/).count()) throw new Error('沒有上次的月份不該比較')
+  await shootCard('spending_one_month')
+
+  seed('--ledger-no-recurring')
+  await open(page, '/ledger?step=review')
+  await expectText('這個月沒有固定支出', onlyFixed)
+  if (await card.getByRole('listitem').count()) throw new Error('沒有固定支出時不該有橫條')
+  await shootCard('spending_none')
+  seed()
+}
+
 // 物件地圖：一打開、點開小卡、另一台裝置看得到「看過」、同一個位置兩間、從詳細頁返回、收藏、不要與復原、雙指縮放、有一間沒座標、底圖載不到、沒有物件
 async function mapStates(page: Page) {
   page.setDefaultTimeout(8000) // 卡住就早點停
@@ -446,8 +494,8 @@ async function mapStates(page: Page) {
 }
 
 async function main() {
-  if (targets.length === 0 && !ledger && !payoff && !map) {
-    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff、--map）')
+  if (targets.length === 0 && !ledger && !payoff && !map && !spending) {
+    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff、--spending、--map）')
     process.exit(1)
   }
   mkdirSync(OUT_DIR, { recursive: true })
@@ -469,6 +517,7 @@ async function main() {
     await shoot(page, nameOf(p))
   }
   if (map) await mapStates(page)
+  if (spending) await spendingStates(page)
   if (payoff || ledger) await payoffStates(page)
   if (ledger) await ledgerStates(page)
   await browser.close()
