@@ -1,0 +1,51 @@
+name: check
+
+permissions:
+  contents: read
+
+# 跟本機同一個指令：npm run check（型別、eslint、測試）。
+# PR 另外跑 npm run check:commits：每個 commit 都要自己過型別檢查。
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: steven_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # 只有 CI 裡的拋棄式資料庫；名稱要含 test（tests/db/setup.ts 的防呆）
+      DATABASE_URL_TEST: postgres://postgres@localhost:5432/steven_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: npm run check:commits -- "origin/$BASE_REF"
