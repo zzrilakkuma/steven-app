@@ -22,7 +22,33 @@
 
 .row {
   composes: row from './ledger.module.css';
-  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+}
+
+/* 整列都能點；右邊的箭頭說明點了會往下展開 */
+.toggle {
+  composes: rowButton from './ledger.module.css';
+}
+
+.main {
+  display: block;
+  min-width: 0;
+}
+
+.chevron {
+  color: var(--md-sys-color-on-surface-variant);
+  transition: transform var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+  transition: transform var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .toggle[aria-expanded='true'] .chevron {
+    transition: none;
+  }
 }
 
 /* 類別名稱太長就換行；金額和百分比不換行、不截斷 */
@@ -52,6 +78,7 @@
 
 /* 直線比橫條高，上下多出來的部分用外距留位置 */
 .track {
+  display: block;
   position: relative;
   block-size: var(--md-comp-spending-chart-bar-height);
   margin-block: var(--md-sys-spacing-2xs);
@@ -76,7 +103,47 @@
   background: var(--md-comp-spending-chart-mark-color);
 }
 
+.change {
+  display: block;
+}
+
+/* ── 展開的明細：比類別縮一層，金額跟類別的金額靠同一條右邊 ── */
+
+.items {
+  padding-block-end: var(--md-comp-row-padding-vertical);
+  padding-inline: calc(var(--md-comp-group-padding-horizontal) + var(--md-sys-spacing-md))
+    calc(var(--md-comp-group-padding-horizontal) + var(--md-comp-icon-size) + var(--md-sys-spacing-sm));
+}
+
+.itemList {
+  composes: rows from './ledger.module.css';
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-sm);
+  padding-block: var(--md-sys-spacing-2xs);
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemName {
+  composes: name from './ledger.module.css';
+}
+
+.itemAmount {
+  flex: none;
+}
+
 .change,
+.itemChange,
+.same,
 .legend,
 .scope {
   color: var(--md-sys-color-on-surface-variant);
