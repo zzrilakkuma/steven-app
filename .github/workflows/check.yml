@@ -3,7 +3,7 @@ name: check
 permissions:
   contents: read
 
-# 跟本機同一個指令：npm run check（型別、eslint、測試）。
+# 跟本機同一個指令：npm run check（型別、eslint、測試）、npm run check:webkit（WebKit 上的畫面）。
 # PR 另外跑 npm run check:commits：每個 commit 都要自己過型別檢查。
 on:
   pull_request:
@@ -45,6 +45,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # iPhone 的 Safari 是 WebKit：畫面要在 WebKit 上過（版面、點擊、主控台）
+      - run: npx playwright install --with-deps webkit
+      - run: npm run check:webkit
       - if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
