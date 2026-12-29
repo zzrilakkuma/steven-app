@@ -1,0 +1,293 @@
+// iPhone 的 Safari 用的是 WebKit，Chromium 過了不代表手機上是好的：npm run check:webkit
+// 用 Playwright 的 WebKit（iPhone 14 的設定：390 寬、iOS Safari 的 user agent、觸控）走過登入頁、找房清單、
+// 找房地圖、記帳月結頁、記帳消費頁。每個畫面都檢查：版面沒有橫向溢出、沒有東西疊在一起或被切掉、點了有反應、主控台沒有錯誤。
+// 會重寫測試資料庫的假資料（seed-dev.ts），自己 build、開關 server（scripts/with-test-server.ts --build）：跑的是會上線的那一份。
+// 截圖存到 .superpowers/shots/webkit_*.png。
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { devices, webkit, type BrowserContext, type Locator, type Page } from 'playwright'
+import { SESSION_COOKIE, signSession } from '../lib/auth/session'
+
+const ENV_LOCAL = path.resolve(__dirname, '../.env.local')
+if (existsSync(ENV_LOCAL)) process.loadEnvFile(ENV_LOCAL)
+
+const BASE = (process.env.SHOTS_BASE_URL ?? '').replace(/\/$/, '')
+const OUT_DIR = path.resolve(__dirname, '../.superpowers/shots')
+const EXPAND_MS = 450 // 展開 300ms、收合 200ms
+// 1x1 透明 PNG：地圖的圖磚不連到 OpenStreetMap
+const BLANK_TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+
+const failures: string[] = []
+let screen = ''
+const fail = (what: string) => failures.push(`${screen}：${what}`)
+const expect = (ok: unknown, what: string) => {
+  if (!ok) fail(what)
+}
+
+/** 在頁面裡量版面，回傳看到的問題。規則跟畫面無關，哪個畫面都能用。 */
+function layoutProblems(): string[] {
+  const problems: string[] = []
+  const viewport = document.documentElement.clientWidth
+  const name = (el: Element) => {
+    const text = (el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 24)
+    return `<${el.tagName.toLowerCase()}>${text ? `「${text}」` : ''}`
+  }
+  const shown = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]')
+  }
+  const ancestors = (el: Element) => {
+    const list: Element[] = []
+    for (let p = el.parentElement; p; p = p.parentElement) list.push(p)
+    return list
+  }
+  // 祖先自己會切掉或捲動的（地圖、照片列），裡面超出去是正常的
+  const clippedByAncestor = (el: Element) => ancestors(el).some((p) => p !== document.body && p !== document.documentElement && getComputedStyle(p).overflowX !== 'visible')
+  const pinned = (el: Element) => [el, ...ancestors(el)].some((p) => ['fixed', 'sticky'].includes(getComputedStyle(p).position))
+
+  if (document.documentElement.scrollWidth > viewport) problems.push(`頁面可以橫向捲動（內容寬 ${document.documentElement.scrollWidth}，畫面寬 ${viewport}）`)
+
+  const all = [...document.body.querySelectorAll('*')].filter(shown)
+  for (const el of all) {
+    const r = el.getBoundingClientRect()
+    if ((r.right > viewport + 0.5 || r.left < -0.5) && !clippedByAncestor(el)) problems.push(`${name(el)} 超出畫面左右（${Math.round(r.left)}–${Math.round(r.right)}）`)
+  }
+
+  // 按鈕和連結自己會切掉內容：裡面比外框大就是字或圖被切了
+  for (const el of all) {
+    if (!el.matches('button, a') || getComputedStyle(el).overflow === 'visible') continue
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+      problems.push(`${name(el)} 的內容被切掉（內容 ${el.scrollWidth}×${el.scrollHeight}，外框 ${el.clientWidth}×${el.clientHeight}）`)
+    }
+  }
+
+  // 白面（有框線的容器）裡的字要有內距，不能貼著框線
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement
+    if (!node.textContent?.trim() || !el || !shown(el)) continue
+    const frame = [el, ...ancestors(el)].find((p) => parseFloat(getComputedStyle(p).borderInlineStartWidth) > 0 && parseFloat(getComputedStyle(p).borderInlineEndWidth) > 0)
+    if (!frame) continue
+    range.selectNodeContents(node)
+    const text = range.getBoundingClientRect()
+    const box = frame.getBoundingClientRect()
+    if (text.width === 0) continue
+    const [left, right] = [text.left - box.left, box.right - text.right]
+    // 負的是被切掉的字（省略號），不是貼邊
+    if ((left >= 0 && left < 4) || (right >= 0 && right < 4)) problems.push(`${name(el)} 的字貼著框線，沒有內距（離左邊 ${Math.round(text.left - box.left)}、右邊 ${Math.round(box.right - text.right)}）`)
+  }
+
+  const overlap = (a: Element, b: Element) => {
+    const x = a.getBoundingClientRect()
+    const y = b.getBoundingClientRect()
+    return Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1
+  }
+  // 同一個清單裡的列不該疊在一起
+  for (const list of document.body.querySelectorAll('ul, ol')) {
+    const items = [...list.children].filter(shown)
+    for (let i = 1; i < items.length; i++) {
+      if (overlap(items[i - 1], items[i])) problems.push(`清單裡的 ${name(items[i - 1])} 和 ${name(items[i])} 疊在一起`)
+    }
+  }
+  // 能點的東西要點得到：正中間最上面那一層得是它自己。被釘在畫面上的列蓋住的不算（捲一下就出來），
+  // 地圖上的點也不算（小卡本來就蓋在地圖上）
+  for (const el of all) {
+    if (!el.matches('button, a, input, select, textarea') || el.closest('.leaflet-container')) continue
+    const r = el.getBoundingClientRect()
+    const [x, y] = [r.left + r.width / 2, r.top + r.height / 2]
+    if (x < 0 || x >= viewport || y < 0 || y >= window.innerHeight) continue
+    const top = document.elementFromPoint(x, y)
+    if (!top || el.contains(top) || top.closest('label')?.contains(el) || pinned(top)) continue
+    problems.push(`${name(el)} 被 ${name(top)} 蓋住，點不到`)
+  }
+  return [...new Set(problems)]
+}
+
+async function checkLayout(page: Page, shot: string) {
+  await page.evaluate(() => document.fonts.ready)
+  for (const problem of await page.evaluate(layoutProblems)) fail(`[${shot}] ${problem}`)
+  await page.screenshot({ path: path.join(OUT_DIR, `webkit_${shot}.png`) })
+}
+
+/** 主控台錯誤、沒接住的例外、本站回 4xx/5xx 或載不到的請求，都算這個畫面的問題。 */
+function watch(page: Page) {
+  page.on('console', (m) => {
+    if (m.type() === 'error') fail(`主控台錯誤：${m.text().slice(0, 300)}`)
+  })
+  page.on('pageerror', (e) => fail(`沒接住的例外：${e.message}`))
+  page.on('response', (r) => {
+    if (r.url().startsWith(BASE) && r.status() >= 400) fail(`${r.request().method()} ${new URL(r.url()).pathname} 回 ${r.status()}`)
+  })
+}
+
+async function open(page: Page, p: string) {
+  await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' })
+}
+
+const height = async (l: Locator) => (await l.boundingBox())?.height ?? 0
+
+async function loginScreen(context: BrowserContext) {
+  screen = '登入頁'
+  console.log(screen)
+  const page = await context.newPage()
+  watch(page)
+  await open(page, '/login')
+  const unlock = page.getByRole('button', { name: '用 passkey 解鎖' })
+  expect((await unlock.isVisible()) && (await unlock.isEnabled()), '「用 passkey 解鎖」不能按')
+  await checkLayout(page, 'login')
+  await page.getByRole('link', { name: '這台還沒有 passkey？去設定' }).tap()
+  await page.waitForURL(/\/login\/setup/)
+  expect(await page.getByLabel('設定密碼').isVisible(), '點「去設定」之後沒有看到設定密碼的欄位')
+  await checkLayout(page, 'login_setup')
+  await page.close()
+}
+
+async function huntList(page: Page) {
+  screen = '找房清單'
+  console.log(screen)
+  await open(page, '/hunt')
+  const row = page.locator('li[id^="place-"]').first()
+  expect(await row.count(), '清單沒有物件')
+  await checkLayout(page, 'hunt')
+
+  // 收藏：愛心變成按下的樣子，星等和備註在原地展開；再點一次收起來
+  const heart = row.getByRole('button', { name: '收藏' })
+  const panel = row.locator('[inert], [data-open]').last()
+  await heart.tap()
+  await page.waitForTimeout(EXPAND_MS)
+  expect((await heart.getAttribute('aria-pressed')) === 'true', '點了收藏，愛心沒有變')
+  expect((await height(panel)) > 0, '點了收藏，星等和備註沒有展開')
+  await checkLayout(page, 'hunt_favorite')
+  await heart.tap()
+  await page.waitForTimeout(EXPAND_MS)
+  expect((await heart.getAttribute('aria-pressed')) === 'false', '再點一次收藏，愛心沒有變回來')
+  expect((await height(panel)) === 0, '再點一次收藏，星等和備註沒有收起來')
+}
+
+async function huntMap(page: Page) {
+  screen = '找房地圖'
+  console.log(screen)
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: BLANK_TILE }))
+  // 直接開網址，不點「地圖」分頁：同一頁只換網址參數的連結在正式 build 上有時不換頁（issue #18）
+  await open(page, '/hunt?tab=map')
+  await page.getByRole('button', { name: '看整個圈' }).waitFor()
+  const dots = page.locator('button[aria-pressed][aria-label*="看過"], button[aria-pressed][aria-label*="，收藏"]')
+  expect(await dots.count(), '地圖上沒有點')
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight), '地圖那一頁會上下捲動，單指拖地圖會被搶走')
+  const frame = await page.getByRole('region', { name: '物件地圖' }).boundingBox()
+  const nav = await page.locator('[data-bottom-nav]').boundingBox()
+  expect(frame && nav && frame.y + frame.height <= nav.y, '地圖被底部導覽蓋住')
+  await checkLayout(page, 'map')
+
+  // 點一個點：小卡出現，那個點變成看過
+  await page.getByRole('button', { name: /，沒看過$/ }).first().tap()
+  const card = page.locator('[data-map-card]')
+  await card.waitFor().catch(() => fail('點了地圖上的點，小卡沒有出現'))
+  await page.waitForURL(/pin=/)
+  await page.waitForTimeout(EXPAND_MS)
+  expect(await card.getByRole('link', { name: '到 591 看' }).isVisible(), '小卡上沒有「到 591 看」')
+  await checkLayout(page, 'map_card')
+  await page.unroute('https://tile.openstreetmap.org/**')
+}
+
+async function monthClose(page: Page) {
+  screen = '記帳月結頁'
+  console.log(screen)
+  await open(page, '/ledger')
+  const account = page.getByRole('button', { name: /^甲銀行活存/ })
+  await account.waitFor().catch(() => fail('月結頁沒有帳戶'))
+  await checkLayout(page, 'ledger')
+
+  // 帳戶列：點一下在原地展開金額和備註，再點一次收起來
+  const panel = page.locator(`[id="${await account.getAttribute('aria-controls')}"]`)
+  await account.tap()
+  await page.waitForTimeout(EXPAND_MS)
+  expect((await account.getAttribute('aria-expanded')) === 'true', '點了帳戶列沒有展開')
+  expect((await height(panel)) > 0 && (await panel.getByRole('textbox').first().isVisible()), '帳戶列展開了但看不到金額欄位')
+  await checkLayout(page, 'ledger_expanded')
+  await account.tap()
+  await page.waitForTimeout(EXPAND_MS)
+  expect((await account.getAttribute('aria-expanded')) === 'false', '再點一次帳戶列沒有收起來')
+  expect((await height(panel)) === 0, '帳戶列收起來之後面板還占著位置')
+
+  await open(page, '/ledger?step=review')
+  await page.getByRole('button', { name: '結好了' }).waitFor().catch(() => fail('第 3 步沒有「結好了」'))
+  const card = page.getByRole('region', { name: '固定支出花在哪' })
+  await card.evaluate((el) => el.scrollIntoView())
+  expect((await card.getByRole('listitem').count()) > 1, '固定支出的圖沒有類別')
+  await checkLayout(page, 'ledger_review')
+}
+
+async function charges(page: Page) {
+  screen = '記帳消費頁'
+  console.log(screen)
+  await open(page, '/ledger/charges')
+  const card = page.getByRole('region', { name: '花在哪' })
+  await card.waitFor().catch(() => fail('消費頁沒有「花在哪」'))
+  expect(await page.getByText(/^刷了 [\d,]+$/).isVisible(), '消費頁沒有合計')
+  await checkLayout(page, 'charges')
+  await card.evaluate((el) => el.scrollIntoView())
+  expect((await card.getByRole('listitem').count()) > 1, '「花在哪」沒有類別')
+  await checkLayout(page, 'charges_categories')
+
+  // 上個月：直接開網址。點「‹ 上個月」在正式 build 上有時不換頁（issue #18），修好之前不放進必過的檢查
+  const older = await page.getByRole('navigation', { name: '換月份' }).getByRole('link').first().getAttribute('href')
+  expect(older && /\/ledger\/charges\?month=\d{4}-\d{2}$/.test(older), '消費頁沒有往上個月的連結')
+  if (!older) return
+  await open(page, older)
+  await page.getByRole('navigation', { name: '換月份' }).getByRole('link', { name: /›$/ }).waitFor().catch(() => fail('上個月那一頁沒有往下個月的連結'))
+  await checkLayout(page, 'charges_past')
+}
+
+async function main() {
+  if (!BASE) throw new Error('SHOTS_BASE_URL 沒有設：用 npm run check:webkit 跑，它會自己開 server')
+  const secret = process.env.SESSION_SECRET
+  if (!secret) throw new Error('SESSION_SECRET 沒有設（scripts/with-test-server.ts 會給一個）')
+  mkdirSync(OUT_DIR, { recursive: true })
+  execFileSync('npx', ['tsx', path.resolve(__dirname, 'seed-dev.ts')], { stdio: 'inherit', env: process.env })
+
+  const browser = await webkit.launch()
+  const newContext = async () => {
+    const c = await browser.newContext({ ...devices['iPhone 14'], locale: 'zh-TW', timezoneId: 'Asia/Taipei' })
+    // tsx 會把函式包一層 __name()，送進頁面執行的 layoutProblems 也是；頁面裡沒有這個函式，補一個
+    await c.addInitScript('globalThis.__name = (f) => f')
+    return c
+  }
+
+  await loginScreen(await newContext())
+
+  // WebKit 沒有虛擬 passkey：用 server 同一把 SESSION_SECRET 簽一張 session，只對這個測試用的 server 有效
+  const context = await newContext()
+  await context.addCookies([{ name: SESSION_COOKIE, value: await signSession(secret, new Date()), url: BASE }])
+  await context.addInitScript(() => localStorage.setItem('welcome-done', '1'))
+  for (const run of [huntList, huntMap, monthClose, charges]) {
+    const page = await context.newPage()
+    page.setDefaultTimeout(10_000)
+    watch(page)
+    const before = failures.length
+    await run(page).catch((e) => fail(`走到一半停了：${e instanceof Error ? e.message.split('\n')[0] : e}`))
+    // 出問題時留下當時停在哪、畫面上有什麼，才分得出是畫面壞了還是資料不對
+    if (failures.length > before) {
+      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200)).catch(() => '（讀不到畫面）')
+      console.log(`  ${screen} 出問題時停在 ${page.url().replace(BASE, '')}，畫面開頭：${text}`)
+      await page.screenshot({ path: path.join(OUT_DIR, `webkit_failed_${run.name}.png`), fullPage: true }).catch(() => {})
+    }
+    await page.close()
+  }
+  await browser.close()
+
+  if (failures.length) {
+    console.error(`\ncheck:webkit：WebKit（iPhone）上有 ${failures.length} 個問題`)
+    for (const f of failures) console.error(`  ✗ ${f}`)
+    console.error(`截圖在 ${OUT_DIR}/webkit_*.png`)
+    process.exit(1)
+  }
+  console.log(`\ncheck:webkit：WebKit（iPhone）上 5 個畫面都過了。截圖在 ${OUT_DIR}/webkit_*.png`)
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})
