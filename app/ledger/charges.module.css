@@ -1,0 +1,110 @@
+/* 記帳「消費」：一個月的刷卡。沿用記帳的頂端白面、組與列，橫條沿用「固定支出花在哪」。只用 token，沒有動效。 */
+
+.answer {
+  composes: answer from './loan.module.css';
+}
+
+.headline {
+  composes: headline from './loan.module.css';
+}
+
+.note {
+  composes: note from './loan.module.css';
+}
+
+/* 讀信出狀況：灰色小字，上面一條分隔線 */
+.notice {
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+  border-block-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+/* 上個月、下個月：在頂端白面的最下面，各靠一邊 */
+.months {
+  display: flex;
+  justify-content: space-between;
+  border-block-start: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.monthLink {
+  composes: textButton from '../_ui/controls.module.css';
+  display: inline-flex;
+  align-items: center;
+}
+
+.monthNext {
+  margin-inline-start: auto;
+}
+
+.rows {
+  composes: rows from './ledger.module.css';
+}
+
+/* 一筆消費：左邊店名（或類別）和小字，右邊金額。不能點，所以不是按鈕 */
+.charge {
+  composes: row from './ledger.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-sm);
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+}
+
+.main {
+  composes: rowMain from './ledger.module.css';
+}
+
+.name {
+  composes: name from './ledger.module.css';
+}
+
+.sub {
+  composes: sub from './ledger.module.css';
+}
+
+.amount {
+  composes: amount from './ledger.module.css';
+}
+
+/* 類別的橫條 */
+.category {
+  composes: row from './spending.module.css';
+}
+
+.line {
+  composes: line from './spending.module.css';
+}
+
+.categoryName {
+  composes: category from './spending.module.css';
+}
+
+.categoryAmount {
+  composes: amount from './spending.module.css';
+}
+
+.share {
+  composes: share from './spending.module.css';
+}
+
+.track {
+  composes: track from './spending.module.css';
+}
+
+.bar {
+  composes: bar from './spending.module.css';
+}
+
+/* 資料範圍的說明放在頁尾，自己一塊白面：字不壓在圓點上 */
+.scopePanel {
+  padding: var(--md-comp-row-padding-vertical) var(--md-comp-group-padding-horizontal);
+  border: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
