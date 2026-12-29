@@ -48,6 +48,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-30 | feature-change | 固定支出花在哪：點一類在原地展開這一類的每一筆：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion 一列；算法在記帳規格第 6 節 | Steven 要看每一類是由哪些消費組成；不含刷卡，因為兩邊類別不同，加起來會重複算 | owner via coordinator（點進去看每一筆、有變的標出來）；unconfirmed（原地展開、文案、動效） |
 | 2026-12-30 | feature-change | 固定支出的明細確定在原地展開：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion | Steven 看過三個版本的模擬頁（原地展開、底部抽屜、換一頁）後選 A | PM (Steven) in the conversation |
 | 2026-12-30 | feature-change | owner 撤回固定支出花在哪的「點一類看每一筆」（PR #16，上面兩列），圖本身和最後一行的文案保留：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion；記帳規格第 6 節 | owner 說月結頁不需要這個；最後一行不改回原文，因為「消費」上線後，原文說吃飯、購物沒有記已經不對 | owner via coordinator |
+| 2026-12-30 | feature-change | 記帳「消費」的「花在哪」可以點一類看錢花在哪幾家店，並改一家店算在哪一類（類別從下緣滑上來，可以自己取類別，直接生效附復原，可改回照銀行分的；沒店名的只能看）：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：消費、記帳：消費的店家分類，Screens And States › 記帳：消費；`DESIGN_DIRECTION.md` › Surface And Elevation、Motion；記帳規格第 14 節 | owner 要知道每一類的錢花在哪，銀行分的類別又常常不對（雲端主機、訂閱都在「家電∕３Ｃ通訊」）；看過三個模擬版本後選 B，並決定所有月份一起改、可以自己取類別、沒店名的先只能看 | owner via coordinator（需求與 B 版）；unconfirmed（文案、先列 3 家、改完類別不換位置、scrim 顏色、橫條變長變短、哪些寫法算同一家店） |
 
 ## Open Questions（待確認）
 
@@ -74,6 +75,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-28 | 固定支出花在哪：放在貸款走勢圖下面（要往下捲）、沒變的類別不寫、比的是上一個有記錄的月份而不一定是日曆上的上個月，這樣可以嗎？要不要做包含刷卡的全部花費，需要讀信用卡帳單 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月 | PM |
 | 2026-12-29 | 消費：分頁叫「消費」、放在第四段可以嗎？每天的清單在前、「花在哪」在後可以嗎？現金、台新、中信（沒有逐筆通知信）要不要能自己加一筆？類別照國泰信上的寫法（例如「交通∕運輸」「家具家飾裝潢」），要不要併成自己的幾類？要不要跟月結或「固定支出花在哪」連起來看全部花費？ | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：消費、Screens And States › 記帳：消費；`PRODUCT_BRIEF.md` › Non-Goals | PM |
 | 2026-12-30 | 刷卡要不要也放進「固定支出花在哪」？要的話得先決定用卡扣的固定支出算哪一邊，現在大多沒有記扣款帳戶，分不出來。 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月 | PM |
+| 2026-12-30 | 消費的店家分類先照草稿：抽屜和小條的文案、超過 4 家先列 3 家、改完類別不換位置（下次打開才重排）、搬空的類別留著寫 0、壓暗用 on-surface 40%、橫條變長變短；分店算不同的店（中油各站、超商各店不合併），單獨的 ANTHROPIC 不併進 Claude | EXPERIENCE_MAP.md › Feature Registry › 記帳：消費的店家分類、Screens And States › 記帳：消費；DESIGN_DIRECTION.md › Surface And Elevation、Motion（3 列） | PM |
 
 ## Resolved Questions（已解決）
 
