@@ -69,9 +69,10 @@
   composes: amount from './ledger.module.css';
 }
 
-/* 類別的橫條 */
+/* 類別的橫條。內距寫在這裡：固定支出那一列的內距在它自己的按鈕上，借不到 */
 .category {
-  composes: row from './spending.module.css';
+  composes: row from './ledger.module.css';
+  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
 }
 
 .line {
