@@ -1,4 +1,4 @@
-/* 記帳「消費」：一個月的刷卡。沿用記帳的頂端白面、組與列，橫條沿用「固定支出花在哪」。只用 token，沒有動效。 */
+/* 記帳「消費」：一個月的刷卡。沿用記帳的頂端白面、組與列，橫條沿用「固定支出花在哪」。只用 token。動效只有類別的展開收起、箭頭翻轉和橫條長短。 */
 
 .answer {
   composes: answer from './loan.module.css';
@@ -69,10 +69,21 @@
   composes: amount from './ledger.module.css';
 }
 
-/* 類別的橫條。內距寫在這裡：固定支出那一列的內距在它自己的按鈕上，借不到 */
+/* ── 花在哪：一類一列，整列是按鈕；打開是那一類的店 ── */
+
 .category {
   composes: row from './ledger.module.css';
-  padding: var(--md-sys-spacing-xs) var(--md-comp-group-padding-horizontal);
+}
+
+.categoryButton {
+  composes: rowButton from './ledger.module.css';
+  column-gap: var(--md-sys-spacing-xs);
+  padding-inline-end: var(--md-sys-spacing-xs);
+}
+
+.categoryBody {
+  display: block;
+  min-width: 0;
 }
 
 .line {
@@ -93,10 +104,120 @@
 
 .track {
   composes: track from './spending.module.css';
+  display: block;
 }
 
 .bar {
   composes: bar from './spending.module.css';
+  transition: inline-size var(--md-comp-category-bar-duration) var(--md-comp-category-bar-easing);
+}
+
+.chevron {
+  composes: icon from '../_ui/controls.module.css';
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+  transition: transform var(--md-comp-row-expand-exit-duration) var(--md-comp-row-expand-exit-easing);
+}
+
+[aria-expanded='true'] > .chevron {
+  transform: rotate(180deg);
+  transition: transform var(--md-comp-row-expand-enter-duration) var(--md-comp-row-expand-enter-easing);
+}
+
+/* 打開的內容往右縮一層，看得出是這一類裡面的 */
+.shops {
+  padding: 0 var(--md-sys-spacing-xs) var(--md-sys-spacing-xs) var(--md-sys-spacing-xl);
+  list-style: none;
+}
+
+.shops > li + li {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+/* 一列：名稱和小字、金額、「改」或箭頭 */
+.shop,
+.more,
+.unnamed {
+  display: grid;
+  align-items: center;
+  column-gap: var(--md-sys-spacing-sm);
+  width: 100%;
+  min-height: var(--md-comp-touch-target);
+  padding-block: var(--md-sys-spacing-xs);
+}
+
+.shop,
+.unnamed {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.more {
+  grid-template-columns: minmax(0, 1fr) auto;
+  color: var(--md-sys-color-on-surface);
+}
+
+.more,
+.unnamed {
+  position: relative;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unnamed {
+  color: inherit;
+}
+
+.moreLabel {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+/* 店名整個寫出來，太長就換行 */
+.shopName {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.shopSub {
+  display: block;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.edit {
+  composes: textButton press from '../_ui/controls.module.css';
+  margin-inline-start: calc(var(--md-sys-spacing-2xs) * -1);
+}
+
+.caption {
+  composes: shopSub;
+  padding-block: var(--md-sys-spacing-2xs);
+}
+
+.dates {
+  padding-block-end: var(--md-sys-spacing-xs);
+  list-style: none;
+}
+
+.dates li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-sm);
+  padding-block: var(--md-sys-spacing-2xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .chevron,
+  [aria-expanded='true'] > .chevron {
+    transition: none;
+  }
 }
 
 /* 資料範圍的說明放在頁尾，自己一塊白面：字不壓在圓點上 */
