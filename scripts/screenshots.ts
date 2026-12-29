@@ -2,6 +2,7 @@
 // 記帳的各種狀態：npm run shots -- --ledger（會重寫測試資料庫的假資料，見 seed-dev.ts）
 // 只看貸款走勢圖的狀態：npm run shots -- --payoff（也會重寫假資料）
 // 只看「固定支出花在哪」的狀態：npm run shots -- --spending（也會重寫假資料）
+// 只看「消費」的狀態：npm run shots -- --charges（也會重寫假資料）
 // 只看物件地圖的狀態：npm run shots -- --map（也會重寫假資料；會連到 OpenStreetMap 抓圖磚）
 // npm run shots 會自己開一個接測試資料庫的 dev server，跑完就關（scripts/with-test-server.ts）。
 import { execFileSync } from 'node:child_process'
@@ -24,6 +25,7 @@ const ledger = args.includes('--ledger')
 const payoff = args.includes('--payoff')
 const map = args.includes('--map')
 const spending = args.includes('--spending')
+const charges = args.includes('--charges')
 const targets = args.filter((a) => !a.startsWith('--'))
 
 // /hunt?focus=3 -> hunt_focus-3
@@ -335,6 +337,49 @@ async function spendingStates(page: Page) {
   seed()
 }
 
+// 消費：這個月（有刷卡）、頁尾、上個月、授權過期加讀不懂的信加第二張卡與外幣、連上了但沒有刷卡、還沒連上信箱
+async function chargesStates(page: Page) {
+  const scope = '只有國泰世華的刷卡，從通知信讀來，通常隔天下午才會出現。金額是刷卡當下授權的，退款、分期、手續費不在裡面，跟帳單會有差。'
+  const expectText = async (...texts: (string | RegExp)[]) => {
+    for (const text of texts) {
+      if (!(await page.getByText(text, { exact: true }).count())) throw new Error(`消費少了「${text}」`)
+    }
+  }
+  seed()
+  await open(page, '/ledger')
+  await page.getByRole('link', { name: '消費', exact: true }).click()
+  await page.waitForURL(/\/ledger\/charges$/)
+  await page.getByRole('heading', { name: '花在哪' }).waitFor() // 換頁時先出現的是骨架
+  await expectText(/^刷了 [\d,]+$/, /^\d+ 筆$/, '虛構交通有限公司', scope)
+  if (await page.getByRole('button').count()) throw new Error('消費是唯讀的，不該有按鈕')
+  await shoot(page, 'charges')
+  await shoot(page, 'charges_full', true)
+  const older = page.getByRole('navigation', { name: '換月份' }).getByRole('link')
+  if ((await older.count()) !== 1) throw new Error('當月只能往前翻')
+  await older.click()
+  await page.waitForURL(/\/ledger\/charges\?month=\d{4}-\d{2}$/)
+  await page.getByRole('navigation', { name: '換月份' }).getByRole('link', { name: /›$/ }).waitFor() // 換頁時先出現的是骨架；過去的月份才有往後
+  await expectText(/^刷了 [\d,]+$/, scope)
+  await shoot(page, 'charges_past')
+
+  seed('--charges-trouble')
+  await open(page, '/ledger/charges')
+  await expectText('信箱的授權過期了，重新連一次之後才會有新的', '有 1 封通知信裡有讀不懂的消費，沒算進來', /^\d+ 筆・其中 1 筆外幣沒算進來$/, 'US$ 13')
+  await shoot(page, 'charges_trouble')
+  await shoot(page, 'charges_trouble_full', true)
+
+  seed('--charges-none')
+  await open(page, '/ledger/charges')
+  await expectText('這個月還沒有刷卡通知', scope)
+  await shoot(page, 'charges_none')
+
+  seed('--charges-unconnected')
+  await open(page, '/ledger/charges')
+  await expectText('還沒連上信箱，連上之後刷卡會自己出現在這裡', scope)
+  await shoot(page, 'charges_unconnected')
+  seed()
+}
+
 // 物件地圖：一打開、點開小卡、另一台裝置看得到「看過」、同一個位置兩間、從詳細頁返回、收藏、不要與復原、雙指縮放、有一間沒座標、底圖載不到、沒有物件
 async function mapStates(page: Page) {
   page.setDefaultTimeout(8000) // 卡住就早點停
@@ -494,8 +539,8 @@ async function mapStates(page: Page) {
 }
 
 async function main() {
-  if (targets.length === 0 && !ledger && !payoff && !map && !spending) {
-    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff、--spending、--map）')
+  if (targets.length === 0 && !ledger && !payoff && !map && !spending && !charges) {
+    console.error('usage: npm run shots -- /path [/path2 ...] [--fresh]   或   npm run shots -- --ledger（或 --payoff、--spending、--charges、--map）')
     process.exit(1)
   }
   mkdirSync(OUT_DIR, { recursive: true })
@@ -518,6 +563,7 @@ async function main() {
   }
   if (map) await mapStates(page)
   if (spending) await spendingStates(page)
+  if (charges) await chargesStates(page)
   if (payoff || ledger) await payoffStates(page)
   if (ledger) await ledgerStates(page)
   await browser.close()
