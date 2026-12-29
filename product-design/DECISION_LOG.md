@@ -46,6 +46,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-28 | feature-change | 月結頁加「固定支出花在哪」圖：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；算法在記帳規格第 6 節 | owner 要一眼看出錢花在哪幾類、跟上個月比的變化，又不想手動填；帳本只有固定支出有分類，所以只畫固定支出並寫明範圍 | owner via coordinator（只算固定支出、房租算居住、牙套算醫療，只改圖的顯示）；unconfirmed（位置、文案、沒變的不寫） |
 | 2026-12-29 | feature-change | 記帳多一種記法「消費」：每個月的刷卡紀錄，app 每小時到 Hotmail 讀國泰世華的消費通知信，自動寫進來，不用填、不推播；記帳頂端的切換變四段。原本「記帳只做每月快照」改成兩種並存：`PRODUCT_BRIEF.md` › Product Summary、Non-Goals；`EXPERIENCE_MAP.md` › Navigation Model、Feature Registry › 記帳：消費、Screens And States › 記帳：消費；`DESIGN_DIRECTION.md` › Motion；做法在記帳規格第 14 節 | Steven 要即時記每天的信用卡消費，原話「就變成兩種記帳模式啊，一種記賬式每月的快照這是一種記帳，另外一個就是每月的消費紀錄」；之前他否決過要手填才有結果的欄位，所以資料全部從通知信來。每天的清單放在類別前面，因為他要的是每天看最近刷了什麼（文件的五條原則沒有一條直接決定這個順序） | PM in the conversation（兩種記帳並存、app 直接讀信箱、不推播）；unconfirmed（入口叫「消費」放第四段、排法、文案、各狀態） |
 | 2026-12-30 | feature-change | 固定支出花在哪：點一類在原地展開這一類的每一筆：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion 一列；算法在記帳規格第 6 節 | Steven 要看每一類是由哪些消費組成；不含刷卡，因為兩邊類別不同，加起來會重複算 | owner via coordinator（點進去看每一筆、有變的標出來）；unconfirmed（原地展開、文案、動效） |
+| 2026-12-30 | feature-change | 固定支出的明細確定在原地展開：`EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion | Steven 看過三個版本的模擬頁（原地展開、底部抽屜、換一頁）後選 A | PM (Steven) in the conversation |
 
 ## Open Questions（待確認）
 
@@ -71,7 +72,7 @@ Earlier entries: log/2026.md (12)
 | 2026-12-28 | 貸款比上個月多時只在列下面問一句、不跳視窗也沒有「確定」按鈕，可以嗎？分期和借款要不要也問？ | `EXPERIENCE_MAP.md` › Screens And States › 記帳：這個月 | PM |
 | 2026-12-28 | 固定支出花在哪：放在貸款走勢圖下面（要往下捲）、沒變的類別不寫、比的是上一個有記錄的月份而不一定是日曆上的上個月，這樣可以嗎？要不要做包含刷卡的全部花費，需要讀信用卡帳單 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月 | PM |
 | 2026-12-29 | 消費：分頁叫「消費」、放在第四段可以嗎？每天的清單在前、「花在哪」在後可以嗎？現金、台新、中信（沒有逐筆通知信）要不要能自己加一筆？類別照國泰信上的寫法（例如「交通∕運輸」「家具家飾裝潢」），要不要併成自己的幾類？要不要跟月結或「固定支出花在哪」連起來看全部花費？ | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：消費、Screens And States › 記帳：消費；`PRODUCT_BRIEF.md` › Non-Goals | PM |
-| 2026-12-30 | 固定支出的明細：在原地展開、一次一類、都沒變時寫「都跟上次一樣」，這樣可以嗎？刷卡要不要也放進來？要的話得先決定用卡扣的固定支出算哪一邊，現在大多沒有記扣款帳戶，分不出來 | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月；`DESIGN_DIRECTION.md` › Motion | PM |
+| 2026-12-30 | 刷卡要不要也放進「固定支出花在哪」？要的話得先決定用卡扣的固定支出算哪一邊，現在大多沒有記扣款帳戶，分不出來。最後一行改寫成「刷卡的紀錄在「消費」」可以嗎？ | `EXPERIENCE_MAP.md` › Feature Registry › 記帳：固定支出花在哪、Screens And States › 記帳：這個月 | PM |
 
 ## Resolved Questions（已解決）
 
@@ -85,3 +86,4 @@ Earlier entries: log/2026.md (12)
 | 2026-12-21 | 2026-12-22 | 「剩幾期」的算法、哪些列顯示、兩個新欄位的名稱，與每筆期數要 owner 填？ | no longer applies：三格和進度拿掉了，期數可以不填 | owner via coordinator |
 | 2026-12-22 | 2026-12-22 | 貸款列的三格、分開的貸款資料面板可以嗎？ | 不要三格，要一張看得到何時還完的圖（算式可點另列待確認） | owner via coordinator |
 | 2026-12-25 | 2026-12-28 | 地圖的「看過」只記在這台手機（換手機會重來）夠用嗎？ | 不夠，存在伺服器，跨裝置同步 | owner via coordinator |
+| 2026-12-30 | 2026-12-30 | 固定支出的明細用原地展開、底部抽屜還是換一頁？ | 原地展開 | PM in the conversation |
