@@ -38,3 +38,10 @@ jobs:
       # 抓 591 失敗也要跑。
       - run: npm run close-reminder
         if: ${{ !cancelled() }}
+      # 讀國泰的消費通知信（記帳的「消費」）：信大約每天下午三點多到，每小時看一次。
+      # 沒設這兩個 secret、或還沒連上信箱就跳過。紀錄只印筆數，不印信的內容。
+      - run: npm run mail-sync
+        if: ${{ !cancelled() }}
+        env:
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MAIL_TOKEN_KEY: ${{ secrets.MAIL_TOKEN_KEY }}
