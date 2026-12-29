@@ -8,12 +8,13 @@ Steven 的個人手機 web app（PWA）。第一個功能是找房（自動抓 5
 
 Steven 糾正過的事都記在這裡，每條配一個會擋下來的檢查。被糾正時：先修，再加一列；那條規則已經在表裡卻沒有東西把關，就在同一個改動裡補上檢查。錯誤不可能再發生時把那一列拿掉。
 
-開 PR 前跑 `npm run check` 和 `npm run check:commits`，CI（`.github/workflows/check.yml`）跑的是同一組指令。
+開 PR 前跑 `npm run check`、`npm run check:webkit` 和 `npm run check:commits`，CI（`.github/workflows/check.yml`）跑的是同一組指令。
 
 | 規則 | 把關的東西 |
 | --- | --- |
 | 每個 commit 都要自己過型別檢查（main 是 rebase 合併，中間的 commit 也會上線） | `npm run check:commits`，CI 每個 PR 都跑 |
 | 型別、eslint、測試都過才開 PR | `npm run check`，CI 每個 PR 都跑 |
+| 畫面改動要在 WebKit（iPhone 設定）上過：Steven 用的是 iPhone 主畫面 app，Chromium 過了不算。新畫面加進 `scripts/webkit-check.ts`（PR #16 讓「消費」的「花在哪」沒了內距，上線後才被 Steven 發現） | `npm run check:webkit`，CI 每個 PR 都跑 |
 | 新物件推播：2、3 間各推一則，4 間以上才合併成一則（Steven 2026-12-11 定的） | `tests/notify/plan.test.ts` |
 | 登入只用 passkey，不加密碼備用登入（PR #1 被否決）；不用登入就能開的頁面只有 `/login`、`/login/setup` | `tests/auth/publicPages.test.ts` |
 | 功能拿掉或檔案搬走時，設計文件和規格在同一個 PR 改掉 | `tests/docs/paths.test.ts`（只抓得到文件裡已經不存在的檔案路徑，其餘要自己讀過） |
