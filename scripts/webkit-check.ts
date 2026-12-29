@@ -229,6 +229,160 @@ async function monthClose(page: Page) {
   await checkLayout(page, 'ledger_review')
 }
 
+/** 「花在哪」現在畫著的每一類和金額，照畫面上的順序。 */
+const categoryTotals = (card: Locator) =>
+  card.locator(':scope > ul > li > button').evaluateAll((buttons) =>
+    buttons.map((b) => {
+      const [name, amount] = b.firstElementChild!.firstElementChild!.children
+      return { name: name.textContent!, amount: Number(amount.firstChild!.textContent!.replaceAll(',', '')) }
+    }),
+  )
+
+/** 改分類之後畫面要在 2 秒內跟上（issue #18 那一類的毛病回來時會停 5 秒左右）；等不到就記一個問題。 */
+async function until(page: Page, what: string, ok: () => Promise<boolean>) {
+  for (let i = 0; i < 20; i++) {
+    if (await ok()) return
+    await page.waitForTimeout(100)
+  }
+  fail(what)
+}
+
+/** 打開一類、看店家、用抽屜改分類、復原、取新類別、改回照銀行分的。 */
+async function chargesDrilldown(page: Page, card: Locator) {
+  const category = (name: string) => card.getByRole('button', { name: new RegExp(`^${name}`) })
+  // has 裡的 locator 是從 li 往下找的，所以不能從 card 開始
+  const row = (name: string) => card.locator(':scope > ul > li').filter({ has: page.getByRole('button', { name: new RegExp(`^${name}`) }) })
+  const editButton = (shop: string) => card.getByRole('button', { name: `改 ${shop} 的分類` })
+  const dialog = page.getByRole('dialog')
+  const status = page.getByRole('status')
+  const pause = () => page.waitForTimeout(EXPAND_MS)
+  const tap = async (l: Locator) => {
+    await l.tap()
+    await pause()
+  }
+  const toTop = (l: Locator) => l.evaluate((el) => el.scrollIntoView())
+  const totalOf = async (name: string) => (await categoryTotals(card)).find((c) => c.name === name)?.amount
+  const names = async () => (await categoryTotals(card)).map((c) => c.name)
+
+  const market = '超市∕量販'
+  const header = category(market)
+  const panel = page.locator(`[id="${await header.getAttribute('aria-controls')}"]`)
+  const edits = panel.getByRole('button', { name: /^改 / })
+
+  await tap(header)
+  expect((await header.getAttribute('aria-expanded')) === 'true' && (await height(panel)) > 0, '點了類別沒有展開')
+  expect((await edits.count()) === 3, '超過 4 家店時應該先列 3 家')
+  await toTop(row(market))
+  await checkLayout(page, 'charges_open')
+  await tap(header)
+  expect((await height(panel)) === 0, '再點一次類別沒有收起來')
+  await tap(header)
+
+  const more = panel.getByRole('button', { name: /^其他 \d+ 家/ })
+  await tap(more)
+  expect((await edits.count()) === 6 && (await more.count()) === 0, '點了「其他 N 家」沒有列出全部的店')
+  const unnamed = panel.getByRole('button', { name: /^銀行沒寫店名/ })
+  await tap(unnamed)
+  expect(await panel.getByText('銀行沒寫這 2 筆是哪家店，只有日期和金額').isVisible(), '點了「銀行沒寫店名」沒有打開')
+  await unnamed.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await checkLayout(page, 'charges_unnamed')
+
+  // 整類都沒寫店名：直接列出來，沒有「改」
+  await tap(category('捐款'))
+  expect((await height(panel)) === 0, '打開另一類，原來那一類沒有收起來')
+  expect(await row('捐款').getByText('銀行沒寫這 2 筆是哪家店，只有日期和金額').isVisible(), '整類沒寫店名時看不到那幾筆')
+  expect((await row('捐款').getByRole('button', { name: /^改 / }).count()) === 0, '沒寫店名的不該有「改」')
+
+  await tap(header)
+  expect((await edits.count()) === 3, '收起來再打開，「其他 N 家」沒有歸零')
+
+  // 抽屜的三種關法，焦點回到「改」
+  const shop = '虛構生鮮超市'
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY))
+  const openSheet = async (name = shop) => {
+    await editButton(name).scrollIntoViewIfNeeded()
+    const y = await scrollY()
+    await tap(editButton(name))
+    expect((await scrollY()) === y, `打開 ${name} 的抽屜時後面的頁面跳了（${y} → ${await scrollY()}）`)
+    expect(await dialog.isVisible(), `點「改」之後沒有看到 ${name} 的抽屜`)
+  }
+  const closed = async (how: string) => {
+    await pause()
+    expect(!(await dialog.isVisible()), `${how}之後抽屜沒有關`)
+  }
+  await toTop(row(market)) // 截圖要看得到抽屜是從哪一類叫出來的
+  await openSheet()
+  expect(await dialog.evaluate((el) => el.contains(document.activeElement)), '抽屜打開後焦點沒有進去')
+  expect(await dialog.getByRole('heading', { name: shop }).isVisible(), '抽屜的標題不是店名')
+  expect(await dialog.getByText('改一次，這家店以前和以後的刷卡都照這樣分').isVisible(), '抽屜少了說明')
+  expect((await dialog.getByRole('button', { name: /^照銀行分的/ }).count()) === 0, '沒改過的店不該有「照銀行分的」')
+  expect(await dialog.getByRole('button', { name: '用這個' }).isDisabled(), '還沒打字，「用這個」應該不能按')
+  await checkLayout(page, 'charges_sheet')
+  await page.locator('[data-scrim]').tap({ position: { x: 20, y: 20 } })
+  await closed('點旁邊暗掉的地方')
+  expect(await editButton(shop).evaluate((el) => el === document.activeElement), '抽屜關了之後焦點沒有回到「改」')
+  await openSheet()
+  await dialog.getByRole('button', { name: '關閉' }).tap()
+  await closed('按「關閉」')
+  await openSheet()
+  await page.keyboard.press('Escape')
+  await closed('按 Escape ')
+  await openSheet()
+  await dialog.getByRole('button', { name: new RegExp(`^${market}`) }).tap()
+  await closed('點現在這一類')
+
+  const before = await categoryTotals(card)
+  const amountOf = (name: string) => before.find((c) => c.name === name)!.amount
+  const unchanged = async () => JSON.stringify(await categoryTotals(card)) === JSON.stringify(before)
+  const shopAmount = 1580
+
+  await openSheet()
+  await dialog.getByRole('button', { name: '百貨', exact: true }).tap()
+  await closed('選了類別')
+  await status.getByText(`${shop} 改到「百貨」`).waitFor()
+  await until(page, '改分類之後兩類的合計沒有跟著變', async () => (await totalOf(market)) === amountOf(market) - shopAmount && (await totalOf('百貨')) === amountOf('百貨') + shopAmount)
+  expect((await names()).join() === before.map((c) => c.name).join(), '改分類之後類別換了位置')
+  await toTop(row(market))
+  await checkLayout(page, 'charges_changed')
+  await status.getByRole('button', { name: '復原' }).tap()
+  await until(page, '按「復原」之後合計沒有回來', unchanged)
+
+  await openSheet()
+  await dialog.getByLabel('取一個新類別').fill('訂閱')
+  await dialog.getByRole('button', { name: '用這個' }).tap()
+  await closed('取了新類別')
+  await until(page, '新類別沒有出現在「花在哪」', async () => (await totalOf('訂閱')) === shopAmount)
+  await openSheet('示範量販店')
+  expect((await dialog.getByRole('button', { name: '訂閱', exact: true }).count()) === 1, '下一個抽屜的選項裡沒有新類別')
+  await dialog.getByRole('button', { name: '關閉' }).tap()
+  await closed('按「關閉」')
+  await tap(category('訂閱'))
+  await row('訂閱').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await checkLayout(page, 'charges_new_category')
+
+  await openSheet()
+  expect((await dialog.getByRole('button', { name: market, exact: true }).count()) === 0, '改過的店，銀行那一類不該在選項裡再列一次')
+  await dialog.getByRole('button', { name: `照銀行分的（${market}）` }).tap()
+  await closed('改回照銀行分的')
+  await status.getByText(`${shop} 改回照銀行分的`).waitFor()
+  await until(page, '改回照銀行分的之後合計沒有回來', async () => (await totalOf(market)) === amountOf(market) && (await totalOf('訂閱')) === 0)
+  expect(await row('訂閱').getByText('都改到別類了，下次打開就不會再列這一類').isVisible(), '搬空的類別沒有說明')
+  await row('訂閱').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await checkLayout(page, 'charges_back_to_bank')
+
+  // 銀行分在 3 類的店：改之前先講；選「現在」這一類是把另外兩類的也收過來
+  const spread = '假想大賣場'
+  await tap(header)
+  await openSheet(spread)
+  expect(await dialog.getByText('這家店這個月分在 3 類，改了 3 筆會一起換').isVisible(), '抽屜沒有講這家店分在幾類')
+  await checkLayout(page, 'charges_spread')
+  await dialog.getByRole('button', { name: new RegExp(`^${market}`) }).tap()
+  await closed('選了現在這一類')
+  await status.getByText(`${spread} 的 3 筆改到「${market}」`).waitFor()
+  await until(page, '分在 3 類的店改完沒有全部收過來', async () => (await totalOf(market)) === amountOf(market) + 640 + 350 && (await totalOf('百貨')) === amountOf('百貨') - 640 && (await totalOf('線上購物')) === 0)
+  expect(await row(market).getByText('3 筆・你改過').isVisible(), '改完之後那家店不是 3 筆在同一類')
+}
+
 async function charges(page: Page) {
   screen = '記帳消費頁'
   console.log(screen)
@@ -240,6 +394,7 @@ async function charges(page: Page) {
   await card.evaluate((el) => el.scrollIntoView())
   expect((await card.getByRole('listitem').count()) > 1, '「花在哪」沒有類別')
   await checkLayout(page, 'charges_categories')
+  await chargesDrilldown(page, card)
 
   // 上個月、再回這個月，來回點 5 趟：只換網址參數的連結以前在正式 build 上常常點了不換頁（issue #18），點一次不一定遇得到
   const months = page.getByRole('navigation', { name: '換月份' })
