@@ -2,9 +2,9 @@
 // 只寫 DATABASE_URL_TEST：freshTestDb 內建防呆（名稱要含 test、不可等於 DATABASE_URL），
 // 絕不讀 DATABASE_URL 來寫入。資料全是虛構的，不含真人姓名或電話。
 import { freshTestDb } from '../tests/db/setup'
-import { huntDayStart, taipeiMonth } from '@/lib/time'
+import { huntDayStart, taipeiDate, taipeiMonth } from '@/lib/time'
 import type { Db } from '@/db/client'
-import { crawlRuns, ledgerAccounts, ledgerBalances, ledgerRecurring, ledgerSnapshots, listingMarks, listings, places, priceHistory } from '@/db/schema'
+import { crawlRuns, ledgerChargeMails, ledgerCharges, mailSync, ledgerAccounts, ledgerBalances, ledgerRecurring, ledgerSnapshots, listingMarks, listings, places, priceHistory } from '@/db/schema'
 
 const HOUR = 3600_000
 const DAY = 24 * HOUR
@@ -193,6 +193,41 @@ async function seedRecurring(db: Db, accountIds: number[]) {
   )
 }
 
+// 消費（刷卡）假資料：店名、卡號、金額全是虛構的。日期相對於今天，哪天跑都有「這個月」和「上個月」。
+// --charges-unconnected 不寫連線也不寫刷卡（看「還沒連上信箱」）；--charges-none 連上了但沒有刷卡；
+// --charges-trouble 授權過期、有一封信讀不懂、多一張卡和一筆外幣。
+const CHARGES: [daysAgo: number, time: string, amount: number, merchant: string | null, category: string][] = [
+  [1, '17:28', 190, null, '餐飲'],
+  [1, '12:10', 85, null, '餐飲'],
+  [2, '20:38', 1309, null, '餐飲'],
+  [3, '20:37', 1300, '虛構交通有限公司', '交通∕運輸'],
+  [3, '18:05', 449, '假想購物股份有限公司', '家具家飾裝潢'],
+  [5, '20:32', 140, null, '交通∕運輸'],
+  [5, '13:02', 2480, '範例百貨股份有限公司信義分公司美食街', '百貨'],
+  [6, '01:31', 15, null, '交通∕運輸'],
+  [8, '09:15', 12800, '示範保險代理人', '保險'],
+  [33, '19:40', 620, null, '餐飲'],
+  [35, '11:20', 3990, '假想購物股份有限公司', '線上購物'],
+  [40, '08:05', 45, null, '交通∕運輸'],
+]
+
+async function seedCharges(db: Db, mode: 'usual' | 'none' | 'trouble') {
+  const now = Date.now()
+  // 假的密文：這裡不會真的去連信箱
+  await db.insert(mailSync).values({ id: 1, refreshToken: 'v1.seed.seed.seed', connectedAt: new Date(now - 45 * DAY), syncedThrough: new Date(now - HOUR), lastRunAt: new Date(now - HOUR), lastOkAt: new Date(now - (mode === 'trouble' ? 3 * DAY : HOUR)), lastStatus: mode === 'trouble' ? 'auth' : 'ok' })
+  if (mode === 'none') return
+  const day = (daysAgo: number) => taipeiDate(new Date(now - daysAgo * DAY))
+  await db.insert(ledgerCharges).values(
+    CHARGES.map(([daysAgo, time, amount, merchant, category], position) => ({ source: 'cathay' as const, messageId: `seed-${daysAgo}`, position, cardLast4: '4321', cardKind: '正卡', authorizedOn: day(daysAgo), authorizedTime: time, region: 'TW', amount, merchant, category })),
+  )
+  if (mode !== 'trouble') return
+  await db.insert(ledgerCharges).values([
+    { source: 'cathay', messageId: 'seed-trouble', position: 0, cardLast4: '8765', cardKind: '附卡', authorizedOn: day(2), authorizedTime: '09:00', region: 'US', currency: 'US$', amount: 13, merchant: 'EXAMPLE SHOP', category: null },
+    { source: 'cathay', messageId: 'seed-trouble', position: 1, cardLast4: '8765', cardKind: '附卡', authorizedOn: day(2), authorizedTime: '10:00', region: 'JP', amount: 2350, merchant: 'SAMPLE STORE & CAFE', category: '百貨' },
+  ])
+  await db.insert(ledgerChargeMails).values({ messageId: 'seed-trouble', source: 'cathay', receivedAt: new Date(now - DAY), chargeCount: 2, error: '第 3 筆的金額看不懂' })
+}
+
 async function main() {
   const { db, close } = await freshTestDb()
   const now = Date.now()
@@ -259,6 +294,8 @@ async function main() {
 
   const ledgerEmpty = process.argv.includes('--ledger-empty')
   if (!ledgerEmpty) await seedLedger(db, process.argv.includes('--ledger-one'), process.argv.includes('--ledger-long'), process.argv.includes('--ledger-loan-new') ? 'new' : process.argv.includes('--ledger-loans-paid') ? 'paid' : 'usual', !process.argv.includes('--ledger-no-recurring'))
+
+  if (!process.argv.includes('--charges-unconnected')) await seedCharges(db, process.argv.includes('--charges-none') ? 'none' : process.argv.includes('--charges-trouble') ? 'trouble' : 'usual')
 
   await close()
   console.log(`seeded ${huntEmpty ? 0 : SEEDS.length} listings${ledgerEmpty ? '' : ` and ${LEDGER_ACCOUNTS.length} ledger accounts`} into DATABASE_URL_TEST`)
