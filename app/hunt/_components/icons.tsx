@@ -42,12 +42,6 @@ export const BackIcon = ({ className }: P) => (
   </svg>
 )
 
-export const ChevronDownIcon = ({ className }: P) => (
-  <svg className={cls(className)} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M6 9.5l6 6 6-6" />
-  </svg>
-)
-
 export const CheckIcon = ({ className }: P) => (
   <svg className={cls(className)} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path d="M6 12.5l4 4 8-9" />

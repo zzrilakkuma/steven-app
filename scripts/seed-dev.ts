@@ -152,7 +152,7 @@ async function seedLedger(db: Db, onlyLast: boolean, long: boolean, loans: Loans
 
 // 固定支出假資料，月份都相對於「現在」（台灣時間的當月），不管哪天跑，畫面上都有現行、剛開始、改過金額、已結束的列。
 // 六個類別都有；一個很長的名稱；一列影音串流的金額改過一次（舊的 99 到 M-4，新的 120 從 M-3）；一列這個月才開始；
-// 兩列連到貸款帳戶；一列到 M+6 結束；三列已結束（線上影展到上個月為止，「固定支出花在哪」點開訂閱看得到「這次沒有了」）。房租（這個月從 6000 改成 5500）和牙套分期記在「訂閱」，「固定支出花在哪」的圖會另外分類。
+// 兩列連到貸款帳戶；一列到 M+6 結束；兩列已結束。房租（這個月從 6000 改成 5500）和牙套分期記在「訂閱」，「固定支出花在哪」的圖會另外分類。
 async function seedRecurring(db: Db, accountIds: number[]) {
   const M = taipeiMonth(new Date())
   const loanA = accountIds[LEDGER_ACCOUNTS.findIndex((a) => a.name === '甲信貸（原貸 600,000）')]
@@ -178,7 +178,6 @@ async function seedRecurring(db: Db, accountIds: number[]) {
     { name: '乙信貸', category: '貸款還款', amount: 7500, payFrom: '乙銀行薪轉戶', accountId: loanB, start: -9 },
     { name: '手機分期', category: '貸款還款', amount: 2300, payFrom: '乙銀行信用卡', accountId: phone, start: -15, end: 6 },
     { name: '健身房', category: '學習', amount: 1800, payFrom: '乙銀行信用卡', start: -24, end: -5 },
-    { name: '線上影展', category: '訂閱', amount: 199, payFrom: '乙銀行信用卡', start: -12, end: -1 },
     { name: '紙本報紙', category: '訂閱', amount: 420, payFrom: '甲銀行活存', start: -40, end: -9 },
   ]
   await db.insert(ledgerRecurring).values(
