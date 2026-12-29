@@ -170,6 +170,7 @@
 | Sections | 地區組：白面＋1px outline-variant 框線，無陰影 | surface-container-lowest | confirmed |
 | Items in a list | 組內列與列之間 1px 分隔線 | outline-variant | confirmed |
 | Layers above the page | 復原小條、比較頁、詳細頁 | inverse-surface（小條）；elevation 2 | unconfirmed |
+| Layers above the page（2026-12-30） | 選類別的抽屜（記帳「消費」）：白面貼著畫面下緣，上面兩角 medium，無陰影；後面一層 `--md-sys-color-scrim`（on-surface 的 40%）壓暗整頁，蓋過底部導覽與復原小條 | surface；scrim | unconfirmed |
 
 ### State Layers（狀態層）
 
@@ -220,6 +221,9 @@
 | 地圖的點被按下或選到 | feedback | 點放大並加一圈 primary | `short3`, `standard` | 直接放大 | unconfirmed |
 | 地圖移動（點會被小卡蓋住時、看整個圈、雙指縮放） | continuity | 地圖本身平移或縮放（Leaflet 內建） | Leaflet 預設 250ms，不是 token | 直接到位 | unconfirmed |
 | 記帳「消費」換月份、資料更新 | — | nothing：換月份算導覽，直接換；新的刷卡是打開時就有的，不做進場動畫；「‹ 2026/11」只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
+| 記帳「消費」點開一類、「銀行沒寫店名」 | continuity | 同列的展開與收合；箭頭直接換方向 | 同列展開（`medium2`／`short4`） | 直接展開 | unconfirmed |
+| 記帳「消費」選類別的抽屜打開／收起 | continuity | 抽屜從畫面下緣滑上來，後面同時壓暗；收起反向，選了類別就收 | `medium2`, `standard-decelerate`／`short4`, `standard-accelerate` | 直接出現、直接消失 | unconfirmed |
+| 記帳「消費」改了一家店的類別 | continuity | 兩類的橫條變長、變短；金額和占比直接換（數字不動畫），類別不換位置 | `medium2`, `standard` | 橫條直接到位 | unconfirmed |
 | 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）
