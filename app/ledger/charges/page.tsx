@@ -16,7 +16,7 @@ export default async function ChargesPage({ searchParams }: { searchParams: Prom
   const current = taipeiMonth(now)
   const month = parseMonthParam(typeof raw === 'string' ? raw : undefined, now)
   const data = await loadCharges(getDb(), month)
-  const view = buildChargesView(data.rows, month, current, data.mail)
+  const view = buildChargesView(data.rows, month, current, data.mail, data.rules)
   return (
     <ChargesScreen
       view={view}

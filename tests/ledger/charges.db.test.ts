@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { ledgerChargeMails, ledgerCharges, mailSync } from '@/db/schema'
+import { ledgerChargeMails, ledgerCharges, ledgerMerchantCategories, mailSync } from '@/db/schema'
 import { loadCharges } from '@/lib/ledger/charges'
 import { freshTestDb } from '../db/setup'
 
@@ -16,7 +16,13 @@ const charge = (authorizedOn: string, position: number) => ({ source: 'cathay' a
 
 describe('loadCharges', () => {
   it('什麼都沒有：沒連上、沒有月份可翻', async () => {
-    expect(await loadCharges(ctx.db, '2026-12-01')).toEqual({ rows: [], mail: { connected: false, lastStatus: null, unreadable: 0 }, firstMonth: null, lastMonth: null })
+    expect(await loadCharges(ctx.db, '2026-12-01')).toEqual({
+      rows: [],
+      mail: { connected: false, lastStatus: null, unreadable: 0 },
+      firstMonth: null,
+      lastMonth: null,
+      rules: { byMerchant: new Map(), bankCategories: [] },
+    })
   })
 
   it('只拿那個月的，月初月底都算；並回報最早和最晚有紀錄的月份', async () => {
@@ -36,5 +42,18 @@ describe('loadCharges', () => {
       mail('d', '2026-12-20T07:00:00Z', '第 1 筆的金額看不懂'),
     ])
     expect((await loadCharges(ctx.db, '2026-11-01')).mail).toEqual({ connected: true, lastStatus: 'auth', unreadable: 2 })
+  })
+
+  it('店的類別規則，和銀行用過的每一個類別（不分月份，沒有類別的不算）', async () => {
+    await ctx.db.insert(ledgerCharges).values([
+      { ...charge('2026-10-01', 0), category: '餐飲' },
+      { ...charge('2026-12-01', 1), category: '餐飲' },
+      { ...charge('2026-11-01', 2), category: '家電' },
+      charge('2026-11-02', 3),
+    ])
+    await ctx.db.insert(ledgerMerchantCategories).values({ merchantKey: 'momo', category: '日用品' })
+    const { rules } = await loadCharges(ctx.db, '2026-11-01')
+    expect(Object.fromEntries(rules.byMerchant)).toEqual({ momo: '日用品' })
+    expect([...rules.bankCategories].sort()).toEqual(['家電', '餐飲'].sort())
   })
 })

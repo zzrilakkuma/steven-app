@@ -1,13 +1,15 @@
 import { and, count, eq, gte, isNotNull, lt, max, min } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { ledgerChargeMails, ledgerCharges, mailSync } from '@/db/schema'
-import { shiftMonth, type ChargeRow, type MailState } from './chargesView'
+import { shiftMonth, type CategoryRules, type ChargeRow, type MailState } from './chargesView'
+import { loadMerchantCategories } from './merchantCategories'
 
-// 「消費」畫面讀的資料。只讀：刷卡都是 lib/mail/sync.ts 從通知信寫進來的。
+// 「消費」畫面讀的資料。這裡只讀：刷卡都是 lib/mail/sync.ts 從通知信寫進來的。
 
 export type ChargesData = {
   rows: ChargeRow[]
   mail: MailState
+  rules: CategoryRules
   /** 有刷卡紀錄的最早和最晚月份（'YYYY-MM-01'），用來決定能不能往前、往後翻 */
   firstMonth: string | null
   lastMonth: string | null
@@ -21,7 +23,7 @@ export async function loadCharges(db: Db, month: string): Promise<ChargesData> {
   const mailFrom = new Date(`${month}T00:00:00+08:00`)
   const mailTo = new Date(new Date(`${next}T00:00:00+08:00`).getTime() + 5 * 24 * 3600_000)
 
-  const [rows, [state], [bounds], [unreadable]] = await Promise.all([
+  const [rows, [state], [bounds], [unreadable], byMerchant, bankCategories] = await Promise.all([
     db
       .select({
         id: ledgerCharges.id,
@@ -42,11 +44,14 @@ export async function loadCharges(db: Db, month: string): Promise<ChargesData> {
       .select({ n: count() })
       .from(ledgerChargeMails)
       .where(and(isNotNull(ledgerChargeMails.error), gte(ledgerChargeMails.receivedAt, mailFrom), lt(ledgerChargeMails.receivedAt, mailTo))),
+    loadMerchantCategories(db),
+    db.selectDistinct({ category: ledgerCharges.category }).from(ledgerCharges),
   ])
 
   return {
     rows,
     mail: { connected: !!state, lastStatus: state?.lastStatus ?? null, unreadable: unreadable?.n ?? 0 },
+    rules: { byMerchant, bankCategories: bankCategories.flatMap((r) => r.category ?? []) },
     firstMonth: monthOf(bounds?.first ?? null),
     lastMonth: monthOf(bounds?.last ?? null),
   }
