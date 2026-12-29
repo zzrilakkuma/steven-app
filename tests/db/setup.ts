@@ -32,7 +32,7 @@ export async function freshTestDb() {
   const db = drizzle(client, { schema })
   await migrate(db, { migrationsFolder: path.resolve(__dirname, '../../drizzle') })
   await db.execute(
-    sql`TRUNCATE places, listings, price_history, listing_marks, seen_places, push_subscriptions, passkeys, crawl_runs, settings, ledger_accounts, ledger_snapshots, ledger_balances, ledger_recurring, ledger_reminders, ledger_charges, ledger_charge_mails, mail_sync RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE places, listings, price_history, listing_marks, seen_places, push_subscriptions, passkeys, crawl_runs, settings, ledger_accounts, ledger_snapshots, ledger_balances, ledger_recurring, ledger_reminders, ledger_charges, ledger_charge_mails, ledger_merchant_categories, mail_sync RESTART IDENTITY CASCADE`,
   )
   await db.insert(schema.settings).values({ id: 1 })
   return { db, close: () => client.end() }

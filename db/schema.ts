@@ -284,6 +284,21 @@ export const ledgerCharges = pgTable(
   ],
 )
 
+/**
+ * The owner's category for one shop, applied to card charges when they are read; the charges themselves are never
+ * changed. Deleting a row returns that shop to the bank's category.
+ */
+export const ledgerMerchantCategories = pgTable(
+  'ledger_merchant_categories',
+  {
+    /** The shop's key (lib/ledger/merchant.ts), not the bank's raw shop name. */
+    merchantKey: text('merchant_key').primaryKey(),
+    category: text('category').notNull(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [check('ledger_merchant_categories_category_check', sql`btrim(${t.category}) <> ''`)],
+)
+
 /** Every notification mail the sync has handled, so it is read once. `error` is set when the mail could not be parsed. */
 export const ledgerChargeMails = pgTable('ledger_charge_mails', {
   messageId: text('message_id').primaryKey(),
