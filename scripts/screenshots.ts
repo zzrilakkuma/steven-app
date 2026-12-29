@@ -291,7 +291,7 @@ async function payoffStates(page: Page) {
   seed()
 }
 
-// 固定支出花在哪：還沒結的第 3 步、結好了、過去的月份、只結過一個月（沒得比）、沒有固定支出
+// 固定支出花在哪：還沒結的第 3 步、結好了、點開一類（有變的、只有一筆、都沒變）、過去的月份、只結過一個月（沒得比）、沒有固定支出
 async function spendingStates(page: Page) {
   const card = page.getByRole('region', { name: '固定支出花在哪' })
   const expectText = async (...texts: (string | RegExp)[]) => {
@@ -300,7 +300,7 @@ async function spendingStates(page: Page) {
       if (!(await card.getByText(text, { exact: true }).count())) throw new Error(`固定支出的圖少了「${text}」`)
     }
   }
-  const onlyFixed = '只算固定支出，吃飯、購物沒有記在帳本裡。'
+  const onlyFixed = '只算固定支出。刷卡的紀錄在「消費」，兩邊沒有加在一起。'
   const shootCard = async (name: string) => {
     await card.evaluate((el) => el.scrollIntoView())
     await shoot(page, name)
@@ -319,6 +319,34 @@ async function spendingStates(page: Page) {
   await expectText('53% 在貸款還款', onlyFixed)
   await shootCard('spending_closed')
 
+  // 點開一類：一次一類；房租、牙套要出現在圖上的那一類裡
+  const category = (name: string) => card.getByRole('button', { name: new RegExp(`^${name}`) })
+  const items = (name: string) => card.locator(`[id="spending-items-${name}"]`)
+  const openCategory = async (name: string, expected: string[]) => {
+    await category(name).click()
+    await page.waitForTimeout(450) // 展開 300ms
+    if ((await card.locator('button[aria-expanded="true"]').count()) !== 1) throw new Error('一次只該展開一類')
+    const seen = await items(name).getByRole('listitem').allInnerTexts()
+    if (seen.map((t) => t.replace(/\s+/g, ' ')).join('|') !== expected.join('|')) throw new Error(`「${name}」的明細是 ${JSON.stringify(seen)}`)
+  }
+  await openCategory('訂閱', [
+    '年度會員制線上雜誌與電子書閱讀平台（含附贈的週刊電子版與音訊專欄） 250',
+    '音樂串流 149',
+    '影音串流 120',
+    '雲端空間 上次沒有 90',
+    '線上影展 這次沒有了・上次 199 0',
+  ])
+  await shootCard('spending_items')
+  await openCategory('居住', ['房租 比上次 −500 5,500'])
+  await shootCard('spending_items_single')
+  await openCategory('醫療', ['牙套分期 3,000'])
+  await openCategory('保險', ['醫療險 2,480', '壽險 1,950'])
+  if (!(await items('保險').getByText('都跟上次一樣').isVisible())) throw new Error('都沒變時要寫「都跟上次一樣」')
+  await shootCard('spending_items_same')
+  await category('保險').click()
+  await page.waitForTimeout(450)
+  if (await card.locator('button[aria-expanded="true"]').count()) throw new Error('再點一次要收起來')
+
   await open(page, '/ledger?month=2026-10')
   await expectText(/^共 [\d,]+・(比 2026\/08 [多少] [\d,]+|跟 2026\/08 一樣)$/, onlyFixed)
   await shootCard('spending_past')
@@ -327,6 +355,9 @@ async function spendingStates(page: Page) {
   await open(page, '/ledger?month=2026-11')
   await expectText(/^共 [\d,]+・再記一個月就能比$/, onlyFixed)
   if (await card.getByText(/比上次|上次沒有|直線是/).count()) throw new Error('沒有上次的月份不該比較')
+  await card.getByRole('button').first().click()
+  await page.waitForTimeout(450)
+  if (await card.getByText('跟上次一樣').count()) throw new Error('沒有上次的月份不該說跟上次一樣')
   await shootCard('spending_one_month')
 
   seed('--ledger-no-recurring')
