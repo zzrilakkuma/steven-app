@@ -126,6 +126,15 @@ async function open(page: Page, p: string) {
   await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' })
 }
 
+/** 點一個連結，等網址換成它指的那一頁。 */
+async function follow(page: Page, link: Locator) {
+  const href = await link.getAttribute('href')
+  await link.tap()
+  await page.waitForURL(`${BASE}${href}`).catch(() => {
+    throw new Error(`點了 ${href} 的連結，網址沒有換`)
+  })
+}
+
 const height = async (l: Locator) => (await l.boundingBox())?.height ?? 0
 
 async function loginScreen(context: BrowserContext) {
@@ -170,8 +179,8 @@ async function huntMap(page: Page) {
   screen = '找房地圖'
   console.log(screen)
   await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: BLANK_TILE }))
-  // 直接開網址，不點「地圖」分頁：同一頁只換網址參數的連結在正式 build 上有時不換頁（issue #18）
-  await open(page, '/hunt?tab=map')
+  await open(page, '/hunt')
+  await follow(page, page.getByRole('navigation', { name: '找房分頁' }).getByRole('link', { name: '地圖' }))
   await page.getByRole('button', { name: '看整個圈' }).waitFor()
   const dots = page.locator('button[aria-pressed][aria-label*="看過"], button[aria-pressed][aria-label*="，收藏"]')
   expect(await dots.count(), '地圖上沒有點')
@@ -232,13 +241,17 @@ async function charges(page: Page) {
   expect((await card.getByRole('listitem').count()) > 1, '「花在哪」沒有類別')
   await checkLayout(page, 'charges_categories')
 
-  // 上個月：直接開網址。點「‹ 上個月」在正式 build 上有時不換頁（issue #18），修好之前不放進必過的檢查
-  const older = await page.getByRole('navigation', { name: '換月份' }).getByRole('link').first().getAttribute('href')
-  expect(older && /\/ledger\/charges\?month=\d{4}-\d{2}$/.test(older), '消費頁沒有往上個月的連結')
-  if (!older) return
-  await open(page, older)
-  await page.getByRole('navigation', { name: '換月份' }).getByRole('link', { name: /›$/ }).waitFor().catch(() => fail('上個月那一頁沒有往下個月的連結'))
-  await checkLayout(page, 'charges_past')
+  // 上個月、再回這個月，來回點 5 趟：只換網址參數的連結以前在正式 build 上常常點了不換頁（issue #18），點一次不一定遇得到
+  const months = page.getByRole('navigation', { name: '換月份' })
+  const older = months.getByRole('link', { name: /^‹/ })
+  const newer = months.getByRole('link', { name: /›$/ })
+  expect(await older.count(), '消費頁沒有往上個月的連結')
+  for (let trip = 0; trip < 5; trip++) {
+    await follow(page, older)
+    await newer.waitFor().catch(() => fail('上個月那一頁沒有往下個月的連結'))
+    if (trip === 0) await checkLayout(page, 'charges_past')
+    await follow(page, newer)
+  }
 }
 
 async function main() {
