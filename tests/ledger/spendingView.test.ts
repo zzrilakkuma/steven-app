@@ -58,7 +58,7 @@ describe('buildSpendingView', () => {
     const rows = [row({ name: '房租', amount: 6000, endMonth: '2026-11-01' }), row({ name: '房租', amount: 5500, startMonth: M })]
     const v = buildSpendingView(rows, M, P)
     expect(v.previous).toEqual({ month: P, total: 6000 })
-    expect(v.rows).toEqual([{ category: '居住', amount: 5500, share: 1, delta: -500, previousAmount: 6000 }])
+    expect(v.rows).toMatchObject([{ category: '居住', amount: 5500, share: 1, delta: -500, previousAmount: 6000 }])
   })
 
   it('keeps a category that is gone and marks a new one, gone ones after those still paid', () => {
@@ -67,7 +67,7 @@ describe('buildSpendingView', () => {
       row({ category: '公益', amount: 900, endMonth: P }),
       row({ category: '保險', amount: 50, startMonth: M }),
     ]
-    expect(buildSpendingView(rows, M, P).rows).toEqual([
+    expect(buildSpendingView(rows, M, P).rows).toMatchObject([
       { category: '保險', amount: 50, share: 1, delta: 50, previousAmount: 0 },
       { category: '公益', amount: 0, share: 0, delta: -900, previousAmount: 900 },
       { category: '學習', amount: 0, share: 0, delta: -300, previousAmount: 300 },
@@ -88,6 +88,49 @@ describe('buildSpendingView', () => {
   it('has no rows with nothing to pay, or only zero amounts', () => {
     expect(buildSpendingView([], M, P)).toEqual({ month: M, total: 0, previous: { month: P, total: 0 }, rows: [] })
     expect(buildSpendingView([row({ amount: 0 })], M, P).rows).toEqual([])
+  })
+})
+
+describe('the payments inside a category', () => {
+  const items = (rows: RecurringRow[], category: string, previousMonth: string | null = P) =>
+    buildSpendingView(rows, M, previousMonth).rows.find((r) => r.category === category)?.items
+
+  it('lists each payment with its change, biggest first, stopped ones last', () => {
+    const rows = [
+      row({ name: '新聞', amount: 400, endMonth: P }),
+      row({ name: '雲端', amount: 90, startMonth: M }),
+      row({ name: '影音', amount: 99, endMonth: '2026-11-01' }),
+      row({ name: '影音', amount: 120, startMonth: M }),
+      row({ name: '音樂', amount: 149 }),
+    ]
+    expect(items(rows, '訂閱')).toEqual([
+      { name: '音樂', amount: 149, delta: 0, previousAmount: 149 },
+      { name: '影音', amount: 120, delta: 21, previousAmount: 99 },
+      { name: '雲端', amount: 90, delta: 90, previousAmount: 0 },
+      { name: '新聞', amount: 0, delta: -400, previousAmount: 400 },
+    ])
+  })
+
+  it('puts rent and dental payments where the chart counts them, not under 訂閱', () => {
+    const rows = [row({ name: '房租', amount: 5500 }), row({ name: '牙套分期', amount: 3000 }), row({ name: '影音' })]
+    expect(items(rows, '居住')?.map((i) => i.name)).toEqual(['房租'])
+    expect(items(rows, '醫療')?.map((i) => i.name)).toEqual(['牙套分期'])
+    expect(items(rows, '訂閱')?.map((i) => i.name)).toEqual(['影音'])
+  })
+
+  it('shows changes that cancel out inside a category whose total stayed the same', () => {
+    const rows = [row({ name: '甲', amount: 50, endMonth: P }), row({ name: '乙', amount: 50, startMonth: M })]
+    expect(buildSpendingView(rows, M, P).rows[0].delta).toBe(0)
+    expect(items(rows, '訂閱')?.map((i) => i.delta)).toEqual([50, -50])
+  })
+
+  it('counts two payments of the same name as one, and leaves out zero amounts', () => {
+    const rows = [row({ amount: 100 }), row({ amount: 30, startMonth: '2026-02-01' }), row({ name: '免費', amount: 0 })]
+    expect(items(rows, '訂閱')).toEqual([{ name: '影音', amount: 130, delta: 0, previousAmount: 130 }])
+  })
+
+  it('has nothing to compare with when there is only one month', () => {
+    expect(items([row({})], '訂閱', null)).toEqual([{ name: '影音', amount: 100, delta: null, previousAmount: null }])
   })
 })
 
