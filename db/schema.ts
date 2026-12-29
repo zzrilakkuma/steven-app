@@ -243,3 +243,77 @@ export const ledgerRecurring = pgTable(
     unique('ledger_recurring_name_start_key').on(t.name, t.startMonth),
   ],
 )
+
+/**
+ * One card authorization from a bank's notification mail (消費紀錄). Rows come only from the mail: nothing here is
+ * typed in by hand. The amount is what was authorized, which can differ from what is billed.
+ */
+export const ledgerCharges = pgTable(
+  'ledger_charges',
+  {
+    id: serial('id').primaryKey(),
+    source: text('source', { enum: ['cathay'] }).notNull(),
+    /** The mail's Internet Message-ID. With `position` it is what stops the same mail from being counted twice. */
+    messageId: text('message_id').notNull(),
+    /** Which charge in the mail, from 0. */
+    position: integer('position').notNull(),
+    cardLast4: text('card_last4').notNull(),
+    /** 正卡 or 附卡, as the mail writes it. */
+    cardKind: text('card_kind'),
+    /** Last four digits of the phone-wallet card number, when the charge was made with one. */
+    mobileLast4: text('mobile_last4'),
+    /** Taipei calendar day of the authorization. */
+    authorizedOn: date('authorized_on').notNull(),
+    /** 'HH:MM', Taipei time. */
+    authorizedTime: text('authorized_time').notNull(),
+    region: text('region'),
+    /** 'TWD' for NT$. Anything else is kept as the mail wrote it and left out of totals. */
+    currency: text('currency').notNull().default('TWD'),
+    /** Whole units of `currency`, rounded. */
+    amount: integer('amount').notNull(),
+    merchant: text('merchant'),
+    category: text('category'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    unique('ledger_charges_source_message_position_key').on(t.source, t.messageId, t.position),
+    index('ledger_charges_authorized_on_idx').on(t.authorizedOn),
+    check('ledger_charges_source_check', sql`${t.source} in ('cathay')`),
+    check('ledger_charges_amount_check', sql`${t.amount} >= 0`),
+    check('ledger_charges_time_check', sql`${t.authorizedTime} ~ '^[0-2][0-9]:[0-5][0-9]$'`),
+  ],
+)
+
+/** Every notification mail the sync has handled, so it is read once. `error` is set when the mail could not be parsed. */
+export const ledgerChargeMails = pgTable('ledger_charge_mails', {
+  messageId: text('message_id').primaryKey(),
+  source: text('source', { enum: ['cathay'] }).notNull(),
+  receivedAt: ts('received_at').notNull(),
+  chargeCount: integer('charge_count').notNull().default(0),
+  error: text('error'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+})
+
+/**
+ * The mailbox connection (one row). The refresh token is stored encrypted (lib/mail/secretBox.ts); Microsoft gives a
+ * new one on every use, so it has to live somewhere the hourly job can write.
+ */
+export const mailSync = pgTable(
+  'mail_sync',
+  {
+    id: integer('id').primaryKey(),
+    refreshToken: text('refresh_token').notNull(),
+    connectedAt: ts('connected_at').notNull(),
+    /** Mail received up to here has been looked at. */
+    syncedThrough: ts('synced_through'),
+    lastRunAt: ts('last_run_at'),
+    lastOkAt: ts('last_ok_at'),
+    /** 'auth' means the connection has to be made again; 'error' is anything that may pass on its own. */
+    lastStatus: text('last_status', { enum: ['ok', 'auth', 'error'] }),
+    lastError: text('last_error'),
+  },
+  (t) => [
+    check('mail_sync_singleton_check', sql`${t.id} = 1`),
+    check('mail_sync_status_check', sql`${t.lastStatus} in ('ok','auth','error')`),
+  ],
+)
