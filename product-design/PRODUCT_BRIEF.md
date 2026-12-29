@@ -2,7 +2,7 @@
 
 ## Product Summary（產品概述）
 
-steven-app 是 Steven 自己用的手機 web app（加入主畫面使用）。第一個功能是「找房」：每小時自動抓 591，篩出符合條件的一房一廳，有新物件就推播，並在 app 裡收藏、評分、寫備註、並排比較。第二個功能是「記帳」：每月記一次資產與負債的餘額，看淨值走勢（設計中）。之後會再加投資。
+steven-app 是 Steven 自己用的手機 web app（加入主畫面使用）。第一個功能是「找房」：每小時自動抓 591，篩出符合條件的一房一廳，有新物件就推播，並在 app 裡收藏、評分、寫備註、並排比較。第二個功能是「記帳」，有兩種記法：每月記一次資產與負債的餘額、看淨值走勢（每月快照）；以及每個月的消費紀錄，從信箱裡的刷卡通知信自動讀進來（2026-12-29 起，目前只有國泰世華）。之後會再加投資。
 
 Confirmation: confirmed
 
@@ -66,14 +66,14 @@ Confirmation: confirmed
 - 不幫忙聯絡屋主：聯絡一律回 591 自己來。
 - 第一版不能手動加入其他網站（樂屋網、社團、朋友介紹）的物件。
 - 投資之後再做；不放「即將推出」的空入口。
-- 記帳只做每月快照；逐筆記帳（每天記每一筆支出）之後再考慮。
+- 記帳的消費紀錄只收銀行通知信裡的刷卡，不用手填（2026-12-29 起；在這之前記帳只做每月快照）。現金和沒有通知信的卡要不要能自己加一筆，還沒決定；預算、報表匯出不做。
 
 ## Related Documents（相關文件）
 
 | Document or folder | What it holds | Who keeps it current |
 | --- | --- | --- |
 | docs/superpowers/specs/2026-12-11-steven-app-rental-design.md | 找房的技術設計：抓取、篩選、推播、資料保存的行為 | engineering（Steven） |
-| docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md | 記帳的技術設計：月結、匯入歷史資料、資料表、加總規則 | engineering（Steven） |
+| docs/superpowers/specs/2026-12-11-steven-app-bookkeeping-design.md | 記帳的技術設計：月結、匯入歷史資料、資料表、加總規則；消費紀錄怎麼從信箱讀進來（第 14 節） | engineering（Steven） |
 
 ## PM References（PM 提供的參考）
 
