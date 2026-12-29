@@ -1,0 +1,154 @@
+/* 選類別的抽屜：從下緣滑上來，後面壓暗。進場 medium2 decelerate、離場 short4 accelerate。只用 token。 */
+
+/* 疊在底部導覽（2）和復原小條（1）上面 */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--md-sys-color-scrim);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none; /* 在暗掉的地方滑動不會捲到後面的頁面 */
+  transition: opacity var(--md-comp-sheet-exit-duration) var(--md-comp-sheet-exit-easing),
+    visibility 0s linear var(--md-comp-sheet-exit-duration);
+}
+
+.scrim[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--md-comp-sheet-enter-duration) var(--md-comp-sheet-enter-easing), visibility 0s;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4;
+  max-width: var(--md-comp-screen-max-width);
+  max-height: var(--md-comp-sheet-max-height);
+  margin-inline: auto;
+  padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-md) calc(var(--md-sys-spacing-md) + env(safe-area-inset-bottom));
+  border-radius: var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0 0;
+  background: var(--md-sys-color-surface);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none; /* 打開時焦點在抽屜本身，不畫框 */
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: transform var(--md-comp-sheet-exit-duration) var(--md-comp-sheet-exit-easing),
+    visibility 0s linear var(--md-comp-sheet-exit-duration);
+}
+
+.sheet[data-open] {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--md-comp-sheet-enter-duration) var(--md-comp-sheet-enter-easing), visibility 0s;
+}
+
+/* 抽屜開著，後面的頁面不捲 */
+:global(html):has(.sheet[data-open]) {
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
+}
+
+.note {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.choices {
+  margin-block-start: var(--md-sys-spacing-xs);
+  list-style: none;
+}
+
+.choices > li {
+  border-top: var(--md-comp-divider-width) solid var(--md-sys-color-outline-variant);
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-xs);
+  width: 100%;
+  min-height: var(--md-comp-touch-target);
+  padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-sm);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.current {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 600;
+}
+
+.now {
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: 400;
+}
+
+.form {
+  composes: field from './ledger.module.css';
+  padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-sm);
+}
+
+.label {
+  composes: fieldLabel from './ledger.module.css';
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-xs);
+}
+
+/* 16px：iPhone 點進去才不會放大整頁（ledger 的 input 已經是） */
+.input {
+  composes: input from './ledger.module.css';
+  flex: 1;
+  min-width: 0;
+}
+
+.use {
+  composes: textButton press from '../_ui/controls.module.css';
+  flex: none;
+}
+
+.use:disabled {
+  opacity: var(--md-comp-disabled-opacity);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .scrim[data-open],
+  .sheet,
+  .sheet[data-open] {
+    transition: none;
+  }
+}

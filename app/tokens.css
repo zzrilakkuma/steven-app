@@ -22,6 +22,7 @@
   --md-sys-color-inverse-on-surface: #f8efe5;
   --md-sys-color-inverse-primary: #f9bc50; /* color-system.html */
   --md-sys-color-dot: #ffd392;
+  --md-sys-color-scrim: rgb(32 27 19 / 0.4); /* 抽屜後面壓暗整頁 */
   --md-sys-color-new: #c8eeb1;
   --md-sys-color-on-new: #102000;
   --md-sys-color-asset-container: #ffe4c1; /* primary 92：月結「資產」段落的底 */
@@ -195,4 +196,13 @@
   --md-comp-spending-chart-mark-height: var(--md-sys-spacing-md);
   --md-comp-spending-chart-mark-width: 2px;
   --md-comp-step-bar-clearance: calc(var(--md-comp-step-bar-height) + var(--md-sys-spacing-md)); /* 頁尾留給步驟列 */
+
+  /* 消費「花在哪」：改分類後橫條變長變短；選類別的抽屜從下緣滑上來，離場比進場短 */
+  --md-comp-category-bar-duration: var(--md-sys-motion-duration-medium2);
+  --md-comp-category-bar-easing: var(--md-sys-motion-easing-standard);
+  --md-comp-sheet-max-height: 75dvh;
+  --md-comp-sheet-enter-duration: var(--md-sys-motion-duration-medium2);
+  --md-comp-sheet-enter-easing: var(--md-sys-motion-easing-standard-decelerate);
+  --md-comp-sheet-exit-duration: var(--md-sys-motion-duration-short4);
+  --md-comp-sheet-exit-easing: var(--md-sys-motion-easing-standard-accelerate);
 }

@@ -16,6 +16,12 @@ export const CloseIcon = ({ className }: P) => (
   </svg>
 )
 
+export const ChevronDownIcon = ({ className }: P) => (
+  <svg className={cls(className)} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M6 9.5l6 6 6-6" />
+  </svg>
+)
+
 export const StarIcon = ({ className }: P) => (
   <svg className={cls(className)} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path d="m12 4.5 2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 16.2l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z" />
