@@ -196,14 +196,32 @@ async function seedRecurring(db: Db, accountIds: number[]) {
 // 消費（刷卡）假資料：店名、卡號、金額全是虛構的。日期相對於今天，哪天跑都有「這個月」和「上個月」。
 // --charges-unconnected 不寫連線也不寫刷卡（看「還沒連上信箱」）；--charges-none 連上了但沒有刷卡；
 // --charges-trouble 授權過期、有一封信讀不懂、多一張卡和一筆外幣。
-const CHARGES: [daysAgo: number, time: string, amount: number, merchant: string | null, category: string][] = [
+// 這個月一定要有的排在前面，daysAgo 是 0（CI 可能在 1 號跑）：超市有 6 家店加 2 筆沒寫店名；TUNELY 三種寫法併成一家；
+// 假想大賣場分在銀行的 3 類；捐款整類沒寫店名；一個很長的店名；一家在國外。
+const CHARGES: [daysAgo: number, time: string, amount: number, merchant: string | null, category: string, region?: string][] = [
+  [0, '00:01', 1580, '虛構生鮮超市', '超市∕量販'],
+  [0, '00:02', 1200, '假想大賣場', '超市∕量販'],
+  [0, '00:03', 640, '假想大賣場', '百貨'],
+  [0, '00:04', 350, '假想大賣場', '線上購物'],
+  [0, '00:05', 980, '示範量販店', '超市∕量販'],
+  [0, '00:06', 420, '範例便利商店', '超市∕量販'],
+  [0, '00:07', 260, '樣品雜貨行', '超市∕量販'],
+  [0, '00:08', 130, '測試蔬果攤', '超市∕量販'],
+  [0, '00:09', 300, null, '超市∕量販'],
+  [0, '00:10', 75, null, '超市∕量販'],
+  [0, '00:11', 149, 'TUNELY P1A2B3C4D5', '線上付款'],
+  [0, '00:12', 149, 'TUNELY P9F8E7D6C5', '線上付款'],
+  [0, '00:13', 149, 'ＴＵＮＥＬＹ', '線上付款'],
+  [0, '00:14', 620, 'NIMBUSCLOUD.EXAMPLE', '線上付款', 'US'],
+  [0, '00:15', 100, null, '捐款'],
+  [0, '00:16', 200, null, '捐款'],
+  [0, '00:17', 2480, '範例百貨股份有限公司信義分公司美食街', '百貨'],
+  [0, '00:18', 1300, '虛構交通有限公司', '交通∕運輸'],
   [1, '17:28', 190, null, '餐飲'],
   [1, '12:10', 85, null, '餐飲'],
   [2, '20:38', 1309, null, '餐飲'],
-  [3, '20:37', 1300, '虛構交通有限公司', '交通∕運輸'],
   [3, '18:05', 449, '假想購物股份有限公司', '家具家飾裝潢'],
   [5, '20:32', 140, null, '交通∕運輸'],
-  [5, '13:02', 2480, '範例百貨股份有限公司信義分公司美食街', '百貨'],
   [6, '01:31', 15, null, '交通∕運輸'],
   [8, '09:15', 12800, '示範保險代理人', '保險'],
   [33, '19:40', 620, null, '餐飲'],
@@ -218,7 +236,7 @@ async function seedCharges(db: Db, mode: 'usual' | 'none' | 'trouble') {
   if (mode === 'none') return
   const day = (daysAgo: number) => taipeiDate(new Date(now - daysAgo * DAY))
   await db.insert(ledgerCharges).values(
-    CHARGES.map(([daysAgo, time, amount, merchant, category], position) => ({ source: 'cathay' as const, messageId: `seed-${daysAgo}`, position, cardLast4: '4321', cardKind: '正卡', authorizedOn: day(daysAgo), authorizedTime: time, region: 'TW', amount, merchant, category })),
+    CHARGES.map(([daysAgo, time, amount, merchant, category, region = 'TW'], position) => ({ source: 'cathay' as const, messageId: `seed-${daysAgo}`, position, cardLast4: '4321', cardKind: '正卡', authorizedOn: day(daysAgo), authorizedTime: time, region, amount, merchant, category })),
   )
   if (mode !== 'trouble') return
   await db.insert(ledgerCharges).values([
