@@ -219,6 +219,7 @@
 | 地圖的小卡打開／收起 | continuity | 從下緣往上滑入並淡入，收起反向；換另一個點時內容直接換 | `short4`, `standard-decelerate`／`short3`, `standard-accelerate` | 直接出現、直接消失 | unconfirmed |
 | 地圖的點被按下或選到 | feedback | 點放大並加一圈 primary | `short3`, `standard` | 直接放大 | unconfirmed |
 | 地圖移動（點會被小卡蓋住時、看整個圈、雙指縮放） | continuity | 地圖本身平移或縮放（Leaflet 內建） | Leaflet 預設 250ms，不是 token | 直接到位 | unconfirmed |
+| 記帳「消費」換月份、資料更新 | — | nothing：換月份算導覽，直接換；新的刷卡是打開時就有的，不做進場動畫；「‹ 2026/11」只有按下回饋 | 按下回饋 `short3`, `standard` | 不變 | unconfirmed |
 | 設定頁開關切換 | feedback | 圓點滑到另一側並由小變大（M3 switch），軌道換色；按下時開關周圍一層狀態層 | `short3`, `standard` | 直接切換 | unconfirmed |
 
 ## Not Doing（不做）
